@@ -1,0 +1,84 @@
+import "server-only";
+import type { DbClient } from "@/shared/supabase/server";
+import { computeFairness, type EngineOutput } from "./engine";
+import type { Cycle, Participant } from "@/features/cycles/repo";
+import { listParticipants } from "@/features/cycles/repo";
+import { listGoals, type Goal } from "@/features/goals/repo";
+import { listAdjustments, listReviews, type ReviewWithScores } from "@/features/reviews/repo";
+import { isActive, listPeople, type Person } from "@/features/people/repo";
+
+export type CycleFairness = {
+  cycle: Cycle;
+  engine: EngineOutput;
+  people: Map<string, Person>;
+  participants: Participant[];
+  goals: Goal[];
+  managerReviews: ReviewWithScores[];
+  selfReviews: ReviewWithScores[];
+};
+
+/** Loads everything for one cycle (as the signed-in HR user) and runs the pure engine on it. */
+export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<CycleFairness> {
+  const [people, participants, goals, reviews, adjustments] = await Promise.all([
+    listPeople(db),
+    listParticipants(db, cycle.id),
+    listGoals(db, cycle.id),
+    listReviews(db, cycle.id),
+    listAdjustments(db, cycle.id),
+  ]);
+  const managerReviews = reviews.filter((r) => r.kind === "manager");
+  const selfReviews = reviews.filter((r) => r.kind === "self");
+
+  const engine = computeFairness(
+    { goalWeight: Number(cycle.goal_weight), competencyWeight: Number(cycle.competency_weight ?? 1 - Number(cycle.goal_weight)) },
+    participants.map((p) => ({
+      employeeId: p.employee_id,
+      reviewerId: p.reviewer_id,
+      reviewerActive: p.reviewer_id ? isActive(people.get(p.reviewer_id) ?? { endDate: null }) : false,
+      secondaryReviewerId: p.secondary_reviewer_id,
+      secondaryMonths: p.secondary_months,
+      excluded: p.excluded,
+      rankable: p.rankable,
+      reason: p.reason_code,
+    })),
+    goals.map((g) => ({ id: g.id, employeeId: g.employee_id, weight: g.weight, status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason })),
+    managerReviews.map((r) => ({
+      employeeId: r.employee_id,
+      reviewerId: r.reviewer_id,
+      status: r.status,
+      scores: r.scores.map((s) => ({ itemType: s.goal_id ? ("goal" as const) : ("competency" as const), itemId: (s.goal_id ?? s.competency_id)!, score: s.score })),
+    })),
+    adjustments.map((a) => ({ employeeId: a.employee_id, finalScore: Number(a.final_score), decision: a.decision as "accept_suggested" | "keep_raw" | "override", reason: a.reason })),
+    {
+      biasThreshold: Number(cycle.bias_threshold),
+      minTeamSize: cycle.min_reviews_for_flag,
+      shrinkK: Number(cycle.shrink_k),
+      lowSpread: 0.3,
+      minChange: 0.1,
+    },
+  );
+  return { cycle, engine, people, participants, goals, managerReviews, selfReviews };
+}
+
+/** Per-reviewer progress, used for the "who is late" list. */
+export function reviewerProgress(f: CycleFairness, today = new Date()) {
+  const rows = new Map<string, { reviewerId: string; total: number; submitted: number; drafts: number; deadline: string; overdue: boolean; participantIds: string[] }>();
+  for (const p of f.participants) {
+    if (p.excluded || !p.reviewer_id) continue;
+    const reviewer = f.people.get(p.reviewer_id);
+    if (!reviewer || !isActive(reviewer, today)) continue;
+    const review = f.managerReviews.find((r) => r.employee_id === p.employee_id && r.reviewer_id === p.reviewer_id);
+    const deadline = p.deadline_override ?? f.cycle.review_deadline;
+    const row = rows.get(p.reviewer_id) ?? { reviewerId: p.reviewer_id, total: 0, submitted: 0, drafts: 0, deadline, overdue: false, participantIds: [] };
+    row.total += 1;
+    if (review?.status === "submitted") row.submitted += 1;
+    else {
+      if (review) row.drafts += 1;
+      row.participantIds.push(p.id);
+      if (deadline > row.deadline) row.deadline = deadline; // latest deadline among their open items
+      if (new Date(deadline + "T23:59:59+07:00") < today) row.overdue = true;
+    }
+    rows.set(p.reviewer_id, row);
+  }
+  return [...rows.values()].sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.total - b.submitted - (a.total - a.submitted));
+}
