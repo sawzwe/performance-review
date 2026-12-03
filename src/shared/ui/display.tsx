@@ -17,17 +17,18 @@ export function Card({ sunken, className, ...rest }: HTMLAttributes<HTMLDivEleme
   );
 }
 
-export function PageHeader({ title, description, actions, art }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; art?: ReactNode }) {
+/**
+ * Page title row. The title starts on the same left edge as the content below;
+ * actions sit on the right, centred against the title block.
+ */
+export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex items-center gap-4">
-        {art}
-        <div>
-          <h1 className="t-h1">{title}</h1>
-          {description && <p className="t-body mt-1.5 max-w-[60ch] text-ink-2">{description}</p>}
-        </div>
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0">
+        <h1 className="t-h1">{title}</h1>
+        {description && <p className="t-body mt-1.5 max-w-[72ch] text-ink-2">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

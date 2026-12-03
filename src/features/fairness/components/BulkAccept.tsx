@@ -9,7 +9,7 @@ import { acceptAllForReviewerAction } from "../actions";
 export function BulkAccept({ cycleId, reviewerId, trigger, title, body, reasonLabel, reasonDefault, confirm, cancel }: { cycleId: string; reviewerId: string; trigger: string; title: string; body: string; reasonLabel: string; reasonDefault: string; confirm: string; cancel: string }) {
   const [state, action] = useActionState(acceptAllForReviewerAction, null);
   return (
-    <Dialog trigger={trigger} title={title} cancelLabel={cancel}>
+    <Dialog trigger={trigger} triggerVariant="soft" title={title} cancelLabel={cancel}>
       <p>{body}</p>
       <form action={action} className="mt-4 space-y-3">
         <input type="hidden" name="cycleId" value={cycleId} />

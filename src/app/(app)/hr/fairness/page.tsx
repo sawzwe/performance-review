@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { Avatar, Badge, Card, ClayArt, EmptyState, Explain, ListRow, Notice, PageHeader, Stat, Table, Tabs, Td, Th } from "@/shared/ui";
+import { Avatar, Badge, Card, EmptyState, Explain, ListRow, Notice, PageHeader, Stat, Table, Tabs, Td, Th } from "@/shared/ui";
 import { loadFairnessBoard, type FairnessBoard } from "@/features/fairness/service";
 import type { Line } from "@/features/fairness/explain";
 import { DecisionForm } from "@/features/fairness/components/DecisionForm";
@@ -24,8 +24,8 @@ export default async function FairnessPage({ searchParams }: PageProps<"/hr/fair
   const ranked = b.employees.filter((e) => e.rank !== null).length;
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <PageHeader art={<ClayArt variant="small" />} title={t("title")} description={t("lead")} />
+    <div className="space-y-6">
+      <PageHeader title={t("title")} description={t("lead")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t("stat.orgMean")} value={b.orgMean?.toFixed(2) ?? "–"} detail={t("stat.orgMeanDetail")} />
@@ -193,7 +193,7 @@ async function Managers({ b }: { b: FairnessBoard }) {
   return (
     <div className="space-y-4">
       <p className="t-body max-w-[70ch] text-ink-2">{t("managers.intro", { org: b.orgMean?.toFixed(2) ?? "–" })}</p>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {b.reviewers.map((r) => {
           const flag = r.flags.includes("lenient") ? "lenient" : r.flags.includes("harsh") ? "harsh" : r.flags.includes("small_team") ? "small_team" : r.flags.includes("low_spread") ? "low_spread" : null;
           return (

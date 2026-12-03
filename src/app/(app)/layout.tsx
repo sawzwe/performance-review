@@ -69,8 +69,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <p className="t-small mt-auto px-2 text-ink-3">{t("app.prototype")}</p>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 px-1 py-1 sm:px-2">
+      <div className="mx-auto flex w-full max-w-[1680px] min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-4 px-1 py-1 sm:px-2 lg:pl-0">
           <p className="t-h3 truncate text-brand-ink md:hidden">{t("app.company")}</p>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             {env.demoMode && (
@@ -96,7 +96,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             </form>
           </div>
         </header>
-        <main className="flex-1 px-1 py-6 sm:px-2">{children}</main>
+        <main className="flex-1 px-1 pt-6 pb-10 sm:px-2 lg:pl-0">{children}</main>
       </div>
     </div>
   );

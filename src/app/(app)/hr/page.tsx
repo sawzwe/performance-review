@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
 import { daysBetween, fmtDate, today } from "@/shared/format";
-import { Avatar, Badge, buttonClass, Card, ClayArt, EmptyState, ListRow, PageHeader, Progress, Stat } from "@/shared/ui";
+import { Avatar, Badge, buttonClass, Card, EmptyState, ListRow, PageHeader, Progress, Stat } from "@/shared/ui";
 import { loadHrDashboard, type HrDashboard } from "@/features/dashboard/service";
 import { StageTracker } from "@/features/dashboard/components/StageTracker";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
@@ -24,9 +24,8 @@ export default async function HrDashboardPage() {
   const deadline = fmtDate(cycle.review_deadline, locale);
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="space-y-6">
       <PageHeader
-        art={<ClayArt variant="small" />}
         title={cycle.name}
         description={open > 0 ? t("lead.open", { deadline, open, total: totals.included }) : t("lead.done")}
         actions={
@@ -45,7 +44,7 @@ export default async function HrDashboardPage() {
         <Stat label={t("stat.decisions")} value={totals.pendingDecisions} detail={t("stat.decisionsDetail")} />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Attention d={d} />
 
         <div className="space-y-6">
@@ -75,7 +74,7 @@ export default async function HrDashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Performers title={t("performers.high")} empty={t("performers.emptyHigh")} rows={d.high} tone="success" />
         <Performers title={t("performers.low")} empty={t("performers.emptyLow")} rows={d.low} tone="warning" />
       </div>
@@ -104,7 +103,7 @@ async function Attention({ d }: { d: NonNullable<HrDashboard> }) {
                 title={n.person.name}
                 subtitle={n.formerReviewer ? t("attention.reviewerLeft", { name: n.formerReviewer.name }) : t("attention.noManager")}
                 trailing={
-                  <Link href={`/hr/people?focus=${n.person.id}`} className={buttonClass({ variant: "secondary", size: "sm" })}>
+                  <Link href={`/hr/people?focus=${n.person.id}`} className={buttonClass({ variant: "soft", size: "sm" })}>
                     {t("attention.assign")}
                   </Link>
                 }

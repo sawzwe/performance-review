@@ -77,7 +77,6 @@ export default async function DesignPage({ searchParams }: PageProps<"/design">)
   return (
     <main className="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-8">
       <PageHeader
-        art={<ClayArt variant="small" />}
         title="Design system"
         description="Tactile and warm: flat, readable screens for daily work, with depth where you touch things (buttons sink into their lip) and clay shapes in a few chosen moments."
       />
@@ -124,6 +123,10 @@ export default async function DesignPage({ searchParams }: PageProps<"/design">)
             <Button variant="secondary" size="sm">Cancel</Button>
             <Button variant="secondary">View goals</Button>
             <Button variant="secondary" size="lg">Export</Button>
+          </Row>
+          <Row label="Soft">
+            <Button variant="soft" size="sm">Assign reviewer</Button>
+            <Button variant="soft">Accept all</Button>
           </Row>
           <Row label="Ghost">
             <Button variant="ghost" size="sm">Edit</Button>
