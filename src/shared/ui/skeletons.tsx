@@ -19,10 +19,7 @@ export function LoadingRegion({ label = "Loading", children, className }: { labe
 export function HeaderSkeleton({ action = true }: { action?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="space-y-3">
-        <Skeleton className="h-8 w-72 rounded-[12px]" />
-        <Skeleton className="h-4 w-[min(80vw,30rem)]" />
-      </div>
+      <Skeleton className="h-8 w-72 rounded-[12px]" />
       {action && <Skeleton className="h-11 w-48 rounded-[14px]" />}
     </div>
   );

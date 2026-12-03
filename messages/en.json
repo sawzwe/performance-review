@@ -69,10 +69,6 @@
       "title": "No review cycle yet",
       "body": "Create a cycle to start goal setting."
     },
-    "lead": {
-      "open": "Manager reviews were due {deadline}. {open} of {total} people still need one.",
-      "done": "Every review is in. Check the fairness board before closing reviews."
-    },
     "openFairness": "Open fairness board",
     "stat": {
       "reviewed": "Reviews in",
@@ -193,7 +189,6 @@
   "fair": {
     "noCycle": "No review cycle yet",
     "title": "Fairness check",
-    "lead": "The system flags, HR decides. A score only moves when a manager rates far from the company, and every change needs a reason.",
     "stat": {
       "orgMean": "Company average",
       "orgMeanDetail": "All submitted reviews",

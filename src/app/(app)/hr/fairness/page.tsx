@@ -25,7 +25,7 @@ export default async function FairnessPage({ searchParams }: PageProps<"/hr/fair
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} description={t("lead")} />
+      <PageHeader title={t("title")} />
       <Suspense fallback={<><StatsSkeleton /><TabsSkeleton /></>}>
         <Summary tab={tab} />
       </Suspense>

@@ -10,7 +10,7 @@ import { RemindButton } from "@/features/dashboard/components/RemindButton";
 
 export default async function HrDashboardPage() {
   await requireRole("hr");
-  const [t, locale] = await Promise.all([getTranslations("hr"), getLocale()]);
+  const t = await getTranslations("hr");
   const d = await loadHrDashboard(await createClient());
 
   if (!d) {
@@ -20,13 +20,11 @@ export default async function HrDashboardPage() {
   const { cycle, totals } = d;
   const open = totals.included - totals.reviewed;
   const pct = totals.included ? Math.round((totals.reviewed / totals.included) * 100) : 0;
-  const deadline = fmtDate(cycle.review_deadline, locale);
 
   return (
     <div className="fade-in space-y-6">
       <PageHeader
         title={cycle.name}
-        description={open > 0 ? t("lead.open", { deadline, open, total: totals.included }) : t("lead.done")}
         actions={
           <Link href="/hr/fairness" className={buttonClass()}>
             {t("openFairness")}
