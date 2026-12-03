@@ -50,8 +50,8 @@ export type Database = {
         Relationships: Rel;
       };
       employees: {
-        Row: { code: string; created_at: string; department_id: string | null; email: string; end_date: string | null; full_name: string; hire_date: string; id: string; manager_id: string | null; title: string };
-        Insert: { code: string; created_at?: string; department_id?: string | null; email: string; end_date?: string | null; full_name: string; hire_date: string; id?: string; manager_id?: string | null; title: string };
+        Row: { code: string; created_at: string; department_id: string | null; email: string; end_date: string | null; full_name: string; hire_date: string; id: string; manager_id: string | null; title: string; seniority: Seniority | null };
+        Insert: { code: string; created_at?: string; department_id?: string | null; email: string; end_date?: string | null; full_name: string; hire_date: string; id?: string; manager_id?: string | null; title: string; seniority?: Seniority | null };
         Update: Partial<Database["public"]["Tables"]["employees"]["Insert"]>;
         Relationships: Rel;
       };
@@ -139,6 +139,8 @@ export type CycleStatus = "draft" | "active" | "reviewing" | "closed" | "publish
 export type GoalStatus = "not_started" | "on_track" | "at_risk" | "blocked" | "done" | "missed";
 export type ParticipantReason = "resigned" | "new_joiner" | "no_reviewer" | "reviewer_left" | "transfer";
 export type ReviewKind = "self" | "manager";
+export type Seniority = "junior" | "mid" | "senior" | "lead" | "manager" | "head";
+export const SENIORITIES: Seniority[] = ["junior", "mid", "senior", "lead", "manager", "head"];
 export type ReviewStatus = "draft" | "submitted";
 
 export type Tables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];

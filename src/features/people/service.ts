@@ -1,4 +1,9 @@
 import "server-only";
+import { delivery, zoneFor, type Zone } from "@/features/dashboard/zones";
+import { computeCycleFairness } from "@/features/fairness/service";
+import { getCurrentCycle } from "@/features/cycles/repo";
+import { SENIORITIES } from "@/types/database";
+import type { AppRole, Seniority } from "@/types/database";
 import type { DbClient } from "@/shared/supabase/server";
 import type { Cycle } from "@/features/cycles/repo";
 import { listGoals } from "@/features/goals/repo";
@@ -24,4 +29,142 @@ export async function loadPersonInCycle(db: DbClient, cycle: Cycle, employeeId: 
     competencyScores: managerReview?.scores.filter((s) => s.competency_id).map((s) => ({ code: competencies.find((c) => c.id === s.competency_id)?.code ?? "", score: s.score })),
   });
   return { goals, checkIns, competencies, myReviews, participant, summary };
+}
+
+/* ---------------- Directory ---------------- */
+export type CycleStatus = "reviewed" | "missing" | "no_reviewer" | "excluded" | "not_in_cycle";
+
+export type DirectoryRow = {
+  id: string;
+  code: string;
+  name: string;
+  email: string;
+  title: string;
+  department: string | null;
+  seniority: Seniority;
+  hireDate: string;
+  endDate: string | null;
+  active: boolean;
+  managerId: string | null;
+  managerName: string | null;
+  reports: number;
+  appRole: AppRole | null; // null = no login yet
+  cycle: { status: CycleStatus; score: number | null; rating: number | null; zone: Zone | null; newJoiner: boolean; goalsDone: number; goalsTotal: number };
+  past: { cycle: string; score: number | null; rating: number | null }[]; // published results, newest first
+};
+
+/** Title-based fallback, same rule as the database, for rows saved before seniority existed. */
+function seniorityFromTitle(t: string): Seniority {
+  if (/\b(head|chief|director|vp|ceo|cto|coo|cfo)\b/i.test(t)) return "head";
+  if (/\bmanager\b/i.test(t)) return "manager";
+  if (/\b(lead|principal|staff)\b/i.test(t)) return "lead";
+  if (/\b(senior|sr)\b/i.test(t)) return "senior";
+  if (/\b(junior|jr|intern|associate|assistant)\b/i.test(t)) return "junior";
+  return "mid";
+}
+
+/** Everyone in the company (HR view), with where they stand in the current cycle and their past results. */
+export async function loadDirectory(db: DbClient, today = new Date()) {
+  const [emps, depts, profiles, results, cycle] = await Promise.all([
+    db.from("employees").select("*, departments(name)").order("full_name"),
+    db.from("departments").select("id, name").order("name"),
+    db.from("profiles").select("employee_id, role"),
+    db.from("results").select("employee_id, final_score, rating, cycles(name, period_end, status)"),
+    getCurrentCycle(db),
+  ]);
+  if (emps.error) throw new Error(emps.error.message);
+  const f = cycle ? await computeCycleFairness(db, cycle) : null;
+
+  const rows = (emps.data ?? []) as unknown as (Record<string, unknown> & { id: string; code: string; full_name: string; email: string; title: string; hire_date: string; end_date: string | null; manager_id: string | null; seniority?: string | null; departments: { name: string } | null })[];
+  const byId = new Map(rows.map((e) => [e.id, e]));
+  const roleOf = new Map((profiles.data ?? []).map((p) => [p.employee_id, p.role as AppRole]));
+  const todayStr = today.toISOString().slice(0, 10);
+
+  const directory: DirectoryRow[] = rows.map((e) => {
+    const res = f?.engine.employees.find((x) => x.employeeId === e.id);
+    const part = f?.participants.find((p) => p.employee_id === e.id);
+    let status: CycleStatus = "not_in_cycle";
+    if (res) status = res.status === "excluded" ? "excluded" : res.status === "needs_reviewer" ? "no_reviewer" : res.status === "missing_review" ? "missing" : "reviewed";
+    const goals = f ? delivery(f.goals.filter((g) => g.employee_id === e.id).map((g) => ({ status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team }))) : null;
+    const score = res?.finalScore ?? null;
+    const past = (results.data ?? [])
+      .filter((r) => r.employee_id === e.id && (r.cycles as unknown as { status: string } | null)?.status === "published")
+      .map((r) => {
+        const c = r.cycles as unknown as { name: string; period_end: string };
+        return { cycle: c.name, end: c.period_end, score: r.final_score === null ? null : Number(r.final_score), rating: r.rating };
+      })
+      .sort((a, b) => b.end.localeCompare(a.end))
+      .map(({ cycle, score, rating }) => ({ cycle, score, rating }));
+    return {
+      id: e.id,
+      code: e.code,
+      name: e.full_name,
+      email: e.email,
+      title: e.title,
+      department: e.departments?.name ?? null,
+      seniority: SENIORITIES.includes(e.seniority as Seniority) ? (e.seniority as Seniority) : seniorityFromTitle(e.title),
+      hireDate: e.hire_date,
+      endDate: e.end_date,
+      active: !e.end_date || e.end_date > todayStr,
+      managerId: e.manager_id,
+      managerName: e.manager_id ? (byId.get(e.manager_id)?.full_name ?? null) : null,
+      reports: rows.filter((r) => r.manager_id === e.id && (!r.end_date || r.end_date > todayStr)).length,
+      appRole: roleOf.get(e.id) ?? null,
+      cycle: {
+        status,
+        score,
+        rating: res?.rating ?? null,
+        zone: score !== null && goals ? zoneFor(score, goals.share).zone : null,
+        newJoiner: part?.reason_code === "new_joiner" || (res ? !res.rankable && res.status !== "excluded" : false),
+        goalsDone: goals?.done ?? 0,
+        goalsTotal: goals?.total ?? 0,
+      },
+      past,
+    };
+  });
+
+  return { cycle, rows: directory, departments: (depts.data ?? []).map((d) => ({ id: d.id, name: d.name })) };
+}
+
+/** Adds an employee with the next free code (E001, E002, ...). Returns their name. */
+export async function addEmployee(
+  db: DbClient,
+  actor: string,
+  input: { fullName: string; email: string; title: string; departmentId: string; managerId: string | null; seniority: Seniority | null; hireDate: string },
+) {
+  const { data: codes } = await db.from("employees").select("code");
+  const next = Math.max(0, ...(codes ?? []).map((c) => Number(c.code.replace(/\D/g, "")) || 0)) + 1;
+  const row = {
+    code: `E${String(next).padStart(3, "0")}`,
+    full_name: input.fullName,
+    email: input.email,
+    title: input.title,
+    department_id: input.departmentId,
+    manager_id: input.managerId,
+    hire_date: input.hireDate,
+    ...(input.seniority ? { seniority: input.seniority } : {}),
+  };
+  const { data, error } = await db.from("employees").insert(row).select("id").single();
+  if (error) {
+    if (error.code === "23505") throw new Error("DUPLICATE_EMAIL");
+    throw new Error(error.message);
+  }
+  await db.from("audit_log").insert({ actor_employee_id: actor, action: "employee.added", entity: "employee", entity_id: data.id, details: { name: input.fullName } });
+  return input.fullName;
+}
+
+/** One person's profile: directory facts plus this cycle's goals and check-ins. */
+export async function loadProfile(db: DbClient, id: string) {
+  const dir = await loadDirectory(db);
+  const me = dir.rows.find((r) => r.id === id);
+  if (!me) return null;
+  const [goals, checkIns] = dir.cycle ? await Promise.all([listGoals(db, dir.cycle.id, id), listCheckIns(db, dir.cycle.id, id)]) : [[], []];
+  return {
+    cycle: dir.cycle,
+    person: me,
+    manager: dir.rows.find((r) => r.id === me.managerId) ?? null,
+    reports: dir.rows.filter((r) => r.managerId === id && r.active),
+    goals: [...goals].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")),
+    checkIns: [...checkIns].sort((a, b) => b.held_on.localeCompare(a.held_on)),
+  };
 }

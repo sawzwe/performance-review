@@ -29,7 +29,7 @@
     "notInPrototype": "Not in this prototype",
     "dashboard": "Dashboard",
     "fairness": "Fairness",
-    "people": "People in cycle",
+    "people": "People",
     "team": "My team",
     "me": "My goals"
   },
@@ -336,6 +336,132 @@
         "adjusted": "Score adjusted",
         "notRanked": "Not ranked"
       }
+    }
+  },
+  "people": {
+    "title": "People",
+    "caption": "Everyone at the company",
+    "left": "Left",
+    "reports": "{n, plural, one {# report} other {# reports}}",
+    "newJoiner": "New joiner, not ranked",
+    "noPast": "No past results",
+    "filter": {
+      "search": "Search name, email, role…",
+      "department": "Department",
+      "allDepartments": "All departments",
+      "level": "Level",
+      "allLevels": "All levels",
+      "status": "Review status",
+      "anyStatus": "Any review status",
+      "showLeft": "Show people who left",
+      "count": "{shown} of {total} people"
+    },
+    "empty": {
+      "title": "No one matches these filters",
+      "clear": "Clear filters"
+    },
+    "col": {
+      "person": "Person",
+      "role": "Role",
+      "department": "Department",
+      "level": "Level",
+      "tenure": "At company",
+      "manager": "Reports to",
+      "thisYear": "This year",
+      "past": "Last result",
+      "roleLevel": "Role and level"
+    },
+    "level": {
+      "junior": "Junior",
+      "mid": "Mid",
+      "senior": "Senior",
+      "lead": "Lead",
+      "manager": "Manager",
+      "head": "Head / Executive"
+    },
+    "tenure": {
+      "new": "Just joined",
+      "months": "{m, plural, one {# month} other {# months}}",
+      "years": "{y, plural, one {# year} other {# years}}{m, plural, =0 {} one {, # month} other {, # months}}"
+    },
+    "status": {
+      "reviewed": "Reviewed",
+      "missing": "Review missing",
+      "no_reviewer": "No reviewer",
+      "excluded": "Excluded",
+      "not_in_cycle": "Not in this cycle"
+    },
+    "goal": {
+      "not_started": "Not started",
+      "on_track": "On track",
+      "at_risk": "At risk",
+      "blocked": "Blocked",
+      "done": "Done",
+      "missed": "Missed"
+    },
+    "add": {
+      "open": "Add person",
+      "title": "Add a person",
+      "hint": "They get an employee record now. A login can be set up for them later.",
+      "name": "Full name",
+      "email": "Work email",
+      "jobTitle": "Job title",
+      "jobTitleHint": "e.g. Backend Engineer",
+      "department": "Department",
+      "choose": "Choose…",
+      "manager": "Reports to",
+      "noManager": "No manager yet",
+      "level": "Level",
+      "levelAuto": "From job title",
+      "levelHint": "Leave as 'From job title' unless the title is misleading.",
+      "hireDate": "Start date",
+      "cancel": "Cancel",
+      "submit": "Add person",
+      "done": "{name} was added.",
+      "err": {
+        "name": "Enter their full name.",
+        "email": "Enter a valid work email.",
+        "title": "Enter a job title.",
+        "department": "Choose a department.",
+        "hireDate": "Enter a start date.",
+        "duplicate": "Someone with this email already exists."
+      }
+    },
+    "profile": {
+      "back": "All people",
+      "about": "About",
+      "joined": "Joined",
+      "access": "App access",
+      "noLogin": "No login yet",
+      "email": "Email",
+      "role": {
+        "hr": "HR",
+        "manager": "Manager",
+        "employee": "Employee"
+      },
+      "team": "Team",
+      "reportsTo": "Reports to",
+      "noManager": "No manager",
+      "manages": "Manages {n}",
+      "history": "Past results",
+      "thisYear": "This year",
+      "provisional": "Provisional until results are published.",
+      "score": "Score",
+      "rating": "Rating",
+      "goalsDone": "Goals done",
+      "goals": "Goals ({n})",
+      "noGoals": "No goals set for this cycle.",
+      "due": "Due {date}",
+      "doneOn": "done {date}",
+      "stretch": "Stretch goal",
+      "crossTeam": "Cross-team",
+      "weight": "Weight {w}%",
+      "lateReason": "Late reason",
+      "checkIns": "Check-ins ({n})",
+      "noCheckIns": "No check-ins yet.",
+      "mood": "Mood {v}/5",
+      "highlights": "Highlights",
+      "blockers": "Blockers"
     }
   }
 }

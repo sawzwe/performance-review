@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Input, Textarea, cx } from "@/shared/ui";
-import { SubmitButton } from "@/shared/ui/forms";
+import { PendingContext, SubmitButton, useFormAction } from "@/shared/ui/forms";
 import { decideAction } from "../actions";
 
 type Choice = "accept_suggested" | "keep_raw" | "override";
@@ -23,7 +23,7 @@ export function DecisionForm({
   initial?: { decision: Choice; final: number; reason: string };
   labels: { accept: string; keep: string; override: string; overrideLabel: string; reason: string; reasonHint: string; save: string };
 }) {
-  const [state, action] = useActionState(decideAction, null);
+  const { state, onSubmit, pending } = useFormAction(decideAction);
   const [choice, setChoice] = useState<Choice>(initial?.decision ?? "accept_suggested");
   const options: { value: Choice; label: string }[] = [
     { value: "accept_suggested", label: labels.accept.replace("{score}", suggested) },
@@ -31,7 +31,8 @@ export function DecisionForm({
     { value: "override", label: labels.override },
   ];
   return (
-    <form action={action} className="space-y-3">
+    <PendingContext.Provider value={pending}>
+    <form onSubmit={onSubmit} className="space-y-3">
       <input type="hidden" name="cycleId" value={cycleId} />
       <input type="hidden" name="employeeId" value={employeeId} />
       <fieldset>
@@ -69,5 +70,6 @@ export function DecisionForm({
         {state?.error && <p role="alert" className="t-small text-danger">{state.error}</p>}
       </div>
     </form>
+    </PendingContext.Provider>
   );
 }
