@@ -8,6 +8,8 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/shared/supabase/server";
 import type { ActionResult } from "@/shared/ui/forms";
 import { LOCALE_COOKIE, LOCALES } from "@/shared/i18n/request";
+import { env } from "@/shared/config/env";
+import { DEMO_PASSWORD, PERSONAS } from "./demo";
 
 export async function signInAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   const t = await getTranslations("login");
@@ -27,4 +29,18 @@ export async function setLocaleAction(form: FormData) {
   if (!LOCALES.includes(locale as never)) return;
   (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
+}
+
+/**
+ * Demo only: switch to one of the fixed story characters to see the app as them.
+ * Signs out of this browser's session and signs in as the chosen person.
+ */
+export async function switchPersonaAction(form: FormData) {
+  if (!env.demoMode) return;
+  const persona = PERSONAS.find((p) => p.code === form.get("code"));
+  if (!persona) return;
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  const { error } = await supabase.auth.signInWithPassword({ email: persona.email, password: DEMO_PASSWORD });
+  redirect(error ? "/login" : "/");
 }

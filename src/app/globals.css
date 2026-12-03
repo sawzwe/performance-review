@@ -106,7 +106,7 @@ body { font-family: var(--font-sans); font-weight: 600; -webkit-font-smoothing: 
 .btn-ghost { --lip: 0px; background: transparent; color: var(--color-brand-ink); }
 .btn-ghost:hover:not(:disabled) { background: var(--color-brand-soft); }
 
-.btn .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Inputs ---------- */

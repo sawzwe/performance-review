@@ -3,6 +3,9 @@ import { requireUser } from "@/shared/auth/session";
 import { Avatar, Badge, buttonClass } from "@/shared/ui";
 import { LocaleSwitch } from "@/shared/ui/LocaleSwitch";
 import { NavLink } from "@/shared/ui/NavLink";
+import { env } from "@/shared/config/env";
+import { PERSONAS } from "@/features/auth/demo";
+import { ViewAsMenu } from "@/features/auth/components/ViewAsMenu";
 
 /**
  * App shell: a floating sidebar of HR modules (only Performance is built in this
@@ -70,6 +73,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <header className="flex items-center justify-between gap-4 px-1 py-1 sm:px-2">
           <p className="t-h3 truncate text-brand-ink md:hidden">{t("app.company")}</p>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            {env.demoMode && (
+              <ViewAsMenu
+                currentEmail={user.email}
+                label={t("viewAs.label")}
+                heading={t("viewAs.heading")}
+                hint={t("viewAs.hint")}
+                items={PERSONAS.map((p) => ({ ...p, roleLabel: t(`role.${p.role}`), note: t(`viewAs.note.${p.code}`) }))}
+              />
+            )}
             <LocaleSwitch />
             <div className="flex items-center gap-3 rounded-full bg-surface p-1 shadow-card sm:pr-4">
               <Avatar name={user.fullName} size={36} />

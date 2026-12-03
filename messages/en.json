@@ -13,7 +13,7 @@
     "submit": "Sign in",
     "restricted": "Access is restricted to Lotus Ridge employees. If you don't have an account, contact the People team.",
     "demoTitle": "Demo access",
-    "demoBody": "Use this HR account to explore the prototype.",
+    "demoBody": "Use this HR account to explore the prototype. Once inside, use View as to see a manager's or an employee's side.",
     "useDemo": "Use demo account",
     "invalid": "Email or password is incorrect.",
     "invalidEmail": "Enter a valid email address.",
@@ -130,5 +130,25 @@
       "crossTeam": "Cross-team",
       "adjusted": "Adjusted"
     }
+  },
+  "viewAs": {
+    "label": "View as",
+    "heading": "See the app as someone else",
+    "hint": "Demo only. Each person shows a different part of the story.",
+    "note": {
+      "E002": "Runs the review cycle",
+      "E010": "Engineering, rates lower than others",
+      "E030": "Sales, rates higher than others",
+      "E040": "Customer Success, reviews are late",
+      "E011": "Strong year with cross-team work",
+      "E021": "Moved teams in the middle of the year",
+      "E018": "Joined in October, not ranked yet",
+      "E053": "Her manager left the company"
+    }
+  },
+  "notFound": {
+    "title": "Nothing here",
+    "body": "This page doesn't exist, or your role can't open it.",
+    "home": "Go to my home"
   }
 }
