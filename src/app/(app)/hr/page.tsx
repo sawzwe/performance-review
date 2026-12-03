@@ -5,7 +5,6 @@ import { createClient } from "@/shared/supabase/server";
 import { daysBetween, fmtDate, today } from "@/shared/format";
 import { Avatar, Badge, buttonClass, Card, EmptyState, ListRow, PageHeader, Progress, Stat } from "@/shared/ui";
 import { loadHrDashboard, type HrDashboard } from "@/features/dashboard/service";
-import { StageTracker } from "@/features/dashboard/components/StageTracker";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
 import { RemindButton } from "@/features/dashboard/components/RemindButton";
 
@@ -34,8 +33,6 @@ export default async function HrDashboardPage() {
           </Link>
         }
       />
-
-      <StageTracker status={cycle.status} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t("stat.reviewed")} value={`${totals.reviewed} / ${totals.included}`} detail={t("stat.reviewedDetail", { pct })} />
