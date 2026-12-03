@@ -5,19 +5,28 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   ClayArt,
+  Dialog,
   EmptyState,
+  Explain,
   Field,
   Input,
   ListRow,
   Notice,
   PageHeader,
   Progress,
+  RadioCards,
   ScorePicker,
   Select,
+  Skeleton,
   Stat,
   Switch,
+  Table,
+  Tabs,
+  Td,
   Textarea,
+  Th,
 } from "@/shared/ui";
 
 export const metadata: Metadata = { title: "Design system · Performance Review" };
@@ -37,7 +46,7 @@ const colours: { group: string; items: [string, string, boolean?][] }[] = [
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section className="space-y-4">
+    <section id={title.toLowerCase().replace(/\s+/g, "-")} className="scroll-mt-6 space-y-4">
       <div>
         <h2 className="t-h2">{title}</h2>
         {note && <p className="t-body mt-1 max-w-[70ch] text-ink-2">{note}</p>}
@@ -56,7 +65,15 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export default function DesignPage() {
+const team = [
+  { name: "Krit Wongsa", dept: "Engineering", goals: "6 / 7", score: "3.1", adjusted: "3.8", flag: <Badge tone="warning" dot>Harsh rater</Badge> },
+  { name: "Anan Chaiyo", dept: "Sales", goals: "4 / 8", score: "4.6", adjusted: "3.8", flag: <Badge tone="warning" dot>Lenient rater</Badge> },
+  { name: "Pimchanok Rattana", dept: "Marketing", goals: "5 / 6", score: "3.9", adjusted: "3.9", flag: <Badge tone="info">Weighted 7/12</Badge> },
+  { name: "Nuttapong Sae-Tang", dept: "Engineering", goals: "1 / 2", score: "–", adjusted: "–", flag: <Badge>Not ranked</Badge> },
+];
+
+export default async function DesignPage({ searchParams }: PageProps<"/design">) {
+  const tab = (await searchParams).tab === "people" ? "people" : (await searchParams).tab === "flags" ? "flags" : "overview";
   return (
     <main className="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-8">
       <PageHeader
@@ -161,6 +178,114 @@ export default function DesignPage() {
             <ScorePicker name="score-demo" legend="Overall rating" value={4} labels={["Below", "Partly meets", "Meets", "Exceeds", "Outstanding"]} />
             <ScorePicker name="score-demo-disabled" legend="Locked rating" value={3} disabled />
           </div>
+        </Card>
+      </Section>
+
+      <Section title="Choices">
+        <Card className="grid gap-8 p-6 md:grid-cols-[1fr_1.4fr]">
+          <div className="space-y-4">
+            <p className="t-small text-ink">Checkbox</p>
+            <Checkbox label="Include people who joined this year" hint="They are shown but not ranked." defaultChecked />
+            <Checkbox label="Only show flagged managers" />
+            <Checkbox label="Include resigned employees" hint="Excluded by policy." disabled />
+          </div>
+          <RadioCards
+            name="dist-demo"
+            legend="How should the bell curve be used?"
+            defaultValue="guide"
+            options={[
+              { value: "guide", label: "As a guide", description: "Show the 10/20/40/20/10 shape next to real results. Nobody is forced into a bucket." },
+              { value: "enforce", label: "Enforced", description: "Not available. Forced ranking punishes strong teams.", disabled: true },
+            ]}
+          />
+        </Card>
+      </Section>
+
+      <Section title="Tabs" note="Tabs are links, so the selected tab is in the URL and the back button works.">
+        <Tabs
+          label="Cycle views"
+          current={tab}
+          items={[
+            { key: "overview", label: "Overview", href: "/design?tab=overview#tabs" },
+            { key: "people", label: "People", href: "/design?tab=people#tabs", count: 46 },
+            { key: "flags", label: "Flags", href: "/design?tab=flags#tabs", count: 3 },
+          ]}
+        />
+      </Section>
+
+      <Section title="Table" note="Numbers are right-aligned with even-width digits so they line up.">
+        <Table caption="Ratings before and after the fairness adjustment">
+          <thead>
+            <tr>
+              <Th>Employee</Th>
+              <Th>Department</Th>
+              <Th numeric>Goals done</Th>
+              <Th numeric>Manager score</Th>
+              <Th numeric>Adjusted</Th>
+              <Th>Note</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {team.map((r) => (
+              <tr key={r.name}>
+                <Td>
+                  <span className="flex items-center gap-3 whitespace-nowrap">
+                    <Avatar name={r.name} size={32} />
+                    <span className="font-extrabold">{r.name}</span>
+                  </span>
+                </Td>
+                <Td className="text-ink-2">{r.dept}</Td>
+                <Td numeric>{r.goals}</Td>
+                <Td numeric>{r.score}</Td>
+                <Td numeric className="font-extrabold">{r.adjusted}</Td>
+                <Td>{r.flag}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </Section>
+
+      <Section title="Explain" note="Every number the system produces can open to show how it was worked out.">
+        <div className="max-w-2xl space-y-3">
+          <Explain summary="Why is Anan's team adjusted down?">
+            Anan&apos;s average rating is 4.6, which is 1.1 above the company average. His team finished 4 of 8 goals, so the high scores are not backed by results. With 6 people in the team, the system trusts the pattern 75% and moves scores down by 0.8. HR can override this.
+          </Explain>
+          <Explain summary="Why is Nuttapong not ranked?">He joined in October, less than 3 months before the cycle closed. He gets feedback but is left out of the ranking.</Explain>
+        </div>
+      </Section>
+
+      <Section title="Dialog" note="For actions that are hard to undo. Esc or clicking outside closes it.">
+        <Card className="flex flex-wrap gap-3 p-6">
+          <Dialog
+            trigger="Publish results"
+            triggerVariant="primary"
+            title="Publish results to 46 employees?"
+            confirm={<Button>Publish results</Button>}
+          >
+            Everyone will see their final grade and the reasons. Ratings can&apos;t be changed after this.
+          </Dialog>
+          <Dialog trigger="Remove from cycle" triggerVariant="danger" title="Remove Sakda from this cycle?" confirm={<Button variant="danger">Remove</Button>}>
+            He resigned in August. His goals stay on record but he won&apos;t be reviewed.
+          </Dialog>
+        </Card>
+      </Section>
+
+      <Section title="Loading" note="Skeletons keep the layout steady while data arrives.">
+        <Card className="space-y-4 p-6">
+          <div className="grid gap-3 sm:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-[92px] rounded-lg" />
+            ))}
+          </div>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-1/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
         </Card>
       </Section>
 
