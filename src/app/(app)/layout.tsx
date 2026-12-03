@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/shared/auth/session";
 import { Avatar, Badge, buttonClass } from "@/shared/ui";
 import { LocaleSwitch } from "@/shared/ui/LocaleSwitch";
+import { NavLink } from "@/shared/ui/NavLink";
 
 /**
  * App shell: a floating sidebar of HR modules (only Performance is built in this
@@ -17,6 +17,18 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { key: "leave", active: false, colour: "var(--color-clay-mint)" },
     { key: "payroll", active: false, colour: "var(--color-clay-yellow)" },
   ] as const;
+  // Sections inside Performance depend on what this person does.
+  const sections = [
+    ...(user.role === "hr"
+      ? [
+          { key: "dashboard", href: "/hr", exact: true },
+          { key: "fairness", href: "/hr/fairness" },
+          { key: "people", href: "/hr/people" },
+        ]
+      : []),
+    ...(user.managesPeople ? [{ key: "team", href: "/team" }] : []),
+    { key: "me", href: "/me" },
+  ];
 
   return (
     <div className="flex min-h-screen gap-4 p-3 sm:p-4">
@@ -29,10 +41,19 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {modules.map((m) => {
             const dot = <span aria-hidden className="h-3.5 w-3.5 rounded-full shadow-[inset_-1px_-2px_0_rgb(0_0_0/0.12),inset_1px_1px_0_rgb(255_255_255/0.6)]" style={{ background: m.colour }} />;
             return m.active ? (
-              <Link key={m.key} href="/" aria-current="page" className="flex min-h-11 items-center gap-3 rounded-[14px] bg-brand-soft px-3 text-[15px] font-extrabold text-brand-ink">
-                {dot}
-                {t(`nav.${m.key}`)}
-              </Link>
+              <div key={m.key}>
+                <p className="flex min-h-11 items-center gap-3 px-3 text-[15px] font-black text-ink">
+                  {dot}
+                  {t(`nav.${m.key}`)}
+                </p>
+                <div className="ml-[18px] space-y-1 border-l-2 border-line pl-3">
+                  {sections.map((s) => (
+                    <NavLink key={s.href} href={s.href} exact={"exact" in s}>
+                      {t(`nav.${s.key}`)}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
             ) : (
               <span key={m.key} aria-disabled="true" title={t("nav.notInPrototype")} className="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-[14px] px-3 text-[15px] font-bold text-ink-3">
                 <span className="opacity-50">{dot}</span>

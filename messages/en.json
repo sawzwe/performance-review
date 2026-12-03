@@ -26,7 +26,12 @@
     "employees": "Employees",
     "leave": "Time & leave",
     "payroll": "Payroll",
-    "notInPrototype": "Not in this prototype"
+    "notInPrototype": "Not in this prototype",
+    "dashboard": "Dashboard",
+    "fairness": "Fairness",
+    "people": "People in cycle",
+    "team": "My team",
+    "me": "My goals"
   },
   "role": {
     "hr": "HR",
@@ -37,5 +42,93 @@
     "greeting": "Welcome, {name}",
     "next": "Cycle progress, fairness flags and who needs attention will show here in the next phase.",
     "emptyTitle": "Your dashboard is on its way"
+  },
+  "cycle": {
+    "stage": {
+      "label": "Cycle stages",
+      "draft": "Set up",
+      "active": "Goal setting",
+      "reviewing": "Reviews",
+      "closed": "Reviews closed",
+      "published": "Results out"
+    }
+  },
+  "rating": {
+    "1": "Unsatisfactory",
+    "2": "Needs improvement",
+    "3": "Meets expectations",
+    "4": "Exceeds expectations",
+    "5": "Outstanding"
+  },
+  "soon": {
+    "title": "Coming next",
+    "body": "This part of the prototype is being built today."
+  },
+  "hr": {
+    "noCycle": {
+      "title": "No review cycle yet",
+      "body": "Create a cycle to start goal setting."
+    },
+    "lead": {
+      "open": "Manager reviews were due {deadline}. {open} of {total} people still need one.",
+      "done": "Every review is in. Check the fairness board before closing reviews."
+    },
+    "openFairness": "Open fairness board",
+    "stat": {
+      "reviewed": "Reviews in",
+      "reviewedDetail": "{pct}% of people in this cycle",
+      "overdue": "Managers overdue",
+      "overdueDetail": "Past their deadline",
+      "needsReviewer": "Need a reviewer",
+      "needsReviewerDetail": "Their manager left",
+      "decisions": "Decisions for HR",
+      "decisionsDetail": "Suggested score changes"
+    },
+    "departments": {
+      "title": "Reviews by department",
+      "count": "{done} of {total}",
+      "aria": "{name} reviews in"
+    },
+    "spread": {
+      "title": "Rating spread",
+      "provisional": "Provisional: {open} reviews are still missing.",
+      "final": "All reviews are in.",
+      "legend": "Guide curve (10/20/40/20/10). Shown for reference, never enforced.",
+      "tooltip": "{count} people, {pct}% (guide {guide}%)"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "nothing": "Nothing needs you right now.",
+      "noReviewer": "No one to review them",
+      "reviewerLeft": "{name} left the company",
+      "noManager": "No manager assigned",
+      "assign": "Assign reviewer",
+      "late": "Reviews not finished",
+      "owing": "{open} of {total} reviews left, {dept}",
+      "overdue": "{days, plural, one {# day late} other {# days late}}",
+      "extended": "Extended to {date}",
+      "due": "Due {date}",
+      "remind": "Remind",
+      "remindMessage": "Reminder: {open, plural, one {# review} other {# reviews}} for {cycle} are past the deadline.",
+      "patterns": "Rating patterns",
+      "higher": "Rates {diff} higher than the company average across {n} people",
+      "lower": "Rates {diff} lower than the company average across {n} people",
+      "lenient": "Rates high",
+      "harsh": "Rates low",
+      "review": "Review on the fairness board",
+      "owingExtended": "{open} of {total} reviews left, {extended} extended to {date}",
+      "reminded": "Reminded",
+      "remindedToday": "Reminded today"
+    },
+    "performers": {
+      "high": "Top performers",
+      "low": "May need support",
+      "emptyHigh": "No one stands out yet.",
+      "emptyLow": "No one is below the bar.",
+      "all": "See all",
+      "goals": "{done}/{total} goals",
+      "crossTeam": "Cross-team",
+      "adjusted": "Adjusted"
+    }
   }
 }
