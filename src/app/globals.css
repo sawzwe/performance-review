@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-/* Design tokens: clean white, near-black type, one calm blue accent,
-   muted status colours that always come with a text label. */
+/* =====================================================================
+   Design system: "Tactile Pro"
+   Calm, readable surfaces for data. Personality where people act
+   (pressable buttons with a solid lip) and in moments (clay 3D art).
+   All tokens live here; components in src/shared/ui use them.
+   ===================================================================== */
+
 @theme {
-  --color-bg: #ffffff;
-  --color-panel: #f6f6f5;
-  --color-ink: #111111;
-  --color-mute: #6b6b6b;
-  --color-line: #e6e6e4;
-  --color-accent: #2f5bea;
-  --color-accent-soft: #eef2fd;
-  --color-good: #1f8a4c;
-  --color-good-soft: #e9f5ee;
-  --color-warn: #b7791f;
-  --color-warn-soft: #fbf3e4;
-  --color-bad: #c8372d;
-  --color-bad-soft: #fbecea;
-  --font-sans: "Inter Variable", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  /* Surfaces */
+  --color-canvas: #f4f5f8;      /* page background */
+  --color-surface: #ffffff;     /* cards, panels */
+  --color-sunken: #fafafb;      /* inputs, stat wells, table zebra */
+  --color-line: #ebecf0;        /* borders, dividers */
+  --color-line-strong: #dcdee4;
+
+  /* Text */
+  --color-ink: #1c1d24;         /* primary text */
+  --color-ink-2: #4a4d5a;       /* secondary text */
+  --color-ink-3: #6b6e7c;       /* hints, meta: 5.1:1 on white, 4.65:1 on canvas */
+
+  /* Brand: warm orange with a darker "lip" for the pressable edge.
+     Text on the orange is ink, not white: white on #FF7A2F is only 2.6:1, ink is 6.5:1 (WCAG AA). */
+  --color-brand: #ff7a2f;
+  --color-brand-hover: #ff8a45;
+  --color-brand-lip: #d9561a;
+  --color-brand-soft: #fff1e7;
+  --color-brand-ink: #b4460f;   /* brand-coloured text on white (AA) */
+
+  /* Status (always paired with a text label, never colour alone) */
+  --color-info: #2f63d8;
+  --color-info-soft: #e9f1ff;
+  --color-success: #17763f;
+  --color-success-soft: #e6f6ec;
+  --color-warning: #8f5500;
+  --color-warning-soft: #fff3dc;
+  --color-danger: #bf2f1d;
+  --color-danger-soft: #ffe9e6;
+  --color-danger-lip: #8f2316;
+
+  /* Clay palette (illustration only) */
+  --color-clay-orange: #ff8a3d;
+  --color-clay-blue: #6ea8ff;
+  --color-clay-yellow: #ffd166;
+  --color-clay-mint: #7fd8be;
+
+  /* Shape: three radii, picked by size of the thing */
+  --radius-sm: 10px;   /* badges, small controls */
+  --radius-md: 14px;   /* buttons, inputs */
+  --radius-lg: 18px;   /* rows, stat wells */
+  --radius-xl: 24px;   /* cards, panels */
+
+  /* Depth: hairline ring + small contact shadow + soft ambient shadow */
+  --shadow-card: 0 0 0 1px rgb(28 29 36 / 0.06), 0 2px 0 rgb(28 29 36 / 0.04), 0 16px 36px -16px rgb(28 29 36 / 0.22);
+  --shadow-pop: 0 0 0 1px rgb(28 29 36 / 0.08), 0 12px 32px -8px rgb(28 29 36 / 0.28);
+
+  /* Type */
+  --font-sans: "Nunito Variable", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
 }
 
-html { background: var(--color-bg); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html { background: var(--color-canvas); color: var(--color-ink); }
+body { font-family: var(--font-sans); font-weight: 600; -webkit-font-smoothing: antialiased; }
 .num { font-variant-numeric: tabular-nums; }
-.label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-mute); font-weight: 500; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-info) 55%, transparent); outline-offset: 2px; }
+
+/* ---------- Type scale (Nunito) ---------- */
+.t-display { font-size: 40px; line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; }
+.t-h1 { font-size: 30px; line-height: 1.1; font-weight: 900; letter-spacing: -0.015em; }
+.t-h2 { font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+.t-h3 { font-size: 17px; line-height: 1.3; font-weight: 800; }
+.t-body { font-size: 15px; line-height: 1.55; font-weight: 600; }
+.t-small { font-size: 13px; line-height: 1.45; font-weight: 700; }
+
+/* ---------- Buttons: the pressable lip ----------
+   The lip is a solid shadow under the button; pressing moves the button down into it. */
+.btn {
+  --lip: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: var(--radius-md);
+  font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer;
+  border: 0; text-decoration: none; user-select: none;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+.btn:active:not(:disabled) { transform: translateY(var(--lip)); }
+/* Disabled: flattened (no lip) and faded. Loading (aria-busy) keeps its colour and lip so it reads as "working", not "off". */
+.btn:disabled:not([aria-busy="true"]), .btn[aria-disabled="true"] { --lip: 0px; cursor: not-allowed; opacity: 0.45; transform: none !important; }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn[aria-busy="true"]:active { transform: none; }
+.btn-sm { --lip: 3px; min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 12px; }
+.btn-lg { min-height: 52px; padding: 0 24px; font-size: 16px; }
+.btn-block { width: 100%; }
+
+.btn-primary { background: var(--color-brand); color: var(--color-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 var(--lip) 0 var(--color-brand-lip), 0 10px 18px -8px rgb(217 86 26 / 0.55); }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-hover); }
+.btn-primary:active:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 var(--color-brand-lip); }
+
+.btn-secondary { background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-line), 0 var(--lip) 0 var(--color-line); }
+.btn-secondary:hover:not(:disabled) { background: var(--color-sunken); }
+.btn-secondary:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--color-line), 0 0 0 var(--color-line); }
+
+.btn-danger { background: var(--color-danger); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 var(--lip) 0 var(--color-danger-lip); }
+.btn-danger:active:not(:disabled) { box-shadow: 0 0 0 var(--color-danger-lip); }
+
+/* Ghost: no lip; for low-emphasis actions inside rows and tables */
+.btn-ghost { --lip: 0px; background: transparent; color: var(--color-brand-ink); }
+.btn-ghost:hover:not(:disabled) { background: var(--color-brand-soft); }
+
+.btn .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Inputs ---------- */
+.input {
+  display: block; width: 100%; min-height: 46px; padding: 10px 14px;
+  font: inherit; font-size: 16px; font-weight: 700; color: var(--color-ink);
+  background: var(--color-sunken); border: 2px solid var(--color-line); border-radius: var(--radius-md);
+  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+.input::placeholder { color: var(--color-ink-3); font-weight: 600; }
+.input:hover:not(:disabled) { border-color: var(--color-line-strong); }
+.input:focus { outline: none; background: var(--color-surface); border-color: var(--color-brand); box-shadow: 0 0 0 4px var(--color-brand-soft); }
+.input[aria-invalid="true"] { border-color: var(--color-danger); background: #fffafa; }
+.input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px var(--color-danger-soft); }
+.input:disabled { opacity: 0.6; cursor: not-allowed; }
+textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
+select.input { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236b6e7c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+
+/* ---------- Clay art (CSS-only 3D spheres) ---------- */
+.clay { position: absolute; border-radius: 50%; box-shadow: inset -0.12em -0.15em 0.24em rgb(0 0 0 / 0.16), inset 0.12em 0.12em 0.2em rgb(255 255 255 / 0.75), 0.1em 0.18em 0.28em rgb(40 30 20 / 0.18); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

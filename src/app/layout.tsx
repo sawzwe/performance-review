@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource/noto-sans-thai/400.css";
+import "@fontsource-variable/nunito";
 import "@fontsource/noto-sans-thai/600.css";
+import "@fontsource/noto-sans-thai/800.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // suppressHydrationWarning: browser extensions (e.g. Storylane) add classes to <html> before React loads.
   return (
     <html lang={locale} className="h-full" suppressHydrationWarning>
-      <body className="min-h-full bg-bg text-ink">
+      <body className="min-h-full">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

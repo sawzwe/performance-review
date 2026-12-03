@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/shared/supabase/proxy";
 
+/** Only for signed-out users (signed-in users are sent home). */
 const PUBLIC_PATHS = ["/login"];
+/** Open to everyone, signed in or not (the component gallery has no data). */
+const OPEN_PATHS = ["/design"];
+
+const matches = (paths: string[], pathname: string) => paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**
  * First line of defence only: refresh the session and send signed-out users to /login.
@@ -10,7 +15,8 @@ const PUBLIC_PATHS = ["/login"];
 export async function proxy(request: NextRequest) {
   const { response, userId } = await updateSession(request);
   const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (matches(OPEN_PATHS, pathname)) return response;
+  const isPublic = matches(PUBLIC_PATHS, pathname);
 
   if (!userId && !isPublic) {
     const url = request.nextUrl.clone();

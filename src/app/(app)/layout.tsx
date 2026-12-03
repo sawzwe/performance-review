@@ -1,59 +1,69 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/shared/auth/session";
+import { Avatar, Badge, buttonClass } from "@/shared/ui";
 import { LocaleSwitch } from "@/shared/ui/LocaleSwitch";
 
 /**
- * App shell: a sidebar of HR modules (only Performance is built in this prototype)
- * and a top bar with who is signed in.
+ * App shell: a floating sidebar of HR modules (only Performance is built in this
+ * prototype) and a top bar with who is signed in.
  */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const t = await getTranslations();
   const modules = [
-    { key: "performance", active: true },
-    { key: "employees", active: false },
-    { key: "leave", active: false },
-    { key: "payroll", active: false },
+    { key: "performance", active: true, colour: "var(--color-clay-orange)" },
+    { key: "employees", active: false, colour: "var(--color-clay-blue)" },
+    { key: "leave", active: false, colour: "var(--color-clay-mint)" },
+    { key: "payroll", active: false, colour: "var(--color-clay-yellow)" },
   ] as const;
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-line px-4 py-5 md:flex">
-        <div className="px-2">
-          <p className="text-sm font-semibold">{t("app.company")}</p>
-          <p className="text-xs text-mute">{t("app.product")}</p>
+    <div className="flex min-h-screen gap-4 p-3 sm:p-4">
+      <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col rounded-[24px] bg-surface p-4 shadow-card md:flex">
+        <div className="px-2 pt-1">
+          <p className="t-h3 text-brand-ink">{t("app.company")}</p>
+          <p className="t-small text-ink-3">{t("app.product")}</p>
         </div>
-        <nav className="mt-8 space-y-1" aria-label="Modules">
-          {modules.map((m) =>
-            m.active ? (
-              <Link key={m.key} href="/" aria-current="page" className="block rounded-md bg-panel px-3 py-2 text-sm font-medium">
+        <nav className="mt-8 space-y-1.5" aria-label="Modules">
+          {modules.map((m) => {
+            const dot = <span aria-hidden className="h-3.5 w-3.5 rounded-full shadow-[inset_-1px_-2px_0_rgb(0_0_0/0.12),inset_1px_1px_0_rgb(255_255_255/0.6)]" style={{ background: m.colour }} />;
+            return m.active ? (
+              <Link key={m.key} href="/" aria-current="page" className="flex min-h-11 items-center gap-3 rounded-[14px] bg-brand-soft px-3 text-[15px] font-extrabold text-brand-ink">
+                {dot}
                 {t(`nav.${m.key}`)}
               </Link>
             ) : (
-              <span key={m.key} title={t("nav.notInPrototype")} className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-mute/60">
+              <span key={m.key} aria-disabled="true" title={t("nav.notInPrototype")} className="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-[14px] px-3 text-[15px] font-bold text-ink-3">
+                <span className="opacity-50">{dot}</span>
                 {t(`nav.${m.key}`)}
+                <span className="sr-only">({t("nav.notInPrototype")})</span>
               </span>
-            ),
-          )}
+            );
+          })}
         </nav>
+        <p className="t-small mt-auto px-2 text-ink-3">{t("app.prototype")}</p>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-8">
-          <p className="text-sm font-semibold md:hidden">{t("app.product")}</p>
-          <div className="ml-auto flex items-center gap-4">
+        <header className="flex items-center justify-between gap-4 px-1 py-1 sm:px-2">
+          <p className="t-h3 truncate text-brand-ink md:hidden">{t("app.company")}</p>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <LocaleSwitch />
-            <div className="text-right text-sm leading-tight">
-              <p className="font-medium">{user.fullName}</p>
-              <p className="text-xs text-mute">{t(`role.${user.role}`)} · {user.title}</p>
+            <div className="flex items-center gap-3 rounded-full bg-surface p-1 shadow-card sm:pr-4">
+              <Avatar name={user.fullName} size={36} />
+              <div className="hidden leading-tight sm:block">
+                <p className="text-[14px] font-extrabold">{user.fullName}</p>
+                <p className="text-[12px] font-bold text-ink-3">{user.title}</p>
+              </div>
+              <Badge tone="brand" className="max-lg:hidden">{t(`role.${user.role}`)}</Badge>
             </div>
             <form action="/auth/signout" method="post">
-              <button className="min-h-9 rounded-md border border-line px-3 text-sm font-medium hover:border-ink">{t("app.signOut")}</button>
+              <button className={buttonClass({ variant: "secondary", size: "sm" })}>{t("app.signOut")}</button>
             </form>
           </div>
         </header>
-        <main className="flex-1 px-5 py-8 sm:px-8">{children}</main>
+        <main className="flex-1 px-1 py-6 sm:px-2">{children}</main>
       </div>
     </div>
   );

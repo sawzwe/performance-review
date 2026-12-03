@@ -35,6 +35,7 @@
   },
   "home": {
     "greeting": "Welcome, {name}",
-    "next": "The HR dashboard is the next phase."
+    "next": "Cycle progress, fairness flags and who needs attention will show here in the next phase.",
+    "emptyTitle": "Your dashboard is on its way"
   }
 }
