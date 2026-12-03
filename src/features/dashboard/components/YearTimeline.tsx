@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fmtDate } from "@/shared/format";
 import { cx } from "@/shared/ui";
@@ -7,7 +8,7 @@ import type { HrDashboard } from "../service";
  * The review year as four quarters with today's position and the key dates:
  * a check-in each quarter, the review deadline and year end.
  */
-export async function YearTimeline({ d }: { d: HrDashboard }) {
+export async function YearTimeline({ d, hrefFor }: { d: HrDashboard; hrefFor: (q: number | null) => string }) {
   const [t, locale] = await Promise.all([getTranslations("dash.timeline"), getLocale()]);
   const start = new Date(`${d.timeline.start}T00:00:00Z`).getTime();
   const end = new Date(`${d.timeline.end}T23:59:59Z`).getTime();
@@ -25,22 +26,34 @@ export async function YearTimeline({ d }: { d: HrDashboard }) {
     <section className="rounded-xl bg-surface p-5 shadow-card" aria-labelledby="timeline-title">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="timeline-title" className="t-h3">
-          {t("title", { q: d.currentQuarter })}
+          {d.quarter ? t("viewing", { q: d.quarter.index }) : t("title", { q: d.currentQuarter })}
         </h2>
         <p className="t-small text-ink-3">{t("today", { date: fmtDate(d.today, locale) })}</p>
       </div>
 
       <div className="relative mt-5 pb-14">
-        {/* Quarters */}
+        {/* Quarters: click one to see that quarter, click it again for the full year. */}
         <div className="grid grid-cols-4 gap-1.5">
           {d.quarters.map((q) => {
             const past = q.index < d.currentQuarter;
             const now = q.index === d.currentQuarter;
+            const picked = d.quarter?.index === q.index;
             return (
-              <div key={q.index} className={cx("flex h-11 items-center justify-between rounded-[12px] px-3", now ? "bg-brand-soft" : past ? "bg-sunken" : "bg-surface shadow-[inset_0_0_0_2px_var(--color-line)]")}>
+              <Link
+                key={q.index}
+                href={hrefFor(picked ? null : q.index)}
+                scroll={false}
+                aria-current={picked ? "true" : undefined}
+                title={picked ? t("showYear") : t("showQuarter", { q: q.index })}
+                className={cx(
+                  "flex h-11 items-center justify-between rounded-[12px] px-3 transition-[box-shadow,background-color] duration-150",
+                  now ? "bg-brand-soft" : past ? "bg-sunken hover:bg-line" : "bg-surface shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-sunken",
+                  picked && "shadow-[inset_0_0_0_3px_var(--color-ink)]",
+                )}
+              >
                 <span className={cx("text-[15px] font-black", now ? "text-brand-ink" : past ? "text-ink-2" : "text-ink-3")}>Q{q.index}</span>
                 {now && <span className="t-small rounded-full bg-surface px-2 text-brand-ink">{t("now")}</span>}
-              </div>
+              </Link>
             );
           })}
         </div>

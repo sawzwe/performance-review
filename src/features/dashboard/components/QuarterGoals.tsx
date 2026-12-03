@@ -6,7 +6,7 @@ import type { Quarter } from "../service";
  * Goals due vs goals done, per quarter. Two series: "done" is the brand fill,
  * "due" is a hollow outline, so they differ by shape as well as colour.
  */
-export async function QuarterGoals({ quarters, current }: { quarters: Quarter[]; current: number }) {
+export async function QuarterGoals({ quarters, current, selected }: { quarters: Quarter[]; current: number; selected?: number | null }) {
   const t = await getTranslations("dash.goals");
   const max = Math.max(1, ...quarters.flatMap((q) => [q.goalsDue, q.goalsDone]));
   const H = 140;
@@ -21,7 +21,7 @@ export async function QuarterGoals({ quarters, current }: { quarters: Quarter[];
       </div>
       <div className="mt-5 grid grid-cols-4 gap-3" role="img" aria-label={quarters.map((q) => t("aria", { q: q.index, due: q.goalsDue, done: q.goalsDone })).join(". ")}>
         {quarters.map((q) => (
-          <div key={q.index} className="flex flex-col items-center" title={t("aria", { q: q.index, due: q.goalsDue, done: q.goalsDone })}>
+          <div key={q.index} className={cx("flex flex-col items-center transition-opacity", !!selected && selected !== q.index && "opacity-35")} title={t("aria", { q: q.index, due: q.goalsDue, done: q.goalsDone })}>
             <div className="flex w-full items-end justify-center gap-[2px] border-b-2 border-line" style={{ height: H }}>
               {[
                 { v: q.goalsDue, cls: "bg-sunken shadow-[inset_0_0_0_2px_var(--color-line-strong)]" },

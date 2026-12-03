@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { Quarter } from "../service";
 
 /** Average check-in mood (1–5) per quarter. One series, so no legend; each point is labelled. */
-export async function MoodTrend({ quarters, current }: { quarters: Quarter[]; current: number }) {
+export async function MoodTrend({ quarters, current, selected }: { quarters: Quarter[]; current: number; selected?: number | null }) {
   const t = await getTranslations("dash.mood");
   const W = 320;
   const H = 150;
@@ -27,7 +27,7 @@ export async function MoodTrend({ quarters, current }: { quarters: Quarter[]; cu
           <g key={p.i}>
             <title>{t("aria", { q: p.q.index, v: p.v.toFixed(1), n: p.q.checkIns })}</title>
             <circle cx={x(p.i)} cy={y(p.v)} r={9} fill="transparent" />
-            <circle cx={x(p.i)} cy={y(p.v)} r={5} fill="var(--color-brand)" stroke="var(--color-surface)" strokeWidth={2} />
+            <circle cx={x(p.i)} cy={y(p.v)} r={selected === p.q.index ? 7 : 5} fill={selected && selected !== p.q.index ? "var(--color-line-strong)" : "var(--color-brand)"} stroke="var(--color-surface)" strokeWidth={2} />
             <text x={x(p.i)} y={y(p.v) - 10} textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--color-ink)">{p.v.toFixed(1)}</text>
           </g>
         ))}

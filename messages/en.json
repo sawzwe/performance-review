@@ -235,7 +235,10 @@
       "checkIn": "Q{q} check-in",
       "reviewsDue": "Reviews due",
       "yearEnd": "Year end",
-      "now": "Now"
+      "now": "Now",
+      "viewing": "Viewing Q{q}",
+      "showYear": "Show the full year",
+      "showQuarter": "Show Q{q}"
     },
     "grid": {
       "title": "Talent grid",
@@ -319,6 +322,40 @@
       "hint": "Ranked people only, against the guide curve.",
       "legend": "Guide curve (10/20/40/20/10). Shown for reference, never enforced.",
       "tooltip": "{count} people, {pct}% (guide {guide}%)"
+    },
+    "fullYear": "Full year",
+    "period": "Period",
+    "quarterOption": "Q{q}",
+    "quarter": {
+      "goalsTitle": "Goals due in Q{q}",
+      "goalsHint": "{total} goals were due this quarter. Up to 2 days late counts as on time.",
+      "part": {
+        "onTime": "On time",
+        "lateExplained": "Late, with a reason",
+        "lateUnexplained": "Late, no reason",
+        "open": "Not done yet",
+        "stuck": "Blocked or missed"
+      },
+      "unfinished": "Needs a look ({n})",
+      "allDone": "Every goal due this quarter was delivered on time.",
+      "who": "{name}, due {date}",
+      "lateNoReason": "{days} days late, no reason",
+      "status": {
+        "blocked": "Blocked",
+        "missed": "Missed",
+        "at_risk": "At risk",
+        "on_track": "On track",
+        "not_started": "Not started",
+        "done": "Done"
+      },
+      "checkInsTitle": "Check-ins in Q{q}",
+      "held": "People with a check-in",
+      "avgMood": "Average mood",
+      "lowMood": "Low mood ({n})",
+      "noLowMood": "No one reported a mood of 2 or lower.",
+      "blocker": "Blocker",
+      "mood": "Mood {v}/5",
+      "overdue": "{days} days overdue"
     }
   }
 }
