@@ -64,69 +64,6 @@
     "title": "Coming next",
     "body": "This part of the prototype is being built today."
   },
-  "hr": {
-    "noCycle": {
-      "title": "No review cycle yet",
-      "body": "Create a cycle to start goal setting."
-    },
-    "openFairness": "Open fairness board",
-    "stat": {
-      "reviewed": "Reviews in",
-      "reviewedDetail": "{pct}% of people in this cycle",
-      "overdue": "Managers overdue",
-      "overdueDetail": "Past their deadline",
-      "needsReviewer": "Need a reviewer",
-      "needsReviewerDetail": "Their manager left",
-      "decisions": "Decisions for HR",
-      "decisionsDetail": "Suggested score changes"
-    },
-    "departments": {
-      "title": "Reviews by department",
-      "count": "{done} of {total}",
-      "aria": "{name} reviews in"
-    },
-    "spread": {
-      "title": "Rating spread",
-      "provisional": "Provisional: {open} reviews are still missing.",
-      "final": "All reviews are in.",
-      "legend": "Guide curve (10/20/40/20/10). Shown for reference, never enforced.",
-      "tooltip": "{count} people, {pct}% (guide {guide}%)"
-    },
-    "attention": {
-      "title": "Needs attention",
-      "nothing": "Nothing needs you right now.",
-      "noReviewer": "No one to review them",
-      "reviewerLeft": "{name} left the company",
-      "noManager": "No manager assigned",
-      "assign": "Assign reviewer",
-      "late": "Reviews not finished",
-      "owing": "{open} of {total} reviews left, {dept}",
-      "overdue": "{days, plural, one {# day late} other {# days late}}",
-      "extended": "Extended to {date}",
-      "due": "Due {date}",
-      "remind": "Remind",
-      "remindMessage": "Reminder: {open, plural, one {# review} other {# reviews}} for {cycle} are past the deadline.",
-      "patterns": "Rating patterns",
-      "higher": "Rates {diff} higher than the company average across {n} people",
-      "lower": "Rates {diff} lower than the company average across {n} people",
-      "lenient": "Rates high",
-      "harsh": "Rates low",
-      "review": "Review on the fairness board",
-      "owingExtended": "{open} of {total} reviews left, {extended} extended to {date}",
-      "reminded": "Reminded",
-      "remindedToday": "Reminded today"
-    },
-    "performers": {
-      "high": "Top performers",
-      "low": "May need support",
-      "emptyHigh": "No one stands out yet.",
-      "emptyLow": "No one is below the bar.",
-      "all": "See all",
-      "goals": "{done}/{total} goals",
-      "crossTeam": "Cross-team",
-      "adjusted": "Adjusted"
-    }
-  },
   "viewAs": {
     "label": "View as",
     "heading": "See the app as someone else",
@@ -286,5 +223,102 @@
   },
   "common": {
     "loading": "Loading"
+  },
+  "dash": {
+    "noCycle": "No review cycle yet",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "openFairness": "Open fairness board",
+    "timeline": {
+      "title": "Q{q} of the review year",
+      "today": "Today, {date}",
+      "checkIn": "Q{q} check-in",
+      "reviewsDue": "Reviews due",
+      "yearEnd": "Year end",
+      "now": "Now"
+    },
+    "grid": {
+      "title": "Talent grid",
+      "hint": "Across: final score after calibration. Up: growth, from stretch goals, cross-team work and goals actually delivered. Click a box to see who is there and why.",
+      "unplaced": "{n} people aren't on the grid yet ({missing} reviews missing, {noReviewer} without a reviewer).",
+      "pending": "{n} suggested score changes still need an HR decision, so some people may still move.",
+      "review": "Resolve on the fairness board"
+    },
+    "box": {
+      "label": "Talent grid",
+      "growthAxis": "Growth",
+      "performanceAxis": "Performance",
+      "empty": "No one here.",
+      "star": {
+        "name": "Star",
+        "action": "Ready for more",
+        "meaning": "Strong results and growing fast. Talk about bigger scope or promotion."
+      },
+      "strong": {
+        "name": "Strong",
+        "action": "Keep and stretch",
+        "meaning": "Strong results with some growth. Give a stretch goal next year."
+      },
+      "expert": {
+        "name": "Expert",
+        "action": "Keep in role",
+        "meaning": "Strong results, few growth signals. Valuable where they are; check the goals back up the rating."
+      },
+      "grow": {
+        "name": "Grow",
+        "action": "Coach to the next level",
+        "meaning": "Meets expectations and is growing. Coaching can lift results."
+      },
+      "core": {
+        "name": "Core",
+        "action": "Keep developing",
+        "meaning": "Solid and steady. Agree one clear development goal."
+      },
+      "steady": {
+        "name": "Steady",
+        "action": "Set clear goals",
+        "meaning": "Meets expectations with few growth signals. Clarify goals and check engagement."
+      },
+      "develop": {
+        "name": "Develop",
+        "action": "Check role fit",
+        "meaning": "Taking things on but results are low. Check role fit and support."
+      },
+      "support": {
+        "name": "Support",
+        "action": "Support plan",
+        "meaning": "Results below expectations. Agree a support plan with clear check-ins."
+      },
+      "review": {
+        "name": "Review",
+        "action": "Needs a conversation",
+        "meaning": "Low results and no growth signals. HR and the manager should talk about next steps."
+      },
+      "signal": {
+        "goals": "{done}/{total} goals done",
+        "stretch": "Stretch goal in progress",
+        "stretchDone": "Stretch goal done",
+        "crossTeam": "Cross-team work",
+        "adjusted": "Score adjusted",
+        "notRanked": "Not ranked"
+      }
+    },
+    "goals": {
+      "title": "Goals per quarter",
+      "due": "Due",
+      "done": "Done",
+      "aria": "Q{q}: {due} goals due, {done} done"
+    },
+    "mood": {
+      "title": "Check-in mood",
+      "hint": "Average mood from quarterly check-ins, 1 to 5.",
+      "aria": "Q{q}: average mood {v} from {n} check-ins"
+    },
+    "spread": {
+      "title": "Rating spread",
+      "hint": "Ranked people only, against the guide curve.",
+      "legend": "Guide curve (10/20/40/20/10). Shown for reference, never enforced.",
+      "tooltip": "{count} people, {pct}% (guide {guide}%)"
+    }
   }
 }

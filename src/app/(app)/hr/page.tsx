@@ -1,211 +1,95 @@
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { cache, Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { daysBetween, fmtDate, today } from "@/shared/format";
-import { Avatar, Badge, buttonClass, Card, EmptyState, ListRow, PageHeader, Progress, Stat } from "@/shared/ui";
-import { loadHrDashboard, type HrDashboard } from "@/features/dashboard/service";
+import { buttonClass, EmptyState, Notice } from "@/shared/ui";
+import { loadHrDashboard } from "@/features/dashboard/service";
+import { BOXES, type BoxKey } from "@/features/dashboard/ninebox";
+import { YearTimeline } from "@/features/dashboard/components/YearTimeline";
+import { NineBox } from "@/features/dashboard/components/NineBox";
+import { BoxPeople } from "@/features/dashboard/components/BoxPeople";
+import { QuarterGoals } from "@/features/dashboard/components/QuarterGoals";
+import { MoodTrend } from "@/features/dashboard/components/MoodTrend";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
-import { RemindButton } from "@/features/dashboard/components/RemindButton";
+import { DeptFilter } from "@/features/dashboard/components/DeptFilter";
+import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 
-export default async function HrDashboardPage() {
+const ALL_BOXES = BOXES.flat() as BoxKey[];
+const getDashboard = cache(async (dept: string | null) => loadHrDashboard(await createClient(), { department: dept }));
+
+export default async function HrDashboardPage({ searchParams }: PageProps<"/hr">) {
   await requireRole("hr");
-  const t = await getTranslations("hr");
-  const d = await loadHrDashboard(await createClient());
+  const sp = await searchParams;
+  const dept = typeof sp.dept === "string" && sp.dept ? sp.dept : null;
+  const box: BoxKey = ALL_BOXES.includes(sp.box as BoxKey) ? (sp.box as BoxKey) : "star";
+  // Keyed by department: changing the filter shows the dashboard skeleton while it reloads.
+  return (
+    <Suspense key={dept ?? "all"} fallback={<DashboardSkeleton />}>
+      <Dashboard dept={dept} box={box} />
+    </Suspense>
+  );
+}
 
-  if (!d) {
-    return <EmptyState title={t("noCycle.title")}>{t("noCycle.body")}</EmptyState>;
-  }
+async function Dashboard({ dept, box }: { dept: string | null; box: BoxKey }) {
+  const t = await getTranslations("dash");
+  const d = await getDashboard(dept);
+  if (!d) return <EmptyState title={t("noCycle")} />;
 
-  const { cycle, totals } = d;
-  const open = totals.included - totals.reviewed;
-  const pct = totals.included ? Math.round((totals.reviewed / totals.included) * 100) : 0;
+  const hrefFor = (b: BoxKey) => `/hr?${new URLSearchParams({ ...(d.department ? { dept: d.department } : {}), box: b }).toString()}`;
+  const unplaced = d.unplaced.missingReview + d.unplaced.needsReviewer;
 
   return (
     <div className="fade-in space-y-6">
-      <PageHeader
-        title={cycle.name}
-        actions={
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="t-h1">{d.cycle.name}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeptFilter departments={d.departments} current={d.department} allLabel={t("allDepartments")} label={t("department")} />
           <Link href="/hr/fairness" className={buttonClass()}>
             {t("openFairness")}
           </Link>
-        }
-      />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("stat.reviewed")} value={`${totals.reviewed} / ${totals.included}`} detail={t("stat.reviewedDetail", { pct })} />
-        <Stat label={t("stat.overdue")} value={totals.overdueReviewers} detail={t("stat.overdueDetail")} tone={totals.overdueReviewers ? "warning" : undefined} />
-        <Stat label={t("stat.needsReviewer")} value={totals.needsReviewer} detail={t("stat.needsReviewerDetail")} tone={totals.needsReviewer ? "danger" : undefined} />
-        <Stat label={t("stat.decisions")} value={totals.pendingDecisions} detail={t("stat.decisionsDetail")} />
-      </div>
-
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Attention d={d} />
-
-        <div className="space-y-6">
-          <Card className="p-5">
-            <h2 className="t-h3">{t("departments.title")}</h2>
-            <ul className="mt-4 space-y-3.5">
-              {d.departments.map((dep) => {
-                const share = dep.total ? dep.done / dep.total : 0;
-                return (
-                  <li key={dep.name} className="space-y-1.5">
-                    <div className="t-small flex justify-between gap-3">
-                      <span>{dep.name}</span>
-                      <span className="num text-ink-2">{t("departments.count", { done: dep.done, total: dep.total })}</span>
-                    </div>
-                    <Progress value={share} label={t("departments.aria", { name: dep.name })} tone={share === 1 ? "success" : share < 0.5 ? "warning" : "brand"} />
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-
-          <Card className="p-5">
-            <h2 className="t-h3">{t("spread.title")}</h2>
-            <p className="t-small mt-1 mb-4 text-ink-3">{open > 0 ? t("spread.provisional", { open }) : t("spread.final")}</p>
-            <RatingSpread distribution={d.distribution} />
-          </Card>
         </div>
-      </div>
+      </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Performers title={t("performers.high")} empty={t("performers.emptyHigh")} rows={d.high} tone="success" />
-        <Performers title={t("performers.low")} empty={t("performers.emptyLow")} rows={d.low} tone="warning" />
-      </div>
-    </div>
-  );
-}
+      <YearTimeline d={d} />
 
-async function Attention({ d }: { d: NonNullable<HrDashboard> }) {
-  const [t, locale] = await Promise.all([getTranslations("hr"), getLocale()]);
-  const now = today();
-  const nothing = !d.owing.length && !d.needsReviewer.length && !d.patterns.length;
-
-  return (
-    <Card className="p-5">
-      <h2 className="t-h3">{t("attention.title")}</h2>
-      {nothing && <p className="t-body mt-3 text-ink-2">{t("attention.nothing")}</p>}
-
-      {d.needsReviewer.length > 0 && (
-        <section className="mt-4">
-          <h3 className="t-small mb-2 text-ink-2">{t("attention.noReviewer")}</h3>
-          <div className="space-y-2">
-            {d.needsReviewer.map((n) => (
-              <ListRow
-                key={n.person.id}
-                leading={<Avatar name={n.person.name} size={36} />}
-                title={n.person.name}
-                subtitle={n.formerReviewer ? t("attention.reviewerLeft", { name: n.formerReviewer.name }) : t("attention.noManager")}
-                trailing={
-                  <Link href={`/hr/people?focus=${n.person.id}`} className={buttonClass({ variant: "soft", size: "sm" })}>
-                    {t("attention.assign")}
+      <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className="rounded-xl bg-surface p-5 shadow-card" aria-labelledby="grid-title">
+          <h2 id="grid-title" className="t-h3">{t("grid.title")}</h2>
+          <p className="t-small mt-0.5 mb-4 text-ink-3">{t("grid.hint")}</p>
+          <NineBox placed={d.placed} selected={box} hrefFor={hrefFor} />
+          {(unplaced > 0 || d.pendingDecisions > 0) && (
+            <div className="mt-4">
+              <Notice
+                tone="info"
+                action={
+                  <Link href="/hr/fairness" className={buttonClass({ variant: "soft", size: "sm" })}>
+                    {t("grid.review")}
                   </Link>
                 }
-              />
-            ))}
-          </div>
+              >
+                {[
+                  unplaced > 0 ? t("grid.unplaced", { n: unplaced, missing: d.unplaced.missingReview, noReviewer: d.unplaced.needsReviewer }) : null,
+                  d.pendingDecisions > 0 ? t("grid.pending", { n: d.pendingDecisions }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              </Notice>
+            </div>
+          )}
         </section>
-      )}
-
-      {d.owing.length > 0 && (
-        <section className="mt-5">
-          <h3 className="t-small mb-2 text-ink-2">{t("attention.late")}</h3>
-          <div className="space-y-2">
-            {d.owing.map((o) => (
-              <ListRow
-                key={o.reviewer.id}
-                leading={<Avatar name={o.reviewer.name} size={36} />}
-                title={o.reviewer.name}
-                subtitle={
-                  o.extendedCount
-                    ? t("attention.owingExtended", { open: o.open, total: o.total, extended: o.extendedCount, date: fmtDate(o.extendedTo, locale) })
-                    : t("attention.owing", { open: o.open, total: o.total, dept: o.reviewer.department ?? "" })
-                }
-                trailing={
-                  <div className="flex items-center gap-2">
-                    {o.overdueSince ? (
-                      <Badge tone="danger" dot>{t("attention.overdue", { days: daysBetween(o.overdueSince, now) })}</Badge>
-                    ) : o.extendedCount ? (
-                      <Badge tone="info" dot>{t("attention.extended", { date: fmtDate(o.extendedTo, locale) })}</Badge>
-                    ) : (
-                      <Badge>{t("attention.due", { date: fmtDate(o.nextDeadline, locale) })}</Badge>
-                    )}
-                    {o.overdueSince && (
-                      <RemindButton
-                        cycleId={d.cycle.id}
-                        reviewerId={o.reviewer.id}
-                        message={t("attention.remindMessage", { cycle: d.cycle.name, open: o.overdueCount })}
-                        label={t("attention.remind")}
-                        doneLabel={t("attention.reminded")}
-                        alreadyLabel={o.remindedAt && o.remindedAt.slice(0, 10) === now ? t("attention.remindedToday") : undefined}
-                      />
-                    )}
-                  </div>
-                }
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {d.patterns.length > 0 && (
-        <section className="mt-5">
-          <h3 className="t-small mb-2 text-ink-2">{t("attention.patterns")}</h3>
-          <div className="space-y-2">
-            {d.patterns.map((p) => (
-              <ListRow
-                key={p.reviewer.id}
-                leading={<Avatar name={p.reviewer.name} size={36} />}
-                title={p.reviewer.name}
-                subtitle={t(p.flag === "lenient" ? "attention.higher" : "attention.lower", { diff: Math.abs(p.bias).toFixed(1), n: p.n })}
-                trailing={<Badge tone="warning" dot>{t(`attention.${p.flag}`)}</Badge>}
-              />
-            ))}
-          </div>
-          <Link href="/hr/fairness" className={buttonClass({ variant: "ghost", size: "sm", block: false }) + " mt-2"}>
-            {t("attention.review")}
-          </Link>
-        </section>
-      )}
-    </Card>
-  );
-}
-
-async function Performers({ title, empty, rows, tone }: { title: string; empty: string; rows: NonNullable<HrDashboard>["high"]; tone: "success" | "warning" }) {
-  const t = await getTranslations("hr.performers");
-  const tr = await getTranslations("rating");
-  return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="t-h3">{title}</h2>
-        <Link href="/hr/fairness" className={buttonClass({ variant: "ghost", size: "sm" })}>
-          {t("all")}
-        </Link>
+        <BoxPeople box={box} people={d.placed.filter((p) => p.box === box)} />
       </div>
-      {rows.length === 0 ? (
-        <p className="t-body mt-3 text-ink-2">{empty}</p>
-      ) : (
-        <ul className="mt-3 space-y-2">
-          {rows.map((r) => (
-            <li key={r.person.id}>
-              <ListRow
-                leading={<Avatar name={r.person.name} size={36} />}
-                title={r.person.name}
-                subtitle={r.rating ? tr(String(r.rating)) : r.person.title}
-                trailing={
-                  <div className="flex flex-wrap justify-end gap-1.5">
-                    <Badge tone={tone} className="num">{r.score?.toFixed(2)}</Badge>
-                    {r.goalsTotal > 0 && <Badge className="max-sm:hidden">{t("goals", { done: r.goalsDone, total: r.goalsTotal })}</Badge>}
-                    {r.crossTeam && <Badge tone="info" className="max-sm:hidden">{t("crossTeam")}</Badge>}
-                    {r.adjusted && <Badge tone="brand" className="max-sm:hidden">{t("adjusted")}</Badge>}
-                  </div>
-                }
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+        <QuarterGoals quarters={d.quarters} current={d.currentQuarter} />
+        <MoodTrend quarters={d.quarters} current={d.currentQuarter} />
+        <section className="rounded-xl bg-surface p-5 shadow-card lg:col-span-2 2xl:col-span-1">
+          <h2 className="t-h3">{t("spread.title")}</h2>
+          <p className="t-small mt-0.5 mb-4 text-ink-3">{t("spread.hint")}</p>
+          <RatingSpread distribution={d.distribution} />
+        </section>
+      </div>
+    </div>
   );
 }

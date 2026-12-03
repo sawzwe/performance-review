@@ -6,7 +6,7 @@ import type { Distribution } from "@/features/fairness/engine";
  * One series, so one hue; the guide is a labelled tick, never a second colour.
  */
 export async function RatingSpread({ distribution }: { distribution: Distribution[] }) {
-  const t = await getTranslations("hr.spread");
+  const t = await getTranslations("dash.spread");
   const tr = await getTranslations("rating");
   const max = Math.max(0.5, ...distribution.map((d) => Math.max(d.share, d.guideShare)));
   return (

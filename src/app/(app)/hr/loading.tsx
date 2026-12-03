@@ -1,20 +1,5 @@
-import { getTranslations } from "next-intl/server";
-import { CardSkeleton, HeaderSkeleton, LoadingRegion, StatsSkeleton } from "@/shared/ui/skeletons";
+import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
 
-/** Dashboard-shaped placeholder: header, stage tracker, stats, attention + departments. */
-export default async function Loading() {
-  const t = await getTranslations("common");
-  return (
-    <LoadingRegion label={t("loading")} className="space-y-6">
-      <HeaderSkeleton />
-      <StatsSkeleton />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <CardSkeleton rows={5} />
-        <div className="space-y-6">
-          <CardSkeleton bars={6} />
-          <CardSkeleton bars={5} />
-        </div>
-      </div>
-    </LoadingRegion>
-  );
+export default function Loading() {
+  return <DashboardSkeleton />;
 }
