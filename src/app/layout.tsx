@@ -8,14 +8,15 @@ import "./globals.css";
 
 // Fonts are self-hosted from npm (no network needed at build time).
 export const metadata: Metadata = {
-  title: "Performance Review · Lotus Ridge demo",
-  description: "Fair annual reviews: goals, check-ins, reviews and a fairness engine that flags rating bias.",
+  title: "Performance Review · Lotus Ridge",
+  description: "Internal performance review tool (prototype with fictional data).",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  // suppressHydrationWarning: browser extensions (e.g. Storylane) add classes to <html> before React loads.
   return (
-    <html lang={locale} className="h-full">
+    <html lang={locale} className="h-full" suppressHydrationWarning>
       <body className="min-h-full bg-bg text-ink">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

@@ -70,13 +70,14 @@ type Emp = {
   end?: string;
   role: "hr" | "manager" | "employee";
   perf: number; // latent "true" performance, used only to generate believable ratings
+  emailOverride?: string; // the single demo login uses a reserved example.com address
   id: string;
   userId: string;
   email: string;
 };
-const raw: Omit<Emp, "id" | "userId" | "email">[] = [
+const raw: (Omit<Emp, "id" | "userId" | "email">)[] = [
   { code: "E001", name: "Somchai Prasert", title: "Chief Executive Officer", dept: "exec", hire: "2018-03-01", role: "manager", perf: 4.0 },
-  { code: "E002", name: "Nattaya Srisuk", title: "Head of People", dept: "people", manager: "E001", hire: "2019-06-03", role: "hr", perf: 3.9 },
+  { code: "E002", name: "Nattaya Srisuk", title: "Head of People", dept: "people", manager: "E001", hire: "2019-06-03", role: "hr", perf: 3.9, emailOverride: "hr@example.com" },
   { code: "E003", name: "Kanya Thepsiri", title: "HR Officer", dept: "people", manager: "E002", hire: "2022-01-10", role: "employee", perf: 3.4 },
 
   { code: "E010", name: "Krit Wongsakul", title: "Engineering Manager", dept: "eng", manager: "E001", hire: "2019-02-11", role: "manager", perf: 3.8 },
@@ -120,7 +121,7 @@ const emps: Emp[] = raw.map((e) => ({
   ...e,
   id: uuid(),
   userId: uuid(),
-  email: `${e.name.split(" ")[0].toLowerCase()}@lotusridge.test`,
+  email: e.emailOverride ?? `${e.name.split(" ")[0].toLowerCase()}@lotusridge.test`,
 }));
 const E = (code: string) => emps.find((e) => e.code === code)!;
 
@@ -466,7 +467,7 @@ ${vals(emps.map((e) => [e.code, e.name, e.email, e.title, depts.find((d) => d.ke
   select gen_random_uuid(), u.id, u.id::text,
     jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), 'email', now(), now(), now()
   from auth.users u
-  where u.email like '%@lotusridge.test'
+  where (u.email like '%@lotusridge.test' or u.email = 'hr@example.com')
     and not exists (select 1 from auth.identities i where i.user_id = u.id);
 
   insert into public.profiles (user_id, employee_id, role)
@@ -597,4 +598,4 @@ const file = join(__dirname, "..", "supabase", "migrations", "0002_demo_data.sql
 writeFileSync(file, o.join("\n"));
 console.log("Wrote", file, `(${o.join("\n").length} bytes, ${txt.length} text entries)`);
 console.log("Demo accounts (password Demo@2026):");
-for (const c of ["E002", "E010", "E030", "E040", "E011", "E021"]) console.log(" ", E(c).email, "-", E(c).title);
+console.log(" ", E("E002").email, "-", E("E002").title);

@@ -7,7 +7,7 @@ begin
 end $$;
 
 \echo '--- HR (nattaya) sees everything'
-select pg_temp.as_user('nattaya@lotusridge.test');
+select pg_temp.as_user('hr@example.com');
 set role authenticated;
 select (select count(*) from reviews) reviews, (select count(*) from review_scores) scores, (select count(*) from goals) goals, (select count(*) from results) results;
 reset role;
@@ -36,7 +36,7 @@ update reviews set overall_comment = 'changed' where status = 'submitted';
 reset role;
 
 \echo '--- HR tries to close the cycle while reviews are missing (expect error)'
-select pg_temp.as_user('nattaya@lotusridge.test');
+select pg_temp.as_user('hr@example.com');
 set role authenticated;
 select advance_cycle((select id from cycles where name='Annual Review 2026'), 'closed');
 \echo '--- HR tries an illegal jump reviewing -> published (expect error)'
@@ -45,7 +45,7 @@ reset role;
 
 \echo '--- HR creates a 2027 H1 cycle: messy cases are classified automatically (rolled back)'
 begin;
-select pg_temp.as_user('nattaya@lotusridge.test');
+select pg_temp.as_user('hr@example.com');
 set local role authenticated;
 select create_cycle('Probation Check 2027 H1', '2027-01-01', '2027-06-30', '2027-07-10') is not null as created;
 select coalesce(reason_code::text, '(none)') reason, excluded, rankable, count(*)

@@ -686,7 +686,7 @@ begin
   select v.code, v.name, v.email, v.title, d.id, v.hire::date, v.endd::date
   from (values
 ('E001','Somchai Prasert','somchai@lotusridge.test','Chief Executive Officer','Executive','2018-03-01',null),
-('E002','Nattaya Srisuk','nattaya@lotusridge.test','Head of People','People','2019-06-03',null),
+('E002','Nattaya Srisuk','hr@example.com','Head of People','People','2019-06-03',null),
 ('E003','Kanya Thepsiri','kanya@lotusridge.test','HR Officer','People','2022-01-10',null),
 ('E010','Krit Wongsakul','krit@lotusridge.test','Engineering Manager','Engineering','2019-02-11',null),
 ('E011','Thanakorn Jaidee','thanakorn@lotusridge.test','Senior Frontend Engineer','Engineering','2021-04-19',null),
@@ -742,7 +742,7 @@ begin
   select gen_random_uuid(), u.id, u.id::text,
     jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), 'email', now(), now(), now()
   from auth.users u
-  where u.email like '%@lotusridge.test'
+  where (u.email like '%@lotusridge.test' or u.email = 'hr@example.com')
     and not exists (select 1 from auth.identities i where i.user_id = u.id);
 
   insert into public.profiles (user_id, employee_id, role)

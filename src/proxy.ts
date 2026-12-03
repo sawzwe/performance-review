@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/shared/supabase/proxy";
 
-const PUBLIC_PATHS = ["/login", "/welcome"];
+const PUBLIC_PATHS = ["/login"];
 
 /**
- * First line of defence only: refresh the session and send signed-out users to /welcome.
+ * First line of defence only: refresh the session and send signed-out users to /login.
  * Role checks happen in layouts (requireRole) and, finally, in the database (RLS).
  */
 export async function proxy(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
 
   if (!userId && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/welcome";
+    url.pathname = "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }

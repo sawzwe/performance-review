@@ -12,6 +12,7 @@ This feeds Part 2, question 3. **Add your own hands-on fixes here as you review 
 | 5 | Pages imported repositories directly, breaking the agreed layering. | An ESLint `no-restricted-imports` rule added for the architecture flagged 20 imports. | Pages now go through each feature's `service.ts`. |
 | 6 | `next/font/google` for Inter and Noto Sans Thai. | Production build failed in an offline sandbox (fonts.googleapis.com blocked). | Self-host fonts from npm (`@fontsource`), so builds never need the network. |
 | 7 | `Date.now()` used inside a Server Component render for a default date. | React's `react-hooks/purity` lint rule. | Moved to a small `inDays()` helper. |
+| 8 | Built every screen (onboarding, HR, manager, employee) in one pass before the flow was agreed. It compiled and passed tests, but the first-run experience was confusing: persona labels like "rates harshly", too many tables, no clear path. | Reviewing it as a user on localhost. | Threw away the UI (kept the tested backend) and rebuilt in reviewed phases, starting with the login screen. Lesson: passing tests ≠ a usable product. |
 
 ## How we make sure the submission works
 
