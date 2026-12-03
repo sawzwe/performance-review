@@ -147,7 +147,7 @@ select.input { appearance: none; padding-right: 40px; background-image: url("dat
 :where(main):has([data-tabs-pending]) .tab-panel { opacity: 0.45; pointer-events: none; }
 
 /* Content arriving after a skeleton fades in instead of popping. */
-.fade-in { animation: fade-in 220ms ease-out both; }
+.fade-in { animation: fade-in 220ms ease-out; } /* no fill: if animations are paused, content still shows */
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {

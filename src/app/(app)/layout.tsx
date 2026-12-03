@@ -20,6 +20,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { key: "leave", active: false, colour: "var(--color-clay-mint)" },
     { key: "payroll", active: false, colour: "var(--color-clay-yellow)" },
   ] as const;
+  const viewAs = env.demoMode
+    ? {
+        currentEmail: user.email,
+        label: t("viewAs.label"),
+        heading: t("viewAs.heading"),
+        hint: t("viewAs.hint"),
+        items: PERSONAS.map((p) => ({ ...p, roleLabel: t(`role.${p.role}`), note: t(`viewAs.note.${p.code}`) })),
+      }
+    : null;
   // Sections inside Performance depend on what this person does.
   const sections = [
     ...(user.role === "hr"
@@ -66,37 +75,46 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             );
           })}
         </nav>
-        <p className="t-small mt-auto px-2 text-ink-3">{t("app.prototype")}</p>
+        {/* Who is signed in, and the controls that belong to them. */}
+        <div className="mt-auto space-y-3 border-t-2 border-line pt-4">
+          {viewAs && <ViewAsMenu {...viewAs} placement="up" block />}
+          <div className="flex items-center gap-3 px-1">
+            <Avatar name={user.fullName} size={40} />
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-[14px] font-extrabold">{user.fullName}</p>
+              <p className="truncate text-[12px] font-bold text-ink-3">{user.title}</p>
+            </div>
+            <Badge tone="brand">{t(`role.${user.role}`)}</Badge>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <LocaleSwitch />
+            <form action="/auth/signout" method="post">
+              <button className={buttonClass({ variant: "ghost", size: "sm" })}>{t("app.signOut")}</button>
+            </form>
+          </div>
+        </div>
       </aside>
 
       <div className="mx-auto flex w-full max-w-[1680px] min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 px-1 py-1 sm:px-2 lg:pl-0">
-          <p className="t-h3 truncate text-brand-ink md:hidden">{t("app.company")}</p>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            {env.demoMode && (
-              <ViewAsMenu
-                currentEmail={user.email}
-                label={t("viewAs.label")}
-                heading={t("viewAs.heading")}
-                hint={t("viewAs.hint")}
-                items={PERSONAS.map((p) => ({ ...p, roleLabel: t(`role.${p.role}`), note: t(`viewAs.note.${p.code}`) }))}
-              />
-            )}
+        {/* Phones only: the sidebar is hidden, so its controls move to a compact top bar. */}
+        <header className="flex items-center justify-between gap-2 px-1 py-1 md:hidden">
+          <p className="t-h3 truncate text-brand-ink">{t("app.company")}</p>
+          <div className="flex items-center gap-2">
+            {viewAs && <ViewAsMenu {...viewAs} />}
             <LocaleSwitch />
-            <div className="flex items-center gap-3 rounded-full bg-surface p-1 shadow-card sm:pr-4">
-              <Avatar name={user.fullName} size={36} />
-              <div className="hidden leading-tight sm:block">
-                <p className="text-[14px] font-extrabold">{user.fullName}</p>
-                <p className="text-[12px] font-bold text-ink-3">{user.title}</p>
-              </div>
-              <Badge tone="brand" className="max-lg:hidden">{t(`role.${user.role}`)}</Badge>
-            </div>
             <form action="/auth/signout" method="post">
               <button className={buttonClass({ variant: "secondary", size: "sm" })}>{t("app.signOut")}</button>
             </form>
           </div>
         </header>
-        <main className="flex-1 px-1 pt-6 pb-10 sm:px-2 lg:pl-0">{children}</main>
+        <nav aria-label={t("nav.performance")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pt-2 [scrollbar-width:none] md:hidden">
+          {sections.map((s) => (
+            <NavLink key={s.href} href={s.href} exact={"exact" in s}>
+              <span className="whitespace-nowrap">{t(`nav.${s.key}`)}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <main className="flex-1 px-1 pt-4 pb-10 sm:px-2 md:pt-2 lg:pl-0">{children}</main>
       </div>
     </div>
   );

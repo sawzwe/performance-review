@@ -7,7 +7,7 @@ import { switchPersonaAction } from "../actions";
 type Item = { code: string; name: string; email: string; roleLabel: string; role: string; note: string };
 
 /** Demo-only menu in the top bar: see the app as another person from the story. */
-export function ViewAsMenu({ items, currentEmail, label, heading, hint }: { items: Item[]; currentEmail: string; label: string; heading: string; hint: string }) {
+export function ViewAsMenu({ items, currentEmail, label, heading, hint, placement = "down", block }: { items: Item[]; currentEmail: string; label: string; heading: string; hint: string; placement?: "down" | "up"; block?: boolean }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -32,13 +32,13 @@ export function ViewAsMenu({ items, currentEmail, label, heading, hint }: { item
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className="btn btn-secondary btn-sm"
+        className={cx("btn btn-secondary btn-sm", block && "btn-block")}
       >
         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-info" />
         {label}
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-3 w-[min(92vw,380px)] rounded-xl bg-surface p-2 shadow-pop">
+        <div className={cx("absolute z-30 w-[min(92vw,380px)] rounded-xl bg-surface p-2 shadow-pop", placement === "up" ? "bottom-full left-0 mb-3" : "right-0 mt-3")}>
           <div className="px-3 pt-2 pb-2">
             <p className="t-h3">{heading}</p>
             <p className="t-small text-ink-3">{hint}</p>
