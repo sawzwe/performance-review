@@ -5,7 +5,7 @@ import { EmptyState } from "./display";
 export async function ComingSoon({ title }: { title: string }) {
   const t = await getTranslations("soon");
   return (
-    <div className="space-y-6">
+    <div className="fade-in space-y-6">
       <h1 className="t-h1">{title}</h1>
       <EmptyState title={t("title")}>{t("body")}</EmptyState>
     </div>

@@ -288,5 +288,8 @@
       "notRanked": "Not ranked",
       "tied": "Tied"
     }
+  },
+  "common": {
+    "loading": "Loading"
   }
 }

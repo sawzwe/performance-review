@@ -24,7 +24,7 @@ export default async function HrDashboardPage() {
   const deadline = fmtDate(cycle.review_deadline, locale);
 
   return (
-    <div className="space-y-6">
+    <div className="fade-in space-y-6">
       <PageHeader
         title={cycle.name}
         description={open > 0 ? t("lead.open", { deadline, open, total: totals.included }) : t("lead.done")}

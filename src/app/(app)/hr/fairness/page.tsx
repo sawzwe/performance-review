@@ -1,3 +1,4 @@
+import { cache, Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
@@ -7,26 +8,43 @@ import type { Line } from "@/features/fairness/explain";
 import { DecisionForm } from "@/features/fairness/components/DecisionForm";
 import { BulkAccept } from "@/features/fairness/components/BulkAccept";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
+import { CardSkeleton, LoadingRegion, StatsSkeleton, TableSkeleton, TabsSkeleton } from "@/shared/ui/skeletons";
 
 const TABS = ["decisions", "managers", "everyone", "curve"] as const;
 type Tab = (typeof TABS)[number];
 type Emp = FairnessBoard["employees"][number];
+
+// One load per request, shared by the summary and the tab content.
+const getBoard = cache(async () => loadFairnessBoard(await createClient()));
 
 export default async function FairnessPage({ searchParams }: PageProps<"/hr/fairness">) {
   await requireRole("hr");
   const t = await getTranslations("fair");
   const sp = await searchParams;
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "decisions";
-  const b = await loadFairnessBoard(await createClient());
-  if (!b) return <EmptyState title={t("noCycle")} />;
-
-  const flagged = b.reviewers.filter((r) => r.flags.includes("lenient") || r.flags.includes("harsh"));
-  const ranked = b.employees.filter((e) => e.rank !== null).length;
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("lead")} />
+      <Suspense fallback={<><StatsSkeleton /><TabsSkeleton /></>}>
+        <Summary tab={tab} />
+      </Suspense>
+      {/* Keyed by tab: switching tabs shows this skeleton at once while the new tab loads. */}
+      <Suspense key={tab} fallback={<TabFallback tab={tab} />}>
+        <TabContent tab={tab} />
+      </Suspense>
+    </div>
+  );
+}
 
+async function Summary({ tab }: { tab: Tab }) {
+  const t = await getTranslations("fair");
+  const b = await getBoard();
+  if (!b) return <EmptyState title={t("noCycle")} />;
+  const flagged = b.reviewers.filter((r) => r.flags.includes("lenient") || r.flags.includes("harsh"));
+  const ranked = b.employees.filter((e) => e.rank !== null).length;
+  return (
+    <div className="fade-in space-y-6">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t("stat.orgMean")} value={b.orgMean?.toFixed(2) ?? "–"} detail={t("stat.orgMeanDetail")} />
         <Stat label={t("stat.flagged")} value={flagged.length} detail={t("stat.flaggedDetail", { total: b.reviewers.length })} tone={flagged.length ? "warning" : undefined} />
@@ -40,24 +58,60 @@ export default async function FairnessPage({ searchParams }: PageProps<"/hr/fair
         </Notice>
       )}
 
-      <div id="tabs" className="scroll-mt-6">
-        <Tabs
-          label={t("tabsLabel")}
-          current={tab}
-          items={[
-            { key: "decisions", label: t("tab.decisions"), href: "/hr/fairness?tab=decisions", count: b.pending.length },
-            { key: "managers", label: t("tab.managers"), href: "/hr/fairness?tab=managers", count: flagged.length },
-            { key: "everyone", label: t("tab.everyone"), href: "/hr/fairness?tab=everyone" },
-            { key: "curve", label: t("tab.curve"), href: "/hr/fairness?tab=curve" },
-          ]}
-        />
-      </div>
+      <Tabs
+        label={t("tabsLabel")}
+        current={tab}
+        items={[
+          { key: "decisions", label: t("tab.decisions"), href: "/hr/fairness?tab=decisions", count: b.pending.length },
+          { key: "managers", label: t("tab.managers"), href: "/hr/fairness?tab=managers", count: flagged.length },
+          { key: "everyone", label: t("tab.everyone"), href: "/hr/fairness?tab=everyone" },
+          { key: "curve", label: t("tab.curve"), href: "/hr/fairness?tab=curve" },
+        ]}
+      />
+    </div>
+  );
+}
 
+async function TabContent({ tab }: { tab: Tab }) {
+  const b = await getBoard();
+  if (!b) return null;
+  return (
+    <div className="tab-panel fade-in">
       {tab === "decisions" && <Decisions b={b} />}
       {tab === "managers" && <Managers b={b} />}
       {tab === "everyone" && <Everyone b={b} />}
       {tab === "curve" && <Curve b={b} />}
     </div>
+  );
+}
+
+async function TabFallback({ tab }: { tab: Tab }) {
+  const t = await getTranslations("common");
+  return (
+    <LoadingRegion label={t("loading")} className="space-y-4">
+      {tab === "everyone" ? (
+        <TableSkeleton rows={10} />
+      ) : tab === "curve" ? (
+        <>
+          <CardSkeleton bars={5} />
+          <div className="grid gap-6 md:grid-cols-2">
+            <CardSkeleton rows={4} />
+            <CardSkeleton rows={2} />
+          </div>
+        </>
+      ) : tab === "managers" ? (
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          {Array.from({ length: 4 }, (_, i) => (
+            <CardSkeleton key={i} rows={1} />
+          ))}
+        </div>
+      ) : (
+        <>
+          <CardSkeleton rows={2} />
+          <CardSkeleton rows={2} />
+        </>
+      )}
+    </LoadingRegion>
   );
 }
 

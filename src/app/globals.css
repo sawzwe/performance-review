@@ -133,6 +133,23 @@ select.input { appearance: none; padding-right: 40px; background-image: url("dat
 /* ---------- Clay art (CSS-only 3D spheres) ---------- */
 .clay { position: absolute; border-radius: 50%; box-shadow: inset -0.12em -0.15em 0.24em rgb(0 0 0 / 0.16), inset 0.12em 0.12em 0.2em rgb(255 255 255 / 0.75), 0.1em 0.18em 0.28em rgb(40 30 20 / 0.18); }
 
+/* ---------- Loading ---------- */
+/* Shimmer: a soft highlight sweeping across grey placeholders. */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-line) 0%, #f5f6f9 45%, var(--color-line) 90%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* While a tab switch is loading, the old tab panel dims so it's clear it's being replaced. */
+.tab-panel { transition: opacity 160ms ease; }
+:where(main):has([data-tabs-pending]) .tab-panel { opacity: 0.45; pointer-events: none; }
+
+/* Content arriving after a skeleton fades in instead of popping. */
+.fade-in { animation: fade-in 220ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

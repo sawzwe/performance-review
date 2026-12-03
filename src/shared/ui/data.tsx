@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { cx } from "./cx";
 
@@ -22,38 +21,6 @@ export function Th({ className, numeric, ...rest }: ThHTMLAttributes<HTMLTableCe
 
 export function Td({ className, numeric, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }) {
   return <td className={cx("t-body border-t-2 border-line px-4 py-3 align-middle", numeric && "num text-right", className)} {...rest} />;
-}
-
-/* ---------------- Tabs ---------------- */
-
-/**
- * Segmented tabs that navigate with links, so the selected tab lives in the URL
- * and works without JavaScript.
- */
-export function Tabs({ items, current, label }: { items: { key: string; label: ReactNode; href: string; count?: number }[]; current: string; label: string }) {
-  return (
-    <nav aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[16px] bg-surface p-1.5 shadow-[inset_0_0_0_2px_var(--color-line)]">
-      {items.map((it) => {
-        const active = it.key === current;
-        return (
-          <Link
-            key={it.key}
-            href={it.href}
-            aria-current={active ? "page" : undefined}
-            className={cx(
-              "inline-flex h-10 items-center gap-2 rounded-[11px] px-4 text-[14px] font-extrabold whitespace-nowrap transition-colors",
-              active ? "bg-ink text-white" : "text-ink-2 hover:bg-sunken",
-            )}
-          >
-            {it.label}
-            {it.count !== undefined && (
-              <span className={cx("num rounded-full px-2 text-[12px] leading-5", active ? "bg-white/20" : "bg-line text-ink-2")}>{it.count}</span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
-  );
 }
 
 /* ---------------- Choices ---------------- */
@@ -119,5 +86,5 @@ export function Explain({ summary, children }: { summary: ReactNode; children: R
 
 /** Grey placeholder block while data loads. */
 export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cx("block animate-pulse rounded-[10px] bg-line", className)} />;
+  return <span aria-hidden className={cx("skeleton block rounded-[10px]", className)} />;
 }
