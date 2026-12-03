@@ -229,83 +229,6 @@
     "department": "Department",
     "allDepartments": "All departments",
     "openFairness": "Open fairness board",
-    "timeline": {
-      "title": "Q{q} of the review year",
-      "today": "Today, {date}",
-      "checkIn": "Q{q} check-in",
-      "reviewsDue": "Reviews due",
-      "yearEnd": "Year end",
-      "now": "Now",
-      "viewing": "Viewing Q{q}",
-      "showYear": "Show the full year",
-      "showQuarter": "Show Q{q}"
-    },
-    "grid": {
-      "title": "Talent grid",
-      "hint": "Across: final score after calibration. Up: growth, from stretch goals, cross-team work and goals actually delivered. Click a box to see who is there and why.",
-      "unplaced": "{n} people aren't on the grid yet ({missing} reviews missing, {noReviewer} without a reviewer).",
-      "pending": "{n} suggested score changes still need an HR decision, so some people may still move.",
-      "review": "Resolve on the fairness board"
-    },
-    "box": {
-      "label": "Talent grid",
-      "growthAxis": "Growth",
-      "performanceAxis": "Performance",
-      "empty": "No one here.",
-      "star": {
-        "name": "Star",
-        "action": "Ready for more",
-        "meaning": "Strong results and growing fast. Talk about bigger scope or promotion."
-      },
-      "strong": {
-        "name": "Strong",
-        "action": "Keep and stretch",
-        "meaning": "Strong results with some growth. Give a stretch goal next year."
-      },
-      "expert": {
-        "name": "Expert",
-        "action": "Keep in role",
-        "meaning": "Strong results, few growth signals. Valuable where they are; check the goals back up the rating."
-      },
-      "grow": {
-        "name": "Grow",
-        "action": "Coach to the next level",
-        "meaning": "Meets expectations and is growing. Coaching can lift results."
-      },
-      "core": {
-        "name": "Core",
-        "action": "Keep developing",
-        "meaning": "Solid and steady. Agree one clear development goal."
-      },
-      "steady": {
-        "name": "Steady",
-        "action": "Set clear goals",
-        "meaning": "Meets expectations with few growth signals. Clarify goals and check engagement."
-      },
-      "develop": {
-        "name": "Develop",
-        "action": "Check role fit",
-        "meaning": "Taking things on but results are low. Check role fit and support."
-      },
-      "support": {
-        "name": "Support",
-        "action": "Support plan",
-        "meaning": "Results below expectations. Agree a support plan with clear check-ins."
-      },
-      "review": {
-        "name": "Review",
-        "action": "Needs a conversation",
-        "meaning": "Low results and no growth signals. HR and the manager should talk about next steps."
-      },
-      "signal": {
-        "goals": "{done}/{total} goals done",
-        "stretch": "Stretch goal in progress",
-        "stretchDone": "Stretch goal done",
-        "crossTeam": "Cross-team work",
-        "adjusted": "Score adjusted",
-        "notRanked": "Not ranked"
-      }
-    },
     "goals": {
       "title": "Goals per quarter",
       "due": "Due",
@@ -356,6 +279,63 @@
       "blocker": "Blocker",
       "mood": "Mood {v}/5",
       "overdue": "{days} days overdue"
+    },
+    "now": "now",
+    "scatter": {
+      "title": "Rating vs delivery",
+      "hint": "Each dot is a person: final score after calibration across, share of their goals actually done up. Click a dot or a zone to see who and why.",
+      "zones": "Zones",
+      "xAxis": "Final score",
+      "yAxis": "Goals done",
+      "aria": "Scatter of {n} people by final score and share of goals done",
+      "dot": "{name}: score {score}, {done} of {total} goals done",
+      "label": {
+        "over": "Overachievers",
+        "checkHigh": "Rated high, little delivered",
+        "checkLow": "Rated low, but delivered",
+        "under": "Underachieving"
+      },
+      "unplaced": "{n} people aren't on the chart yet ({missing} reviews missing, {noReviewer} without a reviewer).",
+      "pending": "{n} suggested score changes still need an HR decision, so some dots may still move.",
+      "review": "Resolve on the fairness board"
+    },
+    "zone": {
+      "empty": "No one here.",
+      "all": {
+        "name": "Everyone",
+        "meaning": "Everyone with a final score, highest first."
+      },
+      "over": {
+        "name": "Overachievers",
+        "meaning": "Exceeds expectations and delivered 75% or more of their goals. Candidates for more scope or promotion."
+      },
+      "well": {
+        "name": "Doing well",
+        "meaning": "Meets or exceeds expectations, and the goals don't contradict it."
+      },
+      "under": {
+        "name": "Underachieving",
+        "meaning": "Below expectations, or behind on more than half their goals. Agree a support plan."
+      },
+      "check": {
+        "name": "Check rating",
+        "meaning": "The rating and the goals disagree. Often a lenient or harsh manager, sometimes a real story. Talk to the manager before results go out."
+      },
+      "why": {
+        "over": "Rated {score} and {done} of {total} goals done.",
+        "well": "Rated {score}, {done} of {total} goals done.",
+        "under": "Rated {score}, {done} of {total} goals done.",
+        "checkHigh": "Rated {score} but only {done} of {total} goals done.",
+        "checkLow": "Rated {score} although {done} of {total} goals are done.",
+        "noGoals": "Rated {score}. No goals were set, so there is nothing to check it against."
+      },
+      "badge": {
+        "stretch": "Stretch goal in progress",
+        "stretchDone": "Stretch goal done",
+        "crossTeam": "Cross-team work",
+        "adjusted": "Score adjusted",
+        "notRanked": "Not ranked"
+      }
     }
   }
 }

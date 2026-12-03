@@ -4,7 +4,7 @@ import { getCurrentCycle } from "@/features/cycles/repo";
 import { listCheckIns } from "@/features/check-ins/repo";
 import { computeCycleFairness } from "@/features/fairness/service";
 import { GUIDE_SHARE, RATING_LABELS } from "@/features/fairness/engine";
-import { boxFor, growthSignals, type BoxKey, type GrowthSignals } from "./ninebox";
+import { delivery, zoneFor, type CheckKind, type Zone } from "./zones";
 
 export type Placed = {
   id: string;
@@ -15,8 +15,9 @@ export type Placed = {
   rating: number;
   adjusted: boolean;
   rankable: boolean;
-  box: BoxKey;
-  signals: GrowthSignals;
+  zone: Zone;
+  check: CheckKind;
+  goals: ReturnType<typeof delivery>;
 };
 
 export type Quarter = {
@@ -65,8 +66,8 @@ export async function loadHrDashboard(db: DbClient, opts: { department?: string 
     if (e.status === "needs_reviewer") needsReviewer++;
     if (e.finalScore === null || e.rating === null) continue;
     const p = f.people.get(e.employeeId)!;
-    const goals = f.goals.filter((g) => g.employee_id === e.employeeId).map((g) => ({ status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team }));
-    const signals = growthSignals({ goals });
+    const goals = delivery(f.goals.filter((g) => g.employee_id === e.employeeId).map((g) => ({ status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team })));
+    const { zone, check } = zoneFor(e.finalScore, goals.share);
     placed.push({
       id: p.id,
       name: p.fullName,
@@ -76,8 +77,9 @@ export async function loadHrDashboard(db: DbClient, opts: { department?: string 
       rating: e.rating,
       adjusted: e.rawScore !== null && Math.abs(e.finalScore - e.rawScore) >= 0.1,
       rankable: e.rankable,
-      box: boxFor(e.finalScore, signals.points),
-      signals,
+      zone,
+      check,
+      goals,
     });
   }
   placed.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));

@@ -11,7 +11,7 @@ type Item = { key: string; label: ReactNode; href: string; count?: number };
  * The clicked tab highlights at once and shows a small spinner until the new
  * content arrives, so switching never feels stuck.
  */
-export function Tabs({ items, current, label }: { items: Item[]; current: string; label: string }) {
+export function Tabs({ items, current, label, wrap }: { items: Item[]; current: string; label: string; wrap?: boolean }) {
   const [clicked, setClicked] = useState<string | null>(null);
   // When the server confirms the new tab, drop the optimistic choice
   // (React's "adjust state when a prop changes" pattern, no effect needed).
@@ -23,7 +23,7 @@ export function Tabs({ items, current, label }: { items: Item[]; current: string
   const active = clicked ?? current;
 
   return (
-    <nav aria-label={label} data-tabs-pending={clicked ? "" : undefined} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[16px] bg-surface p-1.5 shadow-[inset_0_0_0_2px_var(--color-line)]">
+    <nav aria-label={label} data-tabs-pending={clicked ? "" : undefined} className={cx("inline-flex max-w-full gap-1 rounded-[16px] bg-surface p-1.5 shadow-[inset_0_0_0_2px_var(--color-line)]", wrap ? "flex-wrap" : "overflow-x-auto [scrollbar-width:none]")}>
       {items.map((it) => {
         const on = it.key === active;
         return (

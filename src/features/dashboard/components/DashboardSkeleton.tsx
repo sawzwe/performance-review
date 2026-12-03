@@ -8,25 +8,20 @@ export async function DashboardSkeleton() {
   return (
     <LoadingRegion label={t("loading")} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Skeleton className="h-8 w-72 rounded-[12px]" />
+        <div className="flex flex-wrap items-center gap-5">
+          <Skeleton className="h-8 w-64 rounded-[12px]" />
+          <Skeleton className="h-[52px] w-[340px] rounded-[16px]" />
+        </div>
         <div className="flex gap-2">
           <Skeleton className="h-11 w-52 rounded-[14px]" />
           <Skeleton className="h-11 w-48 rounded-[14px]" />
         </div>
       </div>
-      <div className="space-y-4 rounded-xl bg-surface p-5 shadow-card">
-        <Skeleton className="h-5 w-56" />
-        <div className="grid grid-cols-4 gap-1.5">
-          {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-11 rounded-[12px]" />)}
-        </div>
-        <Skeleton className="h-8 w-full" />
-      </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-4 rounded-xl bg-surface p-5 shadow-card">
           <Skeleton className="h-5 w-40" />
-          <div className="grid grid-cols-3 gap-2">
-            {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-[112px] rounded-[16px]" />)}
-          </div>
+          <Skeleton className="h-[52px] w-[480px] max-w-full rounded-[16px]" />
+          <Skeleton className="aspect-[640/380] w-full rounded-[12px]" />
         </div>
         <CardSkeleton rows={4} />
       </div>
