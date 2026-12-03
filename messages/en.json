@@ -150,5 +150,143 @@
     "title": "Nothing here",
     "body": "This page doesn't exist, or your role can't open it.",
     "home": "Go to my home"
+  },
+  "why": {
+    "reviewer": {
+      "average": "Average rating {mean} across {n} reviews, against a company average of {org}.",
+      "lenient": "Rates {bias} above the company. The system trusts this pattern {trust}%, so it suggests −{correction} for this team.",
+      "harsh": "Rates {bias} below the company. The system trusts this pattern {trust}%, so it suggests +{correction} for this team.",
+      "lowSpread": "Gives nearly everyone the same score (spread {sd}), which hides real differences.",
+      "smallTeam": "Only {n} reviews: too few to judge a pattern, so no correction.",
+      "couldBeReal": "This could also be a truly strong or weak team. That's why HR decides, not the system."
+    },
+    "employee": {
+      "excluded": {
+        "resigned": "Resigned during the cycle, so not reviewed.",
+        "new_joiner": "Excluded as a new joiner.",
+        "no_reviewer": "Excluded: no reviewer.",
+        "reviewer_left": "Excluded: reviewer left.",
+        "transfer": "Excluded after a transfer.",
+        "other": "Excluded from this cycle."
+      },
+      "needsReviewer": "No active reviewer. HR needs to assign one, usually the skip-level manager.",
+      "missingReview": "Manager review not submitted yet.",
+      "formula": "Goals {goals} × {gw}% + competencies {comp} × {cw}% = {raw}.",
+      "transfer": "Moved teams: current manager counts {current}/12, previous manager {previous}/12.",
+      "transferMissing": "Moved teams, but the previous manager's review is missing, so only the current manager counts.",
+      "reviewerHigh": "{name} rates {bias} above the company, so the system suggests −{correction}.",
+      "reviewerLow": "{name} rates {bias} below the company, so the system suggests +{correction}.",
+      "aboveEvidence": "Goal rating is {goals} but only {done} of {total} goals are done. Check the evidence.",
+      "belowEvidence": "Goal rating is {goals} but {done} of {total} goals are done. Check the evidence.",
+      "decision": {
+        "accept_suggested": "HR accepted the suggestion ({final}): {reason}",
+        "keep_raw": "HR kept the manager's score ({final}): {reason}",
+        "override": "HR set the score to {final}: {reason}"
+      },
+      "pending": "Suggested {suggested}. Waiting for an HR decision.",
+      "notRanked": {
+        "new_joiner": "Joined too recently to rank. Gets feedback, not a place in the ranking.",
+        "other": "Not included in the ranking."
+      }
+    }
+  },
+  "fair": {
+    "noCycle": "No review cycle yet",
+    "title": "Fairness check",
+    "lead": "The system flags, HR decides. A score only moves when a manager rates far from the company, and every change needs a reason.",
+    "stat": {
+      "orgMean": "Company average",
+      "orgMeanDetail": "All submitted reviews",
+      "flagged": "Managers flagged",
+      "flaggedDetail": "of {total} managers",
+      "pending": "Decisions to make",
+      "pendingDetail": "{decided} already decided",
+      "ranked": "People ranked",
+      "rankedDetail": "New joiners and excluded people are left out"
+    },
+    "provisional": {
+      "title": "Results are still provisional",
+      "body": "{missing} reviews are missing and {noReviewer} people have no reviewer. Averages will shift when they come in."
+    },
+    "tabsLabel": "Fairness views",
+    "tab": {
+      "decisions": "Decisions",
+      "managers": "Managers",
+      "everyone": "Everyone",
+      "curve": "Bell curve"
+    },
+    "decide": {
+      "accept": "Accept {score}",
+      "keep": "Keep {score}",
+      "override": "Set my own",
+      "overrideLabel": "New score (1–5)",
+      "reason": "Reason, saved with the decision",
+      "reasonHint": "For example: Checked the goals with Krit. The team did deliver, so the scores stay.",
+      "save": "Save decision"
+    },
+    "decisions": {
+      "intro": "Each suggestion comes from the manager's rating pattern. Read why, then accept it, keep the manager's score, or set your own.",
+      "reviewedBy": "{title}, reviewed by {reviewer}",
+      "change": "Manager score → suggested",
+      "why": "Why this suggestion?",
+      "emptyTitle": "Everything is decided",
+      "empty": "Every suggested change has an HR decision.",
+      "decidedTitle": "Decided ({n})",
+      "whyDecided": "How this score was reached",
+      "edit": "Change decision"
+    },
+    "managers": {
+      "intro": "Each manager's average against the company average of {org}. Big gaps are flagged. Small teams are never corrected.",
+      "flag": {
+        "lenient": "Rates high",
+        "harsh": "Rates low",
+        "small_team": "Too few to judge",
+        "low_spread": "Same score for all",
+        "ok": "In line"
+      },
+      "avg": "Average",
+      "vs": "Vs company",
+      "people": "People",
+      "why": "How this was worked out",
+      "acceptAll": "Accept all {n} suggestions",
+      "acceptTitle": "Accept {n} suggestions for {name}'s team?",
+      "acceptBody": "Every pending suggestion for this team is applied with the reason below. You can still change any one of them later.",
+      "acceptReason": "{name} rates {bias} {dir} the company average and the goal results don't explain the gap.",
+      "above": "above",
+      "below": "below",
+      "acceptConfirm": "Accept {n} suggestions"
+    },
+    "cancel": "Cancel",
+    "everyone": {
+      "caption": "Everyone in the cycle, by rank",
+      "rank": "Rank",
+      "person": "Person",
+      "goals": "Goals done",
+      "score": "Score",
+      "rating": "Rating",
+      "notes": "Notes"
+    },
+    "curve": {
+      "title": "Rating spread",
+      "intro": "Share of ranked people at each rating, against the 10/20/40/20/10 guide. The guide is for reference only: nobody is moved to fit it.",
+      "high": "Top performers",
+      "highRule": "Top 20% of the ranking with a score of 3.5 or more.",
+      "low": "May need support",
+      "lowRule": "Bottom 10% with a score under 3, or anyone under 2.5.",
+      "why": "Why",
+      "emptyHigh": "No one meets the bar yet.",
+      "emptyLow": "No one is below the bar."
+    },
+    "badge": {
+      "excluded": "Excluded",
+      "needsReviewer": "No reviewer",
+      "missing": "Review missing",
+      "pending": "Needs decision",
+      "decided": "Decided",
+      "evidence": "Check evidence",
+      "transfer": "Moved teams",
+      "notRanked": "Not ranked",
+      "tied": "Tied"
+    }
   }
 }

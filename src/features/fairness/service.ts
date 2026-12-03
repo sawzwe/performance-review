@@ -2,7 +2,8 @@ import "server-only";
 import type { DbClient } from "@/shared/supabase/server";
 import { computeFairness, type EngineOutput } from "./engine";
 import type { Cycle, Participant } from "@/features/cycles/repo";
-import { listParticipants } from "@/features/cycles/repo";
+import { getCurrentCycle, listParticipants } from "@/features/cycles/repo";
+import { explainEmployee, explainReviewer } from "./explain";
 import { listGoals, type Goal } from "@/features/goals/repo";
 import { listAdjustments, listReviews, type ReviewWithScores } from "@/features/reviews/repo";
 import { isActive, listPeople, type Person } from "@/features/people/repo";
@@ -82,3 +83,57 @@ export function reviewerProgress(f: CycleFairness, today = new Date()) {
   }
   return [...rows.values()].sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.total - b.submitted - (a.total - a.submitted));
 }
+
+/** Everything the fairness board shows, with explanation lines ready to translate. */
+export async function loadFairnessBoard(db: DbClient) {
+  const cycle = await getCurrentCycle(db);
+  if (!cycle) return null;
+  const f = await computeCycleFairness(db, cycle);
+  const stats = new Map(f.engine.reviewers.map((r) => [r.reviewerId, r]));
+  const participantOf = new Map(f.participants.map((p) => [p.employee_id, p]));
+  const submitted = new Set(f.managerReviews.filter((r) => r.status === "submitted").map((r) => `${r.employee_id}:${r.reviewer_id}`));
+  const person = (id: string | null | undefined) => {
+    const p = id ? f.people.get(id) : undefined;
+    return p ? { id: p.id, name: p.fullName, title: p.title, department: p.department } : null;
+  };
+
+  const employees = f.engine.employees.map((e) => {
+    const p = participantOf.get(e.employeeId)!;
+    const transfer = p.secondary_reviewer_id
+      ? { months: p.secondary_months, previousMissing: !submitted.has(`${e.employeeId}:${p.secondary_reviewer_id}`) }
+      : null;
+    return {
+      ...e,
+      person: person(e.employeeId)!,
+      reviewer: person(p.reviewer_id),
+      previousReviewer: person(p.secondary_reviewer_id),
+      why: explainEmployee(e, { goalWeight: Number(cycle.goal_weight), reviewers: [{ stats: stats.get(p.reviewer_id ?? ""), name: person(p.reviewer_id)?.name ?? "–" }, ...(transfer && !transfer.previousMissing ? [{ stats: stats.get(p.secondary_reviewer_id!), name: person(p.secondary_reviewer_id)?.name ?? "–" }] : [])], transfer }),
+    };
+  });
+
+  const reviewers = f.engine.reviewers
+    .map((r) => ({
+      ...r,
+      person: person(r.reviewerId)!,
+      pending: employees.filter((e) => e.needsDecision && (participantOf.get(e.employeeId)?.reviewer_id === r.reviewerId || participantOf.get(e.employeeId)?.secondary_reviewer_id === r.reviewerId)).length,
+      why: explainReviewer(r, f.engine.orgMean),
+    }))
+    .sort((a, b) => Math.abs(b.bias) - Math.abs(a.bias));
+
+  const byId = new Map(employees.map((e) => [e.employeeId, e]));
+  return {
+    cycle,
+    locked: cycle.status === "published",
+    orgMean: f.engine.orgMean,
+    reviewers,
+    employees,
+    pending: employees.filter((e) => e.needsDecision),
+    decided: employees.filter((e) => e.decision),
+    high: f.engine.high.map((e) => byId.get(e.employeeId)!),
+    low: f.engine.low.map((e) => byId.get(e.employeeId)!),
+    distribution: f.engine.distribution,
+    blockers: f.engine.blockers,
+  };
+}
+
+export type FairnessBoard = NonNullable<Awaited<ReturnType<typeof loadFairnessBoard>>>;

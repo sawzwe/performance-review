@@ -1,9 +1,329 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
-import { ComingSoon } from "@/shared/ui/ComingSoon";
+import { createClient } from "@/shared/supabase/server";
+import { Avatar, Badge, Card, ClayArt, EmptyState, Explain, ListRow, Notice, PageHeader, Stat, Table, Tabs, Td, Th } from "@/shared/ui";
+import { loadFairnessBoard, type FairnessBoard } from "@/features/fairness/service";
+import type { Line } from "@/features/fairness/explain";
+import { DecisionForm } from "@/features/fairness/components/DecisionForm";
+import { BulkAccept } from "@/features/fairness/components/BulkAccept";
+import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
 
-export default async function Page() {
+const TABS = ["decisions", "managers", "everyone", "curve"] as const;
+type Tab = (typeof TABS)[number];
+type Emp = FairnessBoard["employees"][number];
+
+export default async function FairnessPage({ searchParams }: PageProps<"/hr/fairness">) {
   await requireRole("hr");
-  const t = await getTranslations("nav");
-  return <ComingSoon title={t("fairness")} />;
+  const t = await getTranslations("fair");
+  const sp = await searchParams;
+  const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "decisions";
+  const b = await loadFairnessBoard(await createClient());
+  if (!b) return <EmptyState title={t("noCycle")} />;
+
+  const flagged = b.reviewers.filter((r) => r.flags.includes("lenient") || r.flags.includes("harsh"));
+  const ranked = b.employees.filter((e) => e.rank !== null).length;
+
+  return (
+    <div className="max-w-6xl space-y-6">
+      <PageHeader art={<ClayArt variant="small" />} title={t("title")} description={t("lead")} />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label={t("stat.orgMean")} value={b.orgMean?.toFixed(2) ?? "–"} detail={t("stat.orgMeanDetail")} />
+        <Stat label={t("stat.flagged")} value={flagged.length} detail={t("stat.flaggedDetail", { total: b.reviewers.length })} tone={flagged.length ? "warning" : undefined} />
+        <Stat label={t("stat.pending")} value={b.pending.length} detail={t("stat.pendingDetail", { decided: b.decided.length })} tone={b.pending.length ? "warning" : "success"} />
+        <Stat label={t("stat.ranked")} value={ranked} detail={t("stat.rankedDetail")} />
+      </div>
+
+      {(b.blockers.missingReviews > 0 || b.blockers.needsReviewer > 0) && (
+        <Notice tone="info" title={t("provisional.title")}>
+          {t("provisional.body", { missing: b.blockers.missingReviews, noReviewer: b.blockers.needsReviewer })}
+        </Notice>
+      )}
+
+      <div id="tabs" className="scroll-mt-6">
+        <Tabs
+          label={t("tabsLabel")}
+          current={tab}
+          items={[
+            { key: "decisions", label: t("tab.decisions"), href: "/hr/fairness?tab=decisions", count: b.pending.length },
+            { key: "managers", label: t("tab.managers"), href: "/hr/fairness?tab=managers", count: flagged.length },
+            { key: "everyone", label: t("tab.everyone"), href: "/hr/fairness?tab=everyone" },
+            { key: "curve", label: t("tab.curve"), href: "/hr/fairness?tab=curve" },
+          ]}
+        />
+      </div>
+
+      {tab === "decisions" && <Decisions b={b} />}
+      {tab === "managers" && <Managers b={b} />}
+      {tab === "everyone" && <Everyone b={b} />}
+      {tab === "curve" && <Curve b={b} />}
+    </div>
+  );
+}
+
+/* ---------- shared bits ---------- */
+
+async function Why({ lines, summary }: { lines: Line[]; summary: string }) {
+  const t = await getTranslations("why");
+  return (
+    <Explain summary={summary}>
+      <ul className="space-y-1.5">
+        {lines.map((l, i) => (
+          <li key={i}>{t(l.key, l.values ?? {})}</li>
+        ))}
+      </ul>
+    </Explain>
+  );
+}
+
+function Score({ from, to }: { from: number | null; to: number | null }) {
+  if (from === null) return <span className="text-ink-3">–</span>;
+  const moved = to !== null && Math.abs(to - from) >= 0.01;
+  return (
+    <span className="num inline-flex items-center gap-2 text-[15px] font-black whitespace-nowrap">
+      <span className={moved ? "text-ink-3 line-through decoration-2" : ""}>{from.toFixed(2)}</span>
+      {moved && (
+        <>
+          <svg aria-hidden width="14" height="10" viewBox="0 0 14 10" className="text-ink-3"><path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>{to!.toFixed(2)}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+async function StatusBadges({ e }: { e: Emp }) {
+  const t = await getTranslations("fair.badge");
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {e.status === "excluded" && <Badge>{t("excluded")}</Badge>}
+      {e.status === "needs_reviewer" && <Badge tone="danger" dot>{t("needsReviewer")}</Badge>}
+      {e.status === "missing_review" && <Badge tone="warning" dot>{t("missing")}</Badge>}
+      {e.needsDecision && <Badge tone="warning" dot>{t("pending")}</Badge>}
+      {e.decision && <Badge tone="success" dot>{t("decided")}</Badge>}
+      {e.evidenceFlag && <Badge tone="danger">{t("evidence")}</Badge>}
+      {e.previousReviewer && <Badge tone="info">{t("transfer")}</Badge>}
+      {e.status !== "excluded" && !e.rankable && <Badge>{t("notRanked")}</Badge>}
+      {e.tied && <Badge>{t("tied")}</Badge>}
+    </div>
+  );
+}
+
+/* ---------- tabs ---------- */
+
+async function Decisions({ b }: { b: FairnessBoard }) {
+  const t = await getTranslations("fair");
+  const labels = {
+    accept: t("decide.accept", { score: "{score}" }),
+    keep: t("decide.keep", { score: "{score}" }),
+    override: t("decide.override"),
+    overrideLabel: t("decide.overrideLabel"),
+    reason: t("decide.reason"),
+    reasonHint: t("decide.reasonHint"),
+    save: t("decide.save"),
+  };
+  return (
+    <div className="space-y-6">
+      {b.pending.length === 0 ? (
+        <EmptyState title={t("decisions.emptyTitle")}>{t("decisions.empty")}</EmptyState>
+      ) : (
+        <div className="space-y-4">
+          <p className="t-body max-w-[70ch] text-ink-2">{t("decisions.intro")}</p>
+          {b.pending.map((e) => (
+            <Card key={e.employeeId} className="space-y-4 p-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <Avatar name={e.person.name} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p className="t-h3">{e.person.name}</p>
+                  <p className="t-small text-ink-3">
+                    {t("decisions.reviewedBy", { title: e.person.title, reviewer: e.reviewer?.name ?? "–" })}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="t-small text-ink-3">{t("decisions.change")}</p>
+                  <Score from={e.rawScore} to={e.suggestedScore} />
+                </div>
+              </div>
+              <StatusBadges e={e} />
+              <Why lines={e.why} summary={t("decisions.why")} />
+              {!b.locked && <DecisionForm cycleId={b.cycle.id} employeeId={e.employeeId} raw={e.rawScore!.toFixed(2)} suggested={e.suggestedScore!.toFixed(2)} labels={labels} />}
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {b.decided.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="t-h2">{t("decisions.decidedTitle", { n: b.decided.length })}</h2>
+          {b.decided.map((e) => (
+            <Card key={e.employeeId} className="space-y-3 p-5">
+              <ListRow
+                className="p-0! shadow-none!"
+                leading={<Avatar name={e.person.name} size={40} />}
+                title={e.person.name}
+                subtitle={t("decisions.reviewedBy", { title: e.person.title, reviewer: e.reviewer?.name ?? "–" })}
+                trailing={<Score from={e.rawScore} to={e.finalScore} />}
+              />
+              <Why lines={e.why} summary={t("decisions.whyDecided")} />
+              {!b.locked && (
+                <details className="group">
+                  <summary className="t-small cursor-pointer list-none text-brand-ink [&::-webkit-details-marker]:hidden">{t("decisions.edit")}</summary>
+                  <div className="mt-3">
+                    <DecisionForm
+                      cycleId={b.cycle.id}
+                      employeeId={e.employeeId}
+                      raw={e.rawScore!.toFixed(2)}
+                      suggested={e.suggestedScore!.toFixed(2)}
+                      initial={{ decision: e.decision!.decision, final: e.decision!.finalScore, reason: e.decision!.reason }}
+                      labels={labels}
+                    />
+                  </div>
+                </details>
+              )}
+            </Card>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
+async function Managers({ b }: { b: FairnessBoard }) {
+  const t = await getTranslations("fair");
+  return (
+    <div className="space-y-4">
+      <p className="t-body max-w-[70ch] text-ink-2">{t("managers.intro", { org: b.orgMean?.toFixed(2) ?? "–" })}</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {b.reviewers.map((r) => {
+          const flag = r.flags.includes("lenient") ? "lenient" : r.flags.includes("harsh") ? "harsh" : r.flags.includes("small_team") ? "small_team" : r.flags.includes("low_spread") ? "low_spread" : null;
+          return (
+            <Card key={r.reviewerId} className="space-y-4 p-5">
+              <div className="flex items-center gap-3">
+                <Avatar name={r.person.name} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p className="t-h3 truncate">{r.person.name}</p>
+                  <p className="t-small truncate text-ink-3">{r.person.department}</p>
+                </div>
+                {flag ? <Badge tone={flag === "lenient" || flag === "harsh" ? "warning" : "neutral"} dot>{t(`managers.flag.${flag}`)}</Badge> : <Badge tone="success" dot>{t("managers.flag.ok")}</Badge>}
+              </div>
+              <dl className="grid grid-cols-3 gap-2">
+                {[
+                  [t("managers.avg"), r.mean.toFixed(2)],
+                  [t("managers.vs"), `${r.bias > 0 ? "+" : ""}${r.bias.toFixed(2)}`],
+                  [t("managers.people"), r.n],
+                ].map(([k, v]) => (
+                  <div key={String(k)} className="rounded-lg bg-sunken px-3 py-2 shadow-[inset_0_0_0_2px_var(--color-line)]">
+                    <dt className="t-small text-ink-3">{k}</dt>
+                    <dd className="num text-[20px] font-black">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Why lines={r.why} summary={t("managers.why")} />
+              {r.pending > 0 && !b.locked && (
+                <BulkAccept
+                  cycleId={b.cycle.id}
+                  reviewerId={r.reviewerId}
+                  trigger={t("managers.acceptAll", { n: r.pending })}
+                  title={t("managers.acceptTitle", { n: r.pending, name: r.person.name })}
+                  body={t("managers.acceptBody")}
+                  reasonLabel={t("decide.reason")}
+                  reasonDefault={t("managers.acceptReason", { name: r.person.name, bias: Math.abs(r.bias).toFixed(2), dir: r.bias > 0 ? t("managers.above") : t("managers.below") })}
+                  confirm={t("managers.acceptConfirm", { n: r.pending })}
+                  cancel={t("cancel")}
+                />
+              )}
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+async function Everyone({ b }: { b: FairnessBoard }) {
+  const t = await getTranslations("fair");
+  const tr = await getTranslations("rating");
+  const rows = [...b.employees].sort((x, y) => (x.rank ?? 999) - (y.rank ?? 999) || x.person.name.localeCompare(y.person.name));
+  return (
+    <Table caption={t("everyone.caption")}>
+      <thead>
+        <tr>
+          <Th numeric>{t("everyone.rank")}</Th>
+          <Th>{t("everyone.person")}</Th>
+          <Th numeric>{t("everyone.goals")}</Th>
+          <Th numeric>{t("everyone.score")}</Th>
+          <Th>{t("everyone.rating")}</Th>
+          <Th>{t("everyone.notes")}</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((e) => (
+          <tr key={e.employeeId}>
+            <Td numeric className="text-ink-3">{e.rank ?? "–"}</Td>
+            <Td>
+              <span className="flex items-center gap-3">
+                <Avatar name={e.person.name} size={32} />
+                <span className="min-w-0">
+                  <span className="block font-extrabold whitespace-nowrap">{e.person.name}</span>
+                  <span className="t-small block whitespace-nowrap text-ink-3">{e.person.department}</span>
+                </span>
+              </span>
+            </Td>
+            <Td numeric>{e.evidence.goalsTotal ? `${e.evidence.goalsDone}/${e.evidence.goalsTotal}` : "–"}</Td>
+            <Td numeric>
+              <Score from={e.rawScore} to={e.finalScore} />
+            </Td>
+            <Td className="whitespace-nowrap">{e.rating ? tr(String(e.rating)) : "–"}</Td>
+            <Td>
+              <StatusBadges e={e} />
+            </Td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+async function Curve({ b }: { b: FairnessBoard }) {
+  const t = await getTranslations("fair");
+  return (
+    <div className="space-y-6">
+      <Card className="p-5">
+        <h2 className="t-h3">{t("curve.title")}</h2>
+        <p className="t-small mt-1 mb-4 max-w-[70ch] text-ink-3">{t("curve.intro")}</p>
+        <RatingSpread distribution={b.distribution} />
+      </Card>
+      <div className="grid gap-6 md:grid-cols-2">
+        <PerformerList title={t("curve.high")} intro={t("curve.highRule")} rows={b.high} empty={t("curve.emptyHigh")} />
+        <PerformerList title={t("curve.low")} intro={t("curve.lowRule")} rows={b.low} empty={t("curve.emptyLow")} />
+      </div>
+    </div>
+  );
+}
+
+async function PerformerList({ title, intro, rows, empty }: { title: string; intro: string; rows: Emp[]; empty: string }) {
+  const t = await getTranslations("fair");
+  return (
+    <Card className="p-5">
+      <h2 className="t-h3">{title}</h2>
+      <p className="t-small mt-1 text-ink-3">{intro}</p>
+      {rows.length === 0 ? (
+        <p className="t-body mt-3 text-ink-2">{empty}</p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {rows.map((e) => (
+            <li key={e.employeeId} className="space-y-2">
+              <ListRow
+                leading={<Avatar name={e.person.name} size={36} />}
+                title={e.person.name}
+                subtitle={e.person.department}
+                trailing={<span className="num text-[15px] font-black">{e.finalScore?.toFixed(2)}</span>}
+              />
+              <Why lines={e.why} summary={t("curve.why")} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
 }
