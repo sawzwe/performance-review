@@ -1,0 +1,168 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { ActionDialog, Avatar, Badge, Field, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
+import { assignReviewerAction, extendDeadlineAction } from "@/features/cycles/actions";
+import type { BoardRow, BoardStatus } from "../service";
+import { RemindButton } from "./RemindButton";
+
+const STATUSES: BoardStatus[] = ["awaiting", "collected", "completed", "excluded"];
+const statusTone: Record<BoardStatus, Tone> = { awaiting: "info", collected: "success", completed: "neutral", excluded: "neutral" };
+
+/** Overlapping avatars; names are in the tooltip and for screen readers. */
+function Faces({ people, label }: { people: { id: string; name: string; role: string }[]; label: string }) {
+  if (!people.length) return <span className="text-ink-3">–</span>;
+  return (
+    <span className="flex items-center" aria-label={`${label}: ${people.map((p) => p.name).join(", ")}`}>
+      {people.map((p, i) => (
+        <span key={p.id + p.role} title={p.name} className={cx("rounded-full ring-2 ring-surface", i > 0 && "-ml-2")}>
+          <Avatar name={p.name} size={30} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * HR's review board: status chips with counts (they filter), search and department,
+ * who has responded and who is pending, and the fixes HR can make on each row.
+ */
+export function ReviewsBoard({ cycleId, cycleName, rows, managers, today }: { cycleId: string; cycleName: string; rows: BoardRow[]; managers: { id: string; name: string; title: string }[]; today: string }) {
+  const t = useTranslations("reviews");
+  const locale = useLocale();
+  const router = useRouter();
+  const [status, setStatus] = useState<BoardStatus | "all">("all");
+  const [q, setQ] = useState("");
+  const [dept, setDept] = useState("");
+  const departments = useMemo(() => [...new Set(rows.map((r) => r.person.department).filter(Boolean) as string[])].sort(), [rows]);
+
+  const scoped = rows.filter((r) => (!dept || r.person.department === dept) && (!q.trim() || [r.person.name, r.reviewer?.name ?? ""].some((v) => v.toLowerCase().includes(q.trim().toLowerCase()))));
+  const shown = scoped.filter((r) => status === "all" || r.status === status);
+  const count = (s: BoardStatus | "all") => scoped.filter((r) => s === "all" || r.status === s).length;
+  const fmt = (d: string) => new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+
+  return (
+    <div className="space-y-4">
+      {/* Status chips: count + filter, like the review tools HR already knows */}
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5" role="group" aria-label={t("statusFilter")}>
+        {(["all", ...STATUSES] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={status === s}
+            onClick={() => setStatus(s)}
+            className={cx(
+              "flex items-center justify-between rounded-lg px-4 py-3 text-left transition-shadow",
+              status === s ? "bg-surface shadow-[inset_0_0_0_3px_var(--color-ink)]" : "bg-surface shadow-[inset_0_0_0_2px_var(--color-line)] hover:shadow-[inset_0_0_0_2px_var(--color-line-strong)]",
+            )}
+          >
+            <span className="text-[14px] font-extrabold">{t(`status.${s}`)}</span>
+            <span className="num text-[20px] font-black">{count(s)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-11 min-h-0 w-[min(100%,280px)]! py-0" />
+        <Select value={dept} onChange={(e) => setDept(e.target.value)} aria-label={t("department")} className="h-11 min-h-0 w-auto! py-0">
+          <option value="">{t("allDepartments")}</option>
+          {departments.map((d) => <option key={d} value={d}>{d}</option>)}
+        </Select>
+        <p className="t-small ml-auto text-ink-3">{t("cycle", { name: cycleName })}</p>
+      </div>
+
+      {shown.length === 0 ? (
+        <div className="rounded-xl bg-surface p-10 text-center shadow-card">
+          <p className="t-h3">{t("empty")}</p>
+        </div>
+      ) : (
+        <Table caption={t("caption", { name: cycleName })}>
+          <thead>
+            <tr>
+              <Th>{t("col.reviewee")}</Th>
+              <Th>{t("col.reviewer")}</Th>
+              <Th>{t("col.submitted")}</Th>
+              <Th>{t("col.pending")}</Th>
+              <Th>{t("col.status")}</Th>
+              <Th>{t("col.due")}</Th>
+              <Th className="text-right">{t("col.actions")}</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r) => (
+              <tr key={r.participantId} tabIndex={0} onClick={() => router.push(`/hr/people/${r.person.id}`)} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && router.push(`/hr/people/${r.person.id}`)} className="cursor-pointer transition-colors hover:bg-sunken focus-visible:bg-sunken">
+                <Td>
+                  <span className="flex items-center gap-3">
+                    <Avatar name={r.person.name} size={34} />
+                    <span className="min-w-0">
+                      <span className="block font-extrabold whitespace-nowrap">{r.person.name}</span>
+                      <span className="t-small block whitespace-nowrap text-ink-3">{r.person.department}</span>
+                    </span>
+                  </span>
+                </Td>
+                <Td className="whitespace-nowrap">
+                  {r.needsReviewer ? (
+                    <Badge tone="danger" dot>{r.reviewer ? t("reviewerLeft", { name: r.reviewer.name }) : t("noReviewer")}</Badge>
+                  ) : (
+                    <span className="text-ink-2">{r.reviewer?.name}</span>
+                  )}
+                </Td>
+                <Td><Faces people={r.submitted} label={t("col.submitted")} /></Td>
+                <Td>
+                  <span className="flex items-center gap-2">
+                    <Faces people={r.pending} label={t("col.pending")} />
+                    {r.drafts.length > 0 && r.status === "awaiting" && <span className="t-small text-ink-3">{t("drafts", { n: r.drafts.length })}</span>}
+                  </span>
+                </Td>
+                <Td className="whitespace-nowrap"><Badge tone={statusTone[r.status]} dot>{t(`status.${r.status}`)}</Badge></Td>
+                <Td className="whitespace-nowrap">
+                  {r.status === "awaiting" ? (
+                    r.overdueDays > 0 ? <Badge tone="danger">{t("overdue", { days: r.overdueDays })}</Badge> : <span className="text-ink-2">{fmt(r.deadline)}{r.extended && <span className="t-small block text-info">{t("extended")}</span>}</span>
+                  ) : (
+                    <span className="text-ink-3">–</span>
+                  )}
+                </Td>
+                <Td>
+                  <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    {r.needsReviewer && (
+                      <ActionDialog trigger={t("assign.open")} title={t("assign.title", { name: r.person.name })} description={t("assign.hint")} action={assignReviewerAction} submitLabel={t("assign.submit")} cancelLabel={t("cancel")}>
+                        <input type="hidden" name="participantId" value={r.participantId} />
+                        <Field label={t("assign.reviewer")}>
+                          {(p) => (
+                            <Select {...p} name="reviewerId" required defaultValue="">
+                              <option value="" disabled>{t("assign.choose")}</option>
+                              {managers.map((m) => <option key={m.id} value={m.id}>{m.name}, {m.title}</option>)}
+                            </Select>
+                          )}
+                        </Field>
+                      </ActionDialog>
+                    )}
+                    {r.status === "awaiting" && !r.needsReviewer && r.pending.some((p) => p.role === "manager") && r.overdueDays > 0 && r.reviewer && (
+                      <RemindButton
+                        cycleId={cycleId}
+                        reviewerId={r.reviewer.id}
+                        message={t("remindMessage", { name: r.person.name, cycle: cycleName })}
+                        label={t("remind")}
+                        doneLabel={t("reminded")}
+                        alreadyLabel={r.remindedAt && r.remindedAt.slice(0, 10) === today ? t("remindedToday") : undefined}
+                      />
+                    )}
+                    {r.status === "awaiting" && (
+                      <ActionDialog trigger={t("extend.open")} triggerVariant="ghost" title={t("extend.title", { name: r.person.name })} description={t("extend.hint")} action={extendDeadlineAction} submitLabel={t("extend.submit")} cancelLabel={t("cancel")}>
+                        <input type="hidden" name="participantIds" value={r.participantId} />
+                        <Field label={t("extend.date")}>{(p) => <Input {...p} name="date" type="date" required min={today} />}</Field>
+                        <Field label={t("extend.note")}>{(p) => <Textarea {...p} name="note" rows={2} className="min-h-[72px]" placeholder={t("extend.noteHint")} />}</Field>
+                      </ActionDialog>
+                    )}
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+    </div>
+  );
+}

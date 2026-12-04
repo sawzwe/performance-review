@@ -31,7 +31,8 @@
     "fairness": "Fairness",
     "people": "People",
     "team": "My team",
-    "me": "My goals"
+    "me": "My goals",
+    "reviews": "Reviews"
   },
   "role": {
     "hr": "HR",
@@ -521,6 +522,60 @@
       "goalHighNotDone": "\"{title}\" scored {score} but the goal isn't done.",
       "goalLowButDone": "\"{title}\" was delivered but scored only {score}.",
       "noManagerReview": "The manager review isn't in yet, so there's nothing to compare."
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "noCycle": "No review cycle yet",
+    "statusFilter": "Filter by status",
+    "search": "Search person or reviewer…",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "cycle": "Cycle: {name}",
+    "caption": "Reviews in {name}",
+    "empty": "No reviews match these filters.",
+    "status": {
+      "all": "All reviews",
+      "awaiting": "Awaiting responses",
+      "collected": "All responses collected",
+      "completed": "Completed",
+      "excluded": "Excluded"
+    },
+    "col": {
+      "reviewee": "Reviewee",
+      "reviewer": "Reviewer",
+      "submitted": "Submitted",
+      "pending": "Pending",
+      "status": "Status",
+      "due": "Due",
+      "actions": "Actions"
+    },
+    "noReviewer": "No reviewer",
+    "reviewerLeft": "{name} left",
+    "drafts": "{n, plural, one {# draft} other {# drafts}}",
+    "overdue": "{days, plural, one {# day late} other {# days late}}",
+    "extended": "Extended",
+    "remind": "Remind",
+    "reminded": "Reminded",
+    "remindedToday": "Reminded today",
+    "remindMessage": "Reminder: your review of {name} for {cycle} is past its deadline.",
+    "cancel": "Cancel",
+    "assign": {
+      "open": "Assign reviewer",
+      "title": "Assign a reviewer for {name}",
+      "hint": "Usually the manager's manager when someone's manager has left.",
+      "reviewer": "Reviewer",
+      "choose": "Choose…",
+      "submit": "Assign"
+    },
+    "extend": {
+      "open": "Extend",
+      "title": "Extend the deadline for {name}",
+      "hint": "The reason is saved with the review, so the delay is explained later.",
+      "date": "New deadline",
+      "note": "Reason",
+      "noteHint": "e.g. Manager on leave 24–27 Nov",
+      "submit": "Extend deadline"
     }
   }
 }

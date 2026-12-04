@@ -5,3 +5,4 @@ export { Card, PageHeader, Badge, Notice, Stat, Progress, Avatar, ListRow, ClayA
 export { Table, Th, Td, Checkbox, RadioCards, Explain, Skeleton } from "./data";
 export { Tabs } from "./tabs";
 export { Dialog } from "./dialog";
+export { ActionDialog } from "./ActionDialog";

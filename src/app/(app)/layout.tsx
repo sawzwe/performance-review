@@ -34,6 +34,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     ...(user.role === "hr"
       ? [
           { key: "dashboard", href: "/hr", exact: true },
+          { key: "reviews", href: "/hr/reviews" },
           { key: "fairness", href: "/hr/fairness" },
           { key: "people", href: "/hr/people" },
         ]
