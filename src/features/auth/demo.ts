@@ -11,6 +11,7 @@ export const PERSONAS = [
   { code: "E010", name: "Krit Wongsakul", email: "krit@lotusridge.test", role: "manager" },
   { code: "E030", name: "Anan Rattanakul", email: "anan@lotusridge.test", role: "manager" },
   { code: "E040", name: "Siriporn Thongdee", email: "siriporn@lotusridge.test", role: "manager" },
+  { code: "E020", name: "Ploy Chaiyaporn", email: "ploy@lotusridge.test", role: "manager" },
   { code: "E011", name: "Thanakorn Jaidee", email: "thanakorn@lotusridge.test", role: "employee" },
   { code: "E021", name: "Pimchanok Saelim", email: "pimchanok@lotusridge.test", role: "employee" },
   { code: "E018", name: "Nuttapong Inthara", email: "nuttapong@lotusridge.test", role: "employee" },
