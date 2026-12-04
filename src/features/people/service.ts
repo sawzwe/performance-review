@@ -213,3 +213,24 @@ export async function loadProfile(db: DbClient, id: string) {
     },
   };
 }
+
+/** The employee's own home: this cycle's goals, their self review, and any published results. */
+export async function loadMyHome(db: DbClient, employeeId: string) {
+  const cycle = await getCurrentCycle(db);
+  const [goals, reviews, participant, results] = cycle
+    ? await Promise.all([
+        listGoals(db, cycle.id, employeeId),
+        listReviews(db, cycle.id, { employeeId, kind: "self" }),
+        db.from("participants").select("excluded, deadline_override").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
+        db.from("results").select("final_score, rating, details, published_at, cycles(name, status)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
+      ])
+    : [[], [], null, []];
+  return {
+    cycle,
+    inCycle: !!participant && !participant.excluded,
+    deadline: participant?.deadline_override ?? cycle?.review_deadline ?? null,
+    selfStatus: (reviews[0]?.status ?? null) as "draft" | "submitted" | null,
+    goals: [...goals].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")),
+    results: results.map((r) => ({ cycle: (r.cycles as unknown as { name: string }).name, score: r.final_score === null ? null : Number(r.final_score), rating: r.rating, publishedAt: r.published_at })),
+  };
+}

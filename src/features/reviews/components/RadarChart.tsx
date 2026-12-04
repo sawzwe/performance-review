@@ -1,16 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import type { Axis } from "../report";
+import { SERIES_COLORS } from "../colors";
 
 /*
  * Self vs manager on each competency, with the department average as a dashed line.
  * Colours: self #3b6fd8, manager #e8681f (validated for colour-blind separation);
  * the team line is neutral and dashed so it reads as context, not a third person.
  */
-export const SERIES = {
-  self: "#3b6fd8",
-  manager: "#e8681f",
-  team: "var(--color-ink-3)",
-} as const;
+export const SERIES = SERIES_COLORS;
 
 const SIZE = 340;
 const C = SIZE / 2;

@@ -2,7 +2,9 @@ import "server-only";
 import type { DbClient } from "@/shared/supabase/server";
 import { getCurrentCycle, listParticipants, listReminders } from "@/features/cycles/repo";
 import { listPeople, isActive } from "@/features/people/repo";
-import { listReviews } from "./repo";
+import { listCompetencies, listReviews } from "./repo";
+import { listGoals } from "@/features/goals/repo";
+import type { ReviewKind } from "@/types/database";
 
 export { listReviews } from "./repo";
 
@@ -88,3 +90,78 @@ export async function loadReviewsBoard(db: DbClient, today = new Date()) {
 
   return { cycle, rows, managers, today: todayStr };
 }
+
+/* ---------------- Manager queue and review forms ---------------- */
+
+
+/** People this manager reviews in the current cycle, with where each review stands. */
+export async function loadTeamQueue(db: DbClient, reviewerId: string, today = new Date()) {
+  const cycle = await getCurrentCycle(db);
+  if (!cycle) return null;
+  const [people, participants, reviews] = await Promise.all([listPeople(db), listParticipants(db, cycle.id), listReviews(db, cycle.id)]);
+  const todayStr = today.toISOString().slice(0, 10);
+  const rows = participants
+    .filter((p) => !p.excluded && (p.reviewer_id === reviewerId || p.secondary_reviewer_id === reviewerId) && people.get(p.employee_id))
+    .map((p) => {
+      const person = people.get(p.employee_id)!;
+      const mine = reviews.find((r) => r.kind === "manager" && r.employee_id === p.employee_id && r.reviewer_id === reviewerId);
+      const self = reviews.find((r) => r.kind === "self" && r.employee_id === p.employee_id);
+      const deadline = p.deadline_override ?? cycle.review_deadline;
+      return {
+        person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
+        mine: (mine?.status ?? null) as "draft" | "submitted" | null,
+        selfIn: self?.status === "submitted",
+        previousManager: p.secondary_reviewer_id === reviewerId && p.reviewer_id !== reviewerId,
+        months: p.secondary_reviewer_id === reviewerId ? p.secondary_months : 12 - (p.secondary_months ?? 0),
+        deadline,
+        overdueDays: mine?.status !== "submitted" && deadline < todayStr ? Math.round((new Date(todayStr).getTime() - new Date(deadline).getTime()) / 86_400_000) : 0,
+      };
+    })
+    .sort((a, b) => Number(a.mine === "submitted") - Number(b.mine === "submitted") || b.overdueDays - a.overdueDays || a.person.name.localeCompare(b.person.name));
+  const { data: pattern } = await db.rpc("my_rating_pattern", { p_cycle: cycle.id });
+  return { cycle, rows, pattern: pattern?.[0] ?? null };
+}
+
+/**
+ * Everything a review form needs: the goals and competencies to score, the viewer's own
+ * review so far, and (for a manager) the employee's submitted self review to show alongside.
+ */
+export async function loadReviewForm(db: DbClient, opts: { employeeId: string; viewerId: string; kind: ReviewKind }) {
+  const cycle = await getCurrentCycle(db);
+  if (!cycle) return null;
+  const [people, participants, goals, competencies, reviews] = await Promise.all([
+    listPeople(db),
+    listParticipants(db, cycle.id),
+    listGoals(db, cycle.id, opts.employeeId),
+    listCompetencies(db),
+    listReviews(db, cycle.id, { employeeId: opts.employeeId }),
+  ]);
+  const person = people.get(opts.employeeId);
+  const part = participants.find((p) => p.employee_id === opts.employeeId);
+  if (!person || !part) return null;
+  const allowed = opts.kind === "self" ? opts.employeeId === opts.viewerId : part.reviewer_id === opts.viewerId || part.secondary_reviewer_id === opts.viewerId;
+  if (!allowed) return null;
+
+  const mine = reviews.find((r) => r.kind === opts.kind && r.reviewer_id === opts.viewerId) ?? null;
+  const self = opts.kind === "manager" ? (reviews.find((r) => r.kind === "self" && r.status === "submitted") ?? null) : null;
+  const byItem = (rv: typeof mine) => new Map((rv?.scores ?? []).map((s) => [(s.goal_id ?? s.competency_id)!, { score: s.score, comment: s.comment }]));
+
+  return {
+    cycle,
+    person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
+    kind: opts.kind,
+    status: (mine?.status ?? null) as "draft" | "submitted" | null,
+    editable: cycle.status === "reviewing" && mine?.status !== "submitted" && !part.excluded,
+    deadline: part.deadline_override ?? cycle.review_deadline,
+    overall: mine?.overall_comment ?? "",
+    mine: Object.fromEntries(byItem(mine)),
+    self: self ? Object.fromEntries(byItem(self)) : null,
+    selfOverall: self?.overall_comment ?? null,
+    goals: [...goals]
+      .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
+      .map((g) => ({ id: g.id, title: g.title, status: g.status, due: g.due_date, done: g.completed_at, weight: g.weight, stretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason, progress: g.progress })),
+    competencies: competencies.map((c) => ({ id: c.id, code: c.code, description: c.description })),
+  };
+}
+
+export type ReviewFormData = NonNullable<Awaited<ReturnType<typeof loadReviewForm>>>;
