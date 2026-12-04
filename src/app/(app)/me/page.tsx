@@ -10,9 +10,8 @@ import { MyResult } from "@/features/results/components/MyResult";
 import { OneToOnes } from "@/features/check-ins/components/OneToOnes";
 import { LogOneToOne } from "@/features/check-ins/components/LogOneToOne";
 import { NextStep } from "@/features/me/components/NextStep";
-import { MyTeam } from "@/features/me/components/MyTeam";
+import { MyProfile } from "@/features/me/components/MyProfile";
 import { GoalRows } from "@/features/me/components/GoalRows";
-import { HowItWorks } from "@/features/me/components/HowItWorks";
 
 /**
  * My performance (everyone): where I am in the year and the one thing to do next,
@@ -41,60 +40,64 @@ export default async function MyPerformancePage() {
   const fix = j.next.kind === "fixGoal" ? h.goals.find((g) => g.id === (j.next as { goalId: string }).goalId) : undefined;
   const add = goalsOpen ? { cycleId: h.cycle.id, employeeId: user.employeeId, defaultDue: inDays(30) } : null;
 
+  const profile = { me: h.me, manager: h.manager, teammates: h.teammates };
+
   return (
-    <div className="fade-in mx-auto max-w-3xl space-y-5">
+    <div className="fade-in mx-auto max-w-6xl space-y-5">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="t-h1">{t("title")}</h1>
         <p className="t-small text-ink-3">{h.cycle.name}</p>
       </header>
 
-      <NextStep
-        step={j.step}
-        next={j.next}
-        ctx={{
-          cycleId: h.cycle.id,
-          employeeId: user.employeeId,
-          manager,
-          deadline: h.deadline,
-          today: now,
-          defaultDue: inDays(30),
-          fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, weight: fix.weight, due: fix.due_date } : undefined,
-        }}
-      />
+      {/* Phone: one column. PC: your work on the left, your profile on the right. */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
+        <div className="min-w-0 space-y-5">
+          <NextStep
+            step={j.step}
+            next={j.next}
+            ctx={{
+              cycleId: h.cycle.id,
+              employeeId: user.employeeId,
+              manager,
+              deadline: h.deadline,
+              today: now,
+              defaultDue: inDays(30),
+              fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, weight: fix.weight, due: fix.due_date } : undefined,
+            }}
+          />
 
-      {current && (
-        <div id="result" className="scroll-mt-4">
-          <MyResult r={current} />
-        </div>
-      )}
+          {current && (
+            <div id="result" className="scroll-mt-4">
+              <MyResult r={current} />
+            </div>
+          )}
 
-      <MyTeam department={h.me?.department ?? null} manager={h.manager} teammates={h.teammates} />
-
-      <GoalRows goals={h.goals} manager={manager} canEdit={goalsOpen} add={j.next.kind === "addGoal" || j.next.kind === "fillWeights" ? null : add} today={now} />
-
-      {h.inCycle && (
-        <OneToOnes
-          strip={strip}
-          items={h.checkIns}
-          action={j.next.kind === "logOneToOne" ? undefined : <LogOneToOne cycleId={h.cycle.id} employeeId={user.employeeId} withName={manager} today={now} />}
-        />
-      )}
-
-      {past.length > 0 && (
-        <details className="group rounded-xl bg-surface p-5 shadow-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-            <span className="t-h3">{t("past", { n: past.length })}</span>
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 text-ink-3 transition-transform group-open:rotate-180">
-              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </summary>
-          <div className="mt-4 space-y-6 divide-y-2 divide-line [&>*+*]:pt-6">
-            {past.map((r) => <MyResult key={r.cycleId} r={r} plain />)}
+          {/* On a phone, who you work with comes early: newcomers need it first. */}
+          <div className="lg:hidden">
+            <MyProfile {...profile} />
           </div>
-        </details>
-      )}
 
-      <HowItWorks open={h.goals.length === 0} manager={manager} />
+          <GoalRows goals={h.goals} manager={manager} canEdit={goalsOpen} add={j.next.kind === "addGoal" || j.next.kind === "fillWeights" ? null : add} today={now} />
+
+          {h.inCycle && (
+            <OneToOnes
+              strip={strip}
+              items={h.checkIns}
+              action={j.next.kind === "logOneToOne" ? undefined : <LogOneToOne cycleId={h.cycle.id} employeeId={user.employeeId} withName={manager} today={now} />}
+            />
+          )}
+
+          {past.length > 0 && (
+            <div className="lg:hidden">
+              <MyProfile {...profile} me={null} past={past} pastOnly />
+            </div>
+          )}
+        </div>
+
+        <aside className="hidden space-y-5 lg:sticky lg:top-4 lg:block">
+          <MyProfile {...profile} past={past} />
+        </aside>
+      </div>
     </div>
   );
 }

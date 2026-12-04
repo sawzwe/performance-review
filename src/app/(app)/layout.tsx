@@ -103,6 +103,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             </form>
           </div>
         </header>
+{/* One section only (an employee): the page title says it already, so no tab row. */}
+        {sections.length > 1 && (
         <nav aria-label={t("nav.performance")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pt-2 [scrollbar-width:none] md:hidden">
           {sections.map((s) => (
             <NavLink key={s.key} href={s.href} exact={s.exact} match={s.match} badge={s.badge}>
@@ -110,6 +112,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             </NavLink>
           ))}
         </nav>
+        )}
         <main className="flex-1 px-1 pt-4 pb-10 sm:px-2 md:pt-2 lg:pl-0">{children}</main>
       </div>
     </div>

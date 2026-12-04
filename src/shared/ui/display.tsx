@@ -98,13 +98,17 @@ export function Stat({ label, value, detail, tone }: { label: ReactNode; value: 
 }
 
 /** Chunky progress track. `value` is 0–1. */
-export function Progress({ value, label, tone = "brand" }: { value: number; label: string; tone?: "brand" | "success" | "warning" | "danger" }) {
+/** `marker` (0-1): an optional "today" tick, e.g. how much of the time to the deadline has passed. */
+export function Progress({ value, label, tone = "brand", marker }: { value: number; label: string; tone?: "brand" | "success" | "warning" | "danger"; marker?: number }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   // Fills use brighter shades than status text: they are shapes, and the percentage is always shown as text too.
   const fill = { brand: "bg-brand", success: "bg-[#34b46e]", warning: "bg-[#f5a524]", danger: "bg-[#ef5a43]" }[tone];
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-3 w-full overflow-hidden rounded-full bg-line shadow-[inset_0_2px_0_rgb(28_29_36/0.06)]">
+    <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="relative h-3 w-full overflow-hidden rounded-full bg-line shadow-[inset_0_2px_0_rgb(28_29_36/0.06)]">
       <div className={cx("h-full rounded-full shadow-[inset_0_-3px_0_rgb(0_0_0/0.14)] transition-[width] duration-500", fill)} style={{ width: `${pct}%` }} />
+      {marker !== undefined && (
+        <span aria-hidden className="absolute top-0 h-full w-[3px] -translate-x-1/2 rounded-full bg-ink" style={{ left: `${Math.round(Math.max(0, Math.min(1, marker)) * 100)}%` }} />
+      )}
     </div>
   );
 }

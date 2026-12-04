@@ -52,3 +52,21 @@ describe("one-to-one month strip", () => {
     expect(s.daysSinceLast).toBe(15);
   });
 });
+
+import { goalTiming } from "../src/features/goals/timing";
+
+describe("goal timing", () => {
+  it("done goals just say when", () => {
+    expect(goalTiming({ start: "2026-01-01", due: "2026-03-01", done: "2026-02-20", today: "2026-12-04" })).toEqual({ kind: "done", date: "2026-02-20" });
+  });
+  it("overdue counts the days", () => {
+    expect(goalTiming({ start: "2026-01-01", due: "2026-12-01", done: null, today: "2026-12-04" })).toEqual({ kind: "overdue", days: 3, timeUsed: 1 });
+  });
+  it("in progress: days left and how much of the time has passed", () => {
+    const t = goalTiming({ start: "2026-12-01", due: "2026-12-11", done: null, today: "2026-12-06" });
+    expect(t).toEqual({ kind: "dueIn", days: 5, timeUsed: 0.5 });
+  });
+  it("no due date, no marker", () => {
+    expect(goalTiming({ start: null, due: null, done: null, today: "2026-12-04" }).kind).toBe("noDue");
+  });
+});

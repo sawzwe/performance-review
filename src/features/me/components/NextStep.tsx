@@ -5,6 +5,7 @@ import { buttonClass, cx } from "@/shared/ui";
 import { JOURNEY, type JourneyStep, type NextAction } from "@/features/goals/journey";
 import { AddGoalDialog, EditGoalDialog } from "@/features/goals/components/GoalDialogs";
 import { LogOneToOne } from "@/features/check-ins/components/LogOneToOne";
+import { HowItWorks } from "./HowItWorks";
 
 type Ctx = {
   cycleId: string;
@@ -81,7 +82,12 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
   return (
     <section aria-labelledby="next-step" className="overflow-hidden rounded-xl bg-surface shadow-card">
       {/* The year in five steps. They really are a sequence, so they're numbered. */}
-      <ol className="grid grid-cols-5 gap-1 bg-sunken px-3 pt-4 pb-3" aria-label={t("stepsLabel")}>
+      <div className="bg-sunken px-3 pt-2.5 pb-3">
+      <div className="flex items-center justify-between gap-2 px-1 pb-2">
+        <p className="t-small font-bold text-ink-2">{t("stepsLabel")}</p>
+        <HowItWorks manager={ctx.manager} />
+      </div>
+      <ol className="grid grid-cols-5 gap-1" aria-label={t("stepsLabel")}>
         {JOURNEY.map((s, i) => {
           const done = i < at;
           const now = i === at;
@@ -103,6 +109,7 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
           );
         })}
       </ol>
+      </div>
       <div className="space-y-4 p-5">
         <div>
           <p className="t-small font-bold text-brand-ink">{t("nextLabel")}</p>

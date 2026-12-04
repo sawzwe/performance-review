@@ -233,7 +233,7 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
         listGoals(db, cycle.id, employeeId),
         listReviews(db, cycle.id, { employeeId, kind: "self" }),
         db.from("participants").select("excluded, deadline_override").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
-        db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
+        db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status, period_start, period_end)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
         listCheckIns(db, cycle.id, employeeId),
       ])
     : [[], [], null, [], []];
@@ -258,6 +258,7 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
     results: results.map((r) => ({
       cycleId: r.cycle_id,
       cycle: (r.cycles as unknown as { name: string }).name,
+      period: { start: (r.cycles as unknown as { period_start: string }).period_start, end: (r.cycles as unknown as { period_end: string }).period_end },
       rating: r.rating,
       publishedAt: r.published_at,
       details: (r.details ?? {}) as ResultDetails,

@@ -8,12 +8,15 @@ import { cx } from "./cx";
  */
 export function Field({
   label,
+  labelAside,
   hint,
   error,
   children,
   className,
 }: {
   label: ReactNode;
+  /** Something beside the label, e.g. an InfoTip (kept outside the <label> so it stays its own control). */
+  labelAside?: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
   className?: string;
@@ -23,7 +26,14 @@ export function Field({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={cx("space-y-1.5", className)}>
-      <label htmlFor={id} className="t-small block text-ink">{label}</label>
+      {labelAside ? (
+        <span className="flex items-center gap-1.5">
+          <label htmlFor={id} className="t-small block text-ink">{label}</label>
+          {labelAside}
+        </span>
+      ) : (
+        <label htmlFor={id} className="t-small block text-ink">{label}</label>
+      )}
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
       {error ? (
         <p id={`${id}-error`} className="t-small text-danger">{error}</p>

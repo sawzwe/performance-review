@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ActionDialog, Checkbox, Field, Input, Select, Textarea, type ButtonSize, type ButtonVariant } from "@/shared/ui";
+import { ActionDialog, Checkbox, Field, InfoTip, Input, Select, Textarea, type ButtonSize, type ButtonVariant } from "@/shared/ui";
 import { GOAL_STATUSES } from "@/types/database";
 import { addGoalAction, editGoalAction, updateGoalAction } from "../actions";
 
@@ -44,7 +44,7 @@ export function AddGoalDialog({ cycleId, employeeId, defaultDue, variant = "prim
       <Field label={t("title")}>{(p) => <Input {...p} name="title" required minLength={3} placeholder={t("titleHint")} />}</Field>
       <Field label={t("metric")}>{(p) => <Input {...p} name="metric" required minLength={3} placeholder={t("metricHint")} />}</Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t("weight")}>{(p) => <Input {...p} name="weight" type="number" min={5} max={100} step={5} defaultValue={20} required />}</Field>
+        <Field label={t("weight")} labelAside={<InfoTip label={t("weightInfoLabel")}>{t("weightInfo")}</InfoTip>}>{(p) => <Input {...p} name="weight" type="number" min={5} max={100} step={5} defaultValue={20} required />}</Field>
         <Field label={t("priority")}>
           {(p) => (
             <Select {...p} name="priority" defaultValue="medium">
@@ -72,7 +72,7 @@ export function EditGoalDialog({ goal, variant = "soft", size = "sm", block }: {
       <Field label={t("title")}>{(p) => <Input {...p} name="title" required minLength={3} defaultValue={goal.title} />}</Field>
       <Field label={t("metric")}>{(p) => <Input {...p} name="metric" required minLength={3} defaultValue={goal.metric ?? ""} placeholder={t("metricHint")} />}</Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t("weight")}>{(p) => <Input {...p} name="weight" type="number" min={5} max={100} step={5} defaultValue={goal.weight} required />}</Field>
+        <Field label={t("weight")} labelAside={<InfoTip label={t("weightInfoLabel")}>{t("weightInfo")}</InfoTip>}>{(p) => <Input {...p} name="weight" type="number" min={5} max={100} step={5} defaultValue={goal.weight} required />}</Field>
         <Field label={t("due")}>{(p) => <Input {...p} name="dueDate" type="date" defaultValue={goal.due ?? ""} required />}</Field>
       </div>
     </ActionDialog>

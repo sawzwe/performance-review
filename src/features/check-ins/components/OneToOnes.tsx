@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { fmtDate } from "@/shared/format";
-import { Badge, cx } from "@/shared/ui";
+import { cx } from "@/shared/ui";
+import { OneToOneBrowser } from "./OneToOneBrowser";
 import type { monthStrip } from "../cadence";
 
 type Strip = ReturnType<typeof monthStrip>;
@@ -30,22 +30,9 @@ export async function MonthStrip({ strip, size = "md" }: { strip: Strip; size?: 
   );
 }
 
-/** One-to-ones with the manager: the monthly target at a glance, then what was said. */
+/** One-to-ones with the manager: the monthly target at a glance; tap a month to read its notes. */
 export async function OneToOnes({ strip, items, action }: { strip: Strip; items: Item[]; action?: ReactNode }) {
-  const [t, locale] = await Promise.all([getTranslations("oneToOne"), getLocale()]);
-  const [recent, older] = [items.slice(0, 2), items.slice(2)];
-  const entry = (c: Item) => (
-    <li key={c.id} className="rounded-lg p-3.5 shadow-[inset_0_0_0_2px_var(--color-line)]">
-      <p className="flex flex-wrap items-center gap-2">
-        <span className="font-extrabold">{fmtDate(c.heldOn, locale)}</span>
-        {c.mood !== null && <Badge tone={c.mood <= 2 ? "warning" : c.mood >= 4 ? "success" : "neutral"}>{t("moodValue", { v: c.mood })}</Badge>}
-        <span className="t-small text-ink-3">{t("loggedBy", { name: c.author })}</span>
-      </p>
-      {c.highlights && <p className="t-small mt-1.5 text-ink-2"><span className="font-bold text-ink">{t("highlights")}:</span> {c.highlights}</p>}
-      {c.blockers && <p className="t-small mt-1 text-ink-2"><span className="font-bold text-ink">{t("blockers")}:</span> {c.blockers}</p>}
-      {c.nextSteps && <p className="t-small mt-1 text-ink-2"><span className="font-bold text-ink">{t("nextSteps")}:</span> {c.nextSteps}</p>}
-    </li>
-  );
+  const t = await getTranslations("oneToOne");
   const behind = strip.due - strip.met;
   return (
     <section aria-labelledby="one-to-ones" className="rounded-xl bg-surface p-5 shadow-card">
@@ -59,25 +46,11 @@ export async function OneToOnes({ strip, items, action }: { strip: Strip; items:
         </div>
         {action}
       </div>
+      {behind >= 2 && <p className="t-small mt-2 text-warning">{t("behind", { n: behind })}</p>}
       <div className="mt-4">
-        <MonthStrip strip={strip} />
+        <OneToOneBrowser months={strip.months} items={items} />
       </div>
-      {behind >= 2 && <p className="t-small mt-3 text-warning">{t("behind", { n: behind })}</p>}
-      {items.length === 0 ? (
-        <p className="t-body mt-4 text-ink-3">{t("none")}</p>
-      ) : (
-        <>
-          <ul className="mt-4 space-y-2">{recent.map(entry)}</ul>
-          {older.length > 0 && (
-            <details className="group mt-2">
-              <summary className="t-small cursor-pointer list-none py-2 font-bold text-brand-ink [&::-webkit-details-marker]:hidden">
-                {t("older", { n: older.length })}
-              </summary>
-              <ul className="space-y-2">{older.map(entry)}</ul>
-            </details>
-          )}
-        </>
-      )}
+      {items.length > 0 && <p className="t-small mt-3 text-ink-3">{t("tapHint")}</p>}
     </section>
   );
 }

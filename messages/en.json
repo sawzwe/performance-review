@@ -784,7 +784,10 @@
       "noManager": "No manager set. Ask HR.",
       "noDepartment": "No department",
       "teammates": "{n, plural, one {# teammate} other {# teammates}}",
-      "noTeammates": "No teammates yet"
+      "noTeammates": "No teammates yet",
+      "profileTitle": "My profile",
+      "pastTitle": "Past results",
+      "covered": "Covered {from} to {to}"
     },
     "goals": {
       "title": "My goals",
@@ -800,7 +803,19 @@
       "doneOn": "done {date}",
       "overdue": "overdue",
       "weight": "Weight",
-      "lateReason": "Reason for delay"
+      "lateReason": "Reason for delay",
+      "overallTitle": "Overall progress",
+      "overallInfoLabel": "What does this show?",
+      "overallInfo": "How much of your goal work is done, counting each goal by its weight. The black line on each goal is today, between its start and due date: if the bar is behind the line, that goal is running late.",
+      "legend": "Bar: work done. Line: today, between start and due date.",
+      "pctDone": "{v}% done",
+      "when": {
+        "done": "Done {date}",
+        "overdue": "Was due {date}, {days, plural, one {# day} other {# days}} overdue",
+        "dueIn": "Due {date}, {days, plural, =0 {today} one {in # day} other {in # days}}",
+        "noDue": "No due date"
+      },
+      "overdueBadge": "Overdue"
     },
     "guide": {
       "title": "How it works",
@@ -808,7 +823,8 @@
       "meet": "Meet {manager} once a month to talk about progress and blockers. Log each one-to-one here.",
       "review": "At the end of the year, rate your own goals and skills. It takes about 3 minutes.",
       "wait": "{manager} rates your year. Then managers compare ratings across teams, so the standard is the same for everyone.",
-      "result": "HR publishes the results. You see your rating, the reasons, and what to work on next."
+      "result": "HR publishes the results. You see your rating, the reasons, and what to work on next.",
+      "close": "Got it"
     }
   },
   "goalForm": {
@@ -867,7 +883,9 @@
     "askHint": "Say what should change. They'll see your note and send it back.",
     "askNote": "What should change?",
     "askNotePlaceholder": "e.g. Make it measurable: how many, by when?",
-    "askSubmit": "Send back"
+    "askSubmit": "Send back",
+    "weightInfoLabel": "What is weight?",
+    "weightInfo": "How much this goal counts in your review. All your agreed goals add up to 100%, so a goal at 40% counts twice as much as one at 20%."
   },
   "calib": {
     "title": "Calibration",
@@ -1016,6 +1034,11 @@
     "lastAgo": "last one {days, plural, =0 {today} one {# day ago} other {# days ago}}",
     "behind": "{n, plural, one {# month without a one-to-one.} other {# months without a one-to-one.}} Aim for one a month.",
     "none": "No one-to-ones logged yet.",
-    "older": "{n, plural, one {Show # older} other {Show # older}}"
+    "older": "{n, plural, one {Show # older} other {Show # older}}",
+    "pickMonth": "Pick a month to read its one-to-one",
+    "hadOne": "had a one-to-one",
+    "noneThatMonth": "no one-to-one",
+    "noneIn": "No one-to-one in {month}.",
+    "tapHint": "Tap a month to read what was said."
   }
 }

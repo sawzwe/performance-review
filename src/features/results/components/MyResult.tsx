@@ -17,18 +17,20 @@ export async function MyResult({ r, plain }: { r: { cycleId: string; cycle: stri
   const develop = [...comps].filter((c) => (c.score ?? 5) <= 3).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 2);
 
   return (
-    <section className={cx(!plain && "rounded-xl bg-surface p-5 shadow-card")} aria-labelledby={`result-${r.cycleId}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id={`result-${r.cycleId}`} className="t-h3">{t("title", { cycle: r.cycle })}</h2>
-          <p className="t-small text-ink-3">{t("published", { date: fmtDate(r.publishedAt, locale) })}</p>
+    <section className={cx(!plain && "rounded-xl bg-surface p-5 shadow-card")} aria-labelledby={plain ? undefined : `result-${r.cycleId}`}>
+      {!plain && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id={`result-${r.cycleId}`} className="t-h3">{t("title", { cycle: r.cycle })}</h2>
+            <p className="t-small text-ink-3">{t("published", { date: fmtDate(r.publishedAt, locale) })}</p>
+          </div>
+          {r.rating && <Badge tone={r.rating >= 4 ? "success" : r.rating === 3 ? "info" : "warning"} className="h-9 px-4 text-[15px]">{tr(String(r.rating))}</Badge>}
         </div>
-        {r.rating && <Badge tone={r.rating >= 4 ? "success" : r.rating === 3 ? "info" : "warning"} className="h-9 px-4 text-[15px]">{tr(String(r.rating))}</Badge>}
-      </div>
+      )}
 
       {/* Where the rating sits on the 1-5 scale: a rating alone is just a word. */}
       {r.rating && (
-        <div className="mt-4">
+        <div className={cx(!plain && "mt-4")}>
           <ol className="grid grid-cols-5 gap-1" aria-label={t("scaleLabel", { rating: tr(String(r.rating)) })}>
             {[1, 2, 3, 4, 5].map((n) => (
               <li key={n} aria-hidden className="space-y-1.5">

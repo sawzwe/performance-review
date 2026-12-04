@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { fmtDate } from "@/shared/format";
-import { Badge, Progress, cx, type Tone } from "@/shared/ui";
+import { Badge, InfoTip, Progress, cx, type Tone } from "@/shared/ui";
+import { goalTiming } from "@/features/goals/timing";
 import { AddGoalDialog, EditGoalDialog, UpdateGoalDialog } from "@/features/goals/components/GoalDialogs";
 import type { Goal } from "@/features/goals/repo";
 
@@ -39,11 +40,22 @@ export async function GoalRows({
       {agreed.length > 0 && (
         <div className="mt-3">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="t-small text-ink-2">{t("summary", { done, total: agreed.length })}</p>
+            <p className="t-small flex items-center gap-1.5 text-ink-2">
+              {t("overallTitle")}
+              <InfoTip label={t("overallInfoLabel")}>{t("overallInfo")}</InfoTip>
+            </p>
             <p className="num font-black">{progress}%</p>
           </div>
           <Progress value={progress / 100} label={t("overall")} tone={progress === 100 ? "success" : "brand"} />
-          <p className={cx("t-small mt-1.5", weight === 100 ? "text-ink-3" : "text-warning")}>{t("weights", { w: weight })}</p>
+          <p className="t-small mt-1.5 text-ink-3">{t("summary", { done, total: agreed.length })}</p>
+          <p className={cx("t-small", weight === 100 ? "text-ink-3" : "text-warning")}>{t("weights", { w: weight })}</p>
+          <p className="t-small mt-3 flex items-center gap-2 text-ink-3">
+            <span aria-hidden className="relative inline-block h-2.5 w-10 overflow-hidden rounded-full bg-line">
+              <span className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-brand" />
+              <span className="absolute inset-y-0 left-[70%] w-[3px] bg-ink" />
+            </span>
+            {t("legend")}
+          </p>
         </div>
       )}
 
@@ -53,9 +65,17 @@ export async function GoalRows({
         <ul className="mt-4 divide-y-2 divide-line">
           {goals.map((g) => {
             const overdue = g.status !== "done" && !!g.due_date && g.due_date < today;
+            const timing = goalTiming({ start: g.start_date ?? g.created_at, due: g.due_date, done: g.status === "done" ? (g.completed_at ?? today) : null, today });
+            const when =
+              timing.kind === "done" ? t("when.done", { date: fmtDate(timing.date, locale) })
+              : timing.kind === "overdue" ? t("when.overdue", { date: fmtDate(g.due_date, locale), days: timing.days })
+              : timing.kind === "dueIn" ? t("when.dueIn", { date: fmtDate(g.due_date, locale), days: timing.days })
+              : t("when.noDue");
             const badge =
               g.approval === "proposed" ? <Badge tone="neutral" dot>{t("waiting", { manager })}</Badge>
               : g.approval === "changes_requested" ? <Badge tone="warning" dot>{t("sentBack")}</Badge>
+              // A goal past its due date isn't "on track", whatever its status says.
+              : overdue && g.status !== "missed" && g.status !== "blocked" ? <Badge tone="danger">{t("overdueBadge")}</Badge>
               : <Badge tone={goalTone[g.status] ?? "neutral"}>{tg(g.status)}</Badge>;
             return (
               <li key={g.id} id={`goal-${g.id}`}>
@@ -64,11 +84,21 @@ export async function GoalRows({
                     <div className="min-w-0 flex-1">
                       <p className="font-extrabold">{g.title}</p>
                       {g.metric && <p className="t-small truncate text-ink-3">{g.metric}</p>}
-                      {g.approval === "agreed" && (
-                        <div className="mt-2 flex items-center gap-2">
-                          <Progress value={g.progress / 100} label={t("progressOf", { title: g.title })} tone={g.status === "done" ? "success" : g.status === "at_risk" || g.status === "blocked" ? "warning" : "brand"} />
-                          <span className="num t-small w-9 text-right">{g.progress}%</span>
+                      {g.approval === "agreed" ? (
+                        <div className="mt-2">
+                          <Progress
+                            value={g.progress / 100}
+                            label={t("progressOf", { title: g.title })}
+                            tone={g.status === "done" ? "success" : g.status === "at_risk" || g.status === "blocked" || timing.kind === "overdue" ? "warning" : "brand"}
+                            marker={timing.kind === "dueIn" ? timing.timeUsed : undefined}
+                          />
+                          <p className="t-small mt-1 flex flex-wrap justify-between gap-x-3">
+                            <span className="font-bold text-ink-2">{t("pctDone", { v: g.progress })}</span>
+                            <span className={cx(timing.kind === "overdue" ? "font-bold text-danger" : timing.kind === "done" ? "text-success" : "text-ink-3")}>{when}</span>
+                          </p>
                         </div>
+                      ) : (
+                        <p className="t-small mt-1 text-ink-3">{when}</p>
                       )}
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-2">
@@ -85,8 +115,6 @@ export async function GoalRows({
                       </p>
                     )}
                     <dl className="t-small grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                      <dt className="text-ink-3">{t("due")}</dt>
-                      <dd className={cx(overdue && "font-bold text-danger")}>{fmtDate(g.due_date, locale)}{g.completed_at ? `, ${t("doneOn", { date: fmtDate(g.completed_at, locale) })}` : overdue ? `, ${t("overdue")}` : ""}</dd>
                       <dt className="text-ink-3">{t("weight")}</dt>
                       <dd>{g.weight}%</dd>
                       <dt className="text-ink-3">{tf("priority")}</dt>
