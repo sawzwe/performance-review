@@ -5,8 +5,9 @@ import { env } from "@/shared/config/env";
 import { Badge, ClayArt } from "@/shared/ui";
 import { LocaleSwitch } from "@/shared/ui/LocaleSwitch";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const t = await getTranslations();
+  const noProfile = (await searchParams).error === "no_profile";
   return (
     <div className="grid min-h-screen gap-4 p-3 sm:p-4 lg:grid-cols-[1.05fr_1fr]">
       {/* Left: who this is for. Hidden on small screens so the form comes first. */}
@@ -34,6 +35,9 @@ export default async function LoginPage() {
           </div>
           <h2 className="t-h1 mt-4 lg:mt-0">{t("login.title")}</h2>
           <p className="t-body mt-2 text-ink-2">{t("login.subtitle")}</p>
+          {noProfile && (
+            <p role="alert" className="t-small mt-6 rounded-2xl bg-danger-soft px-4 py-3 font-semibold text-danger">{t("login.noProfile")}</p>
+          )}
           <div className="mt-8">
             <LoginForm demo={env.demoMode ? DEMO_ACCOUNT : null} />
           </div>

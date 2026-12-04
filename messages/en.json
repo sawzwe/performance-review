@@ -19,6 +19,7 @@
     "invalidEmail": "Enter a valid email address.",
     "missingPassword": "Enter your password.",
     "internal": "Internal use only",
+    "noProfile": "Your login isn't linked to an employee record, so you were signed out. Ask the People team to link it.",
     "tagline": "Goals, check-ins and annual reviews for everyone at Lotus Ridge, in one place."
   },
   "nav": {

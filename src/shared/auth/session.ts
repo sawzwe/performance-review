@@ -54,7 +54,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    // Signed in but no profile (e.g. the login was unlinked): /login would send them
+    // straight back home and loop, so sign them out first and say why.
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    redirect(data?.claims?.sub ? "/auth/signout?reason=no_profile" : "/login");
+  }
   return user;
 }
 
