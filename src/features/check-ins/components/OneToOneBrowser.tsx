@@ -12,7 +12,7 @@ type Item = { id: string; heldOn: string; mood: number | null; highlights: strin
  * The year as twelve month buttons. Tap a month to read what was said in that month's
  * one-to-one(s); months without one say so. Opens on the latest one.
  */
-export function OneToOneBrowser({ months, items }: { months: MonthCell[]; items: Item[] }) {
+export function OneToOneBrowser({ months, items, nowKey }: { months: MonthCell[]; items: Item[]; nowKey: string }) {
   const t = useTranslations("oneToOne");
   const locale = useLocale();
   const byMonth = new Map<string, Item[]>();
@@ -28,18 +28,28 @@ export function OneToOneBrowser({ months, items }: { months: MonthCell[]; items:
       <div role="group" aria-label={t("pickMonth")} className="flex gap-1 sm:gap-1.5">
         {months.map((c) => {
           const on = c.key === picked;
+          const isNow = c.key === nowKey;
           return (
             <button
               key={c.key}
               type="button"
               disabled={c.future}
               aria-pressed={on}
-              aria-label={`${name(c.month, "long")}: ${c.met ? t("hadOne") : t("noneThatMonth")}`}
+              aria-label={`${name(c.month, "long")}${isNow ? ` (${t("now")})` : ""}: ${c.met ? t("hadOne") : t("noneThatMonth")}`}
               onClick={() => setPicked(c.key)}
               className={cx("group flex flex-1 flex-col items-center gap-1 rounded-md py-1 disabled:cursor-default", !c.future && "cursor-pointer hover:bg-sunken", on && "bg-sunken")}
             >
-              <span aria-hidden className={cx("block h-3 w-full rounded-full", c.met ? "bg-brand" : c.future ? "bg-line/60" : "bg-line", on && "ring-2 ring-ink ring-offset-2 ring-offset-surface")} />
-              <span aria-hidden className={cx("text-[11px] font-bold", on ? "text-ink" : "text-ink-3")}>{name(c.month, "narrow")}</span>
+              {/* A small marker over the current month: "you are here". */}
+              <span aria-hidden className={cx("h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent", isNow ? "border-t-ink" : "border-t-transparent")} />
+              <span
+                aria-hidden
+                className={cx(
+                  "block h-3 w-full rounded-full",
+                  c.met ? "bg-brand" : isNow ? "bg-surface outline-2 outline-dashed outline-brand -outline-offset-2" : c.future ? "bg-line/60" : "bg-line",
+                  on && "ring-2 ring-ink ring-offset-2 ring-offset-surface",
+                )}
+              />
+              <span aria-hidden className={cx("text-[11px] font-bold", isNow ? "font-black text-ink" : on ? "text-ink" : "text-ink-3")}>{name(c.month, "narrow")}</span>
             </button>
           );
         })}

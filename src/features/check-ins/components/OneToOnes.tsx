@@ -30,25 +30,59 @@ export async function MonthStrip({ strip, size = "md" }: { strip: Strip; size?: 
   );
 }
 
-/** One-to-ones with the manager: the monthly target at a glance; tap a month to read its notes. */
-export async function OneToOnes({ strip, items, action }: { strip: Strip; items: Item[]; action?: ReactNode }) {
-  const t = await getTranslations("oneToOne");
+/**
+ * One-to-ones with the manager. The target is one a month, so the current month is the
+ * call to action: has it happened yet, and how many days are left? Tap any month to
+ * read what was said.
+ */
+export async function OneToOnes({
+  strip,
+  items,
+  today,
+  manager,
+  action,
+  idSuffix = "",
+}: {
+  strip: Strip;
+  items: Item[];
+  today: string;
+  manager: string;
+  /** The "Log a one-to-one" button (the page decides its size and colour). */
+  action?: ReactNode;
+  /** The section can appear twice (phone and PC layouts): keep ids unique. */
+  idSuffix?: string;
+}) {
+  const [t, locale] = await Promise.all([getTranslations("oneToOne"), getLocale()]);
   const behind = strip.due - strip.met;
+  const nowKey = today.slice(0, 7);
+  const now = strip.months.find((c) => c.key === nowKey);
+  const monthName = new Date(`${nowKey}-15T12:00:00Z`).toLocaleString(locale === "th" ? "th-TH" : "en-GB", { month: "long", timeZone: "UTC" });
+  const [y, m] = nowKey.split("-").map(Number);
+  const daysLeft = new Date(Date.UTC(y, m, 0)).getUTCDate() - Number(today.slice(8, 10));
+  const id = `one-to-ones${idSuffix}`;
   return (
-    <section aria-labelledby="one-to-ones" className="rounded-xl bg-surface p-5 shadow-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="one-to-ones" className="t-h3">{t("title")}</h2>
-          <p className="t-small mt-0.5 text-ink-3">
-            {t("summary", { met: strip.met, due: strip.due })}
-            {strip.daysSinceLast !== null ? `, ${t("lastAgo", { days: strip.daysSinceLast })}` : ""}
+    <section aria-labelledby={id} className="rounded-xl bg-surface p-5 shadow-card">
+      <h2 id={id} className="t-h3">{t("title")}</h2>
+      <p className="t-small mt-0.5 text-ink-3">
+        {t("summary", { met: strip.met, due: strip.due })}
+        {strip.daysSinceLast !== null ? `, ${t("lastAgo", { days: strip.daysSinceLast })}` : ""}
+      </p>
+
+      {/* This month is what you can still do something about. */}
+      {now && (
+        <div className={cx("mt-4 rounded-lg p-4", now.met ? "bg-success-soft" : "bg-brand-soft")}>
+          <p className={cx("font-extrabold", now.met ? "text-success" : "text-brand-ink")}>
+            {now.met ? t("thisMonthDone", { month: monthName }) : t("thisMonthOpen", { month: monthName, manager })}
           </p>
+          <p className="t-small mt-0.5 text-ink-2">{now.met ? t("thisMonthDoneHint") : t("daysLeft", { n: daysLeft })}</p>
+          {action && <div className="mt-3">{action}</div>}
         </div>
-        {action}
-      </div>
-      {behind >= 2 && <p className="t-small mt-2 text-warning">{t("behind", { n: behind })}</p>}
+      )}
+      {!now && action && <div className="mt-3">{action}</div>}
+
+      {behind >= 2 && <p className="t-small mt-3 text-warning">{t("behind", { n: behind })}</p>}
       <div className="mt-4">
-        <OneToOneBrowser months={strip.months} items={items} />
+        <OneToOneBrowser months={strip.months} items={items} nowKey={nowKey} />
       </div>
       {items.length > 0 && <p className="t-small mt-3 text-ink-3">{t("tapHint")}</p>}
     </section>

@@ -41,6 +41,24 @@ export default async function MyPerformancePage() {
   const add = goalsOpen ? { cycleId: h.cycle.id, employeeId: user.employeeId, defaultDue: inDays(30) } : null;
 
   const profile = { me: h.me, manager: h.manager, teammates: h.teammates };
+  // One-to-ones: while this month has none, logging one is the main thing to do there
+  // (unless the next-step card at the top already asks for it).
+  const monthOpen = !strip.months.find((c) => c.key === now.slice(0, 7))?.met;
+  const log = (big: boolean) => (
+    <LogOneToOne
+      cycleId={h.cycle!.id}
+      employeeId={user.employeeId}
+      withName={manager}
+      today={now}
+      variant={big ? "primary" : "soft"}
+      size={big ? "md" : "sm"}
+      block={big}
+    />
+  );
+  const oneToOnes = (idSuffix: string) =>
+    h.inCycle ? (
+      <OneToOnes strip={strip} items={h.checkIns} today={now} manager={manager} idSuffix={idSuffix} action={log(monthOpen && j.next.kind !== "logOneToOne")} />
+    ) : null;
 
   return (
     <div className="fade-in mx-auto max-w-6xl space-y-5">
@@ -74,28 +92,23 @@ export default async function MyPerformancePage() {
 
           {/* On a phone, who you work with comes early: newcomers need it first. */}
           <div className="lg:hidden">
-            <MyProfile {...profile} />
+            <MyProfile {...profile} idSuffix="-phone" />
           </div>
 
           <GoalRows goals={h.goals} manager={manager} canEdit={goalsOpen} add={j.next.kind === "addGoal" || j.next.kind === "fillWeights" ? null : add} today={now} />
 
-          {h.inCycle && (
-            <OneToOnes
-              strip={strip}
-              items={h.checkIns}
-              action={j.next.kind === "logOneToOne" ? undefined : <LogOneToOne cycleId={h.cycle.id} employeeId={user.employeeId} withName={manager} today={now} />}
-            />
-          )}
+          <div className="lg:hidden">{oneToOnes("-phone")}</div>
 
           {past.length > 0 && (
             <div className="lg:hidden">
-              <MyProfile {...profile} me={null} past={past} pastOnly />
+              <MyProfile {...profile} me={null} past={past} pastOnly idSuffix="-phone-past" />
             </div>
           )}
         </div>
 
-        <aside className="hidden space-y-5 lg:sticky lg:top-4 lg:block">
-          <MyProfile {...profile} past={past} />
+        <aside className="hidden space-y-5 lg:block">
+          <MyProfile {...profile} past={past} idSuffix="-pc" />
+          {oneToOnes("-pc")}
         </aside>
       </div>
     </div>

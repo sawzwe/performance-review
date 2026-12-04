@@ -15,6 +15,7 @@ export async function MyProfile({
   teammates,
   past,
   pastOnly,
+  idSuffix = "",
 }: {
   me: { name: string; title: string; department: string | null } | null;
   manager: { name: string; title: string; active: boolean } | null;
@@ -22,6 +23,8 @@ export async function MyProfile({
   past?: Past[];
   /** Phone: past results on their own, at the bottom of the page. */
   pastOnly?: boolean;
+  /** Rendered in both layouts (phone and PC): keep ids unique. */
+  idSuffix?: string;
 }) {
   const [t, tr, locale] = await Promise.all([getTranslations("me.team"), getTranslations("rating"), getLocale()]);
   const loc = locale === "th" ? "th-TH" : "en-GB";
@@ -29,8 +32,8 @@ export async function MyProfile({
   const shown = teammates.slice(0, 5);
 
   return (
-    <section aria-labelledby="my-profile" className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 id="my-profile" className="sr-only">{t("profileTitle")}</h2>
+    <section aria-labelledby={`my-profile${idSuffix}`} className="rounded-xl bg-surface p-5 shadow-card">
+      <h2 id={`my-profile${idSuffix}`} className="sr-only">{t("profileTitle")}</h2>
       {!pastOnly && me && (
         <div className="flex items-center gap-3">
           <Avatar name={me.name} size={52} />

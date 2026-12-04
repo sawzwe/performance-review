@@ -1039,6 +1039,11 @@
     "hadOne": "had a one-to-one",
     "noneThatMonth": "no one-to-one",
     "noneIn": "No one-to-one in {month}.",
-    "tapHint": "Tap a month to read what was said."
+    "tapHint": "Tap a month to read what was said.",
+    "now": "this month",
+    "thisMonthOpen": "No one-to-one with {manager} yet in {month}",
+    "thisMonthDone": "Done for {month}",
+    "thisMonthDoneHint": "Nice. Next one due next month.",
+    "daysLeft": "{n, plural, =0 {Last day of the month.} one {# day left this month.} other {# days left this month.}}"
   }
 }
