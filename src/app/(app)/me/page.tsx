@@ -79,6 +79,7 @@ export default async function MyPerformancePage() {
               deadline: h.deadline,
               today: now,
               defaultDue: inDays(30),
+              reminder: h.reminder,
               fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, priority: fix.priority, due: fix.due_date } : undefined,
             }}
           />

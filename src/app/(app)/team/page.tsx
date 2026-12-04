@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PendingLink } from "@/shared/ui/PendingLink";
+import { RemindSelfReview } from "@/features/reviews/components/RemindSelfReview";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
@@ -12,14 +14,31 @@ import { monthStrip } from "@/features/check-ins/cadence";
 import { MonthStrip } from "@/features/check-ins/components/OneToOnes";
 import { LogOneToOne } from "@/features/check-ins/components/LogOneToOne";
 
-export default async function TeamPage() {
+type Show = "all" | "review" | "self" | "done";
+const SHOWS: Show[] = ["all", "review", "self", "done"];
+
+/**
+ * The manager's review cycle: goals to agree, then their team with where each review
+ * stands. Filters make a big team as easy as a small one; the "self review missing"
+ * view is where reminders go out, one person or everyone at once.
+ */
+export default async function TeamPage({ searchParams }: PageProps<"/team">) {
   const user = await requireRole("manager");
+  const sp = await searchParams;
+  const show: Show = SHOWS.includes(sp.show as Show) ? (sp.show as Show) : "all";
   const [t, locale] = await Promise.all([getTranslations("team"), getLocale()]);
   const db = await createClient();
   const [q, toAgree] = await Promise.all([loadTeamQueue(db, user.employeeId), loadGoalsToAgree(db, user.employeeId)]);
   if (!q) return <EmptyState title={t("noCycle")} />;
   const p = q.pattern;
   const now = today();
+  const reviewing = q.cycle.status === "reviewing";
+  const match = (r: (typeof q.rows)[number], s: Show) =>
+    s === "all" ? true : s === "review" ? r.mine !== "submitted" : s === "self" ? !r.selfIn : r.mine === "submitted";
+  const counts = Object.fromEntries(SHOWS.map((s) => [s, q.rows.filter((r) => match(r, s)).length])) as Record<Show, number>;
+  const rows = q.rows.filter((r) => match(r, show));
+  const remindedToday = (at: string | null) => !!at && at.slice(0, 10) === now;
+  const selfMissing = q.rows.filter((r) => !r.selfIn && !remindedToday(r.remindedAt));
   const diff = p && p.my_reviews >= 3 && p.company_avg !== null && p.my_avg !== null ? Number(p.my_avg) - Number(p.company_avg) : null;
 
   return (
@@ -40,8 +59,38 @@ export default async function TeamPage() {
       {q.rows.length === 0 ? (
         <EmptyState title={t("emptyTitle")}>{t("empty")}</EmptyState>
       ) : (
+        <>
+        {/* Filters (with counts) and, while reviews are open, one tap to remind everyone who's behind. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label={t("filter.label")} className="flex flex-wrap gap-1.5">
+            {SHOWS.map((s) => (
+              <Link
+                key={s}
+                href={s === "all" ? "/team" : `/team?show=${s}`}
+                aria-current={s === show ? "page" : undefined}
+                className={
+                  s === show
+                    ? "inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[14px] font-extrabold text-white"
+                    : "inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-[14px] font-extrabold text-ink-2 shadow-[inset_0_0_0_2px_var(--color-line)] hover:text-ink"
+                }
+              >
+                {t(`filter.${s}`)}
+                <span className={s === show ? "num text-white/70" : "num text-ink-3"}>{counts[s]}</span>
+              </Link>
+            ))}
+          </nav>
+          {reviewing && selfMissing.length > 0 && (
+            <div className="ml-auto">
+              <RemindSelfReview cycleId={q.cycle.id} employeeIds={selfMissing.map((r) => r.person.id)} label={t("remind.all", { n: selfMissing.length })} variant="secondary" />
+            </div>
+          )}
+        </div>
+
+        {rows.length === 0 ? (
+          <p className="t-body rounded-xl bg-surface p-6 text-center text-ink-3 shadow-card">{t(`filter.empty.${show}`)}</p>
+        ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {q.rows.map((r) => {
+          {rows.map((r) => {
             // One-to-ones with this person: the monthly target at a glance, and a quick way to log one.
             const strip = monthStrip({ start: q.cycle.period_start, end: q.cycle.period_end, today: now, dates: r.oneToOnes });
             return (
@@ -57,9 +106,12 @@ export default async function TeamPage() {
                   {r.overdueDays > 0 ? <Badge tone="danger">{t("overdue", { days: r.overdueDays })}</Badge> : r.mine !== "submitted" && <Badge>{t("due", { date: fmtDate(r.deadline, locale) })}</Badge>}
                 </div>
               </div>
-              <Link href={`/team/${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
-                {t(r.mine === "submitted" ? "view" : r.mine === "draft" ? "continue" : "start")}
-              </Link>
+              <div className="flex items-center gap-2">
+                {reviewing && !r.selfIn && (remindedToday(r.remindedAt) ? <Badge tone="success">{t("remind.done")}</Badge> : <RemindSelfReview cycleId={q.cycle.id} employeeIds={[r.person.id]} label={t("remind.one")} />)}
+                <PendingLink href={`/team/${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
+                  {t(r.mine === "submitted" ? "view" : r.mine === "draft" ? "continue" : "start")}
+                </PendingLink>
+              </div>
               <div className="flex w-full items-center gap-3 border-t-2 border-line pt-3">
                 <div className="min-w-0 flex-1">
                   <p className="t-small mb-1.5 text-ink-3">{t("oneToOnes", { met: strip.met, due: strip.due })}</p>
@@ -71,6 +123,8 @@ export default async function TeamPage() {
             );
           })}
         </ul>
+        )}
+        </>
       )}
     </div>
   );

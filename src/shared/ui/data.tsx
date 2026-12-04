@@ -85,6 +85,6 @@ export function Explain({ summary, children }: { summary: ReactNode; children: R
 /* ---------------- Loading ---------------- */
 
 /** Grey placeholder block while data loads. */
-export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cx("skeleton block rounded-[10px]", className)} />;
+export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return <span aria-hidden className={cx("skeleton block rounded-[10px]", className)} style={style} />;
 }

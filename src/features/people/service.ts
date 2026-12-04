@@ -228,15 +228,16 @@ export type ResultDetails = {
 /** The employee's own home: this cycle's goals, their self review, and any published results. */
 export async function loadMyHome(db: DbClient, employeeId: string) {
   const [cycle, people] = await Promise.all([getCurrentCycle(db), listPeople(db)]);
-  const [goals, reviews, participant, results, checkIns] = cycle
+  const [goals, reviews, participant, results, checkIns, reminder] = cycle
     ? await Promise.all([
         listGoals(db, cycle.id, employeeId),
         listReviews(db, cycle.id, { employeeId, kind: "self" }),
         db.from("participants").select("excluded, deadline_override, secondary_reviewer_id").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
         db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status, period_start, period_end)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
         listCheckIns(db, cycle.id, employeeId),
+        db.from("reminders").select("sent_by, sent_at").eq("cycle_id", cycle.id).eq("to_employee_id", employeeId).order("sent_at", { ascending: false }).limit(1).maybeSingle().then((r) => r.data),
       ])
-    : [[], [], null, [], []];
+    : [[], [], null, [], [], null];
   // Who you work with: so a newcomer knows their team and who they report to.
   const me = people.get(employeeId);
   const managerRow = me?.managerId ? people.get(me.managerId) : undefined;
@@ -249,6 +250,8 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
     me: me ? { name: me.fullName, title: me.title, department: me.department } : null,
     manager,
     teammates,
+    // The latest nudge from your manager (or HR), shown with the self-review step.
+    reminder: reminder ? { by: (reminder.sent_by && people.get(reminder.sent_by)?.fullName) || null, at: reminder.sent_at } : null,
     // Who the meeting was with: people move teams, so say when it was a previous manager.
     checkIns: checkIns.map((c) => ({
       id: c.id,

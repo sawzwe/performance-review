@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/shared/ui/PendingLink";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fmtDate } from "@/shared/format";
 import { buttonClass, cx } from "@/shared/ui";
@@ -15,6 +15,7 @@ type Ctx = {
   today: string;
   defaultDue: string;
   fixGoal?: { id: string; title: string; metric: string | null; priority: string; due: string | null };
+  reminder?: { by: string | null; at: string } | null;
 };
 
 /**
@@ -52,12 +53,12 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
     case "selfReview":
       title = t("next.selfReview.title");
       body = ctx.deadline ? t("next.selfReview.body", { date: fmtDate(ctx.deadline, locale) }) : t("next.selfReview.bodyNoDate");
-      action = <Link href="/me/review" className={buttonClass({ variant: "primary", ...big })}>{t(next.started ? "next.selfReview.continue" : "next.selfReview.start")}</Link>;
+      action = <PendingLink href="/me/review" className={buttonClass({ variant: "primary", ...big })}>{t(next.started ? "next.selfReview.continue" : "next.selfReview.start")}</PendingLink>;
       break;
     case "waitManager":
       title = t("next.waitManager.title", { manager: ctx.manager });
       body = t("next.waitManager.body");
-      action = <Link href="/me/review" className={buttonClass({ variant: "secondary", ...big })}>{t("next.waitManager.view")}</Link>;
+      action = <PendingLink href="/me/review" className={buttonClass({ variant: "secondary", ...big })}>{t("next.waitManager.view")}</PendingLink>;
       break;
     case "waitCalibration":
       title = t("next.waitCalibration.title");
@@ -109,6 +110,11 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
           <p className="t-small font-bold text-brand-ink">{t("nextLabel")}</p>
           <h2 id="next-step" className="t-h2 mt-0.5">{title}</h2>
           <p className="t-body mt-1 text-ink-2">{body}</p>
+          {next.kind === "selfReview" && ctx.reminder && (
+            <p className="t-small mt-2 inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 font-bold text-warning">
+              {t("reminded", { name: ctx.reminder.by?.split(" ")[0] ?? "HR", date: fmtDate(ctx.reminder.at, locale) })}
+            </p>
+          )}
         </div>
         {action && <div className="sm:max-w-xs">{action}</div>}
       </div>

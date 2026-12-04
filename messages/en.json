@@ -713,7 +713,26 @@
       "title": "{n, plural, one {# goal to agree} other {# goals to agree}}",
       "hint": "Your team proposed these. Agree them, or send them back with a note. Only agreed goals count in the review."
     },
-    "oneToOnes": "One-to-ones: {met} of {due} months"
+    "oneToOnes": "One-to-ones: {met} of {due} months",
+    "filter": {
+      "label": "Show",
+      "all": "Everyone",
+      "review": "Needs your review",
+      "self": "Self review missing",
+      "done": "You've reviewed",
+      "empty": {
+        "all": "No one here.",
+        "review": "You've reviewed everyone. Nice.",
+        "self": "Everyone has done their self review.",
+        "done": "You haven't submitted any reviews yet."
+      }
+    },
+    "remind": {
+      "one": "Remind",
+      "all": "{n, plural, one {Remind # person} other {Remind # people}} about self review",
+      "done": "Reminded today",
+      "sent": "{n, plural, one {Reminder sent.} other {# reminders sent.}}"
+    }
   },
   "me": {
     "title": "My performance",
@@ -810,7 +829,8 @@
       "wait": "{manager} rates your year. Then managers compare ratings across teams, so the standard is the same for everyone.",
       "result": "HR publishes the results. You see your rating, the reasons, and what to work on next.",
       "close": "Got it"
-    }
+    },
+    "reminded": "{name} reminded you on {date}"
   },
   "goalForm": {
     "update": "Update",

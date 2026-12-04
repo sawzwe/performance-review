@@ -114,3 +114,30 @@ export function TabsSkeleton({ tabs = 4 }: { tabs?: number }) {
     </div>
   );
 }
+
+/** The numbered step boxes at the top of the review cycle pages. */
+export function StepsSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-3">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-lg bg-surface p-3.5 shadow-[inset_0_0_0_2px_var(--color-line)]">
+          <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-3 w-36 max-w-[80%]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A "back" button placeholder (chevron circle + label). */
+export function BackSkeleton() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Skeleton className="h-8 w-8 rounded-full" />
+      <Skeleton className="h-4 w-32" />
+    </div>
+  );
+}

@@ -2,8 +2,10 @@
 
 import { z } from "zod";
 import { createClient } from "@/shared/supabase/server";
-import { requireUser } from "@/shared/auth/session";
-import { runAction } from "@/shared/action";
+import { requireRole, requireUser } from "@/shared/auth/session";
+import { getTranslations } from "next-intl/server";
+import { fd, runAction } from "@/shared/action";
+import { remindTeam } from "./service";
 import type { ActionResult } from "@/shared/ui/forms";
 import { createReview, findReview, replaceScores, submitReview, updateReviewComment } from "./repo";
 
@@ -41,5 +43,17 @@ export async function saveReviewAction(_: ActionResult, form: FormData): Promise
       return "Review submitted";
     }
     return "Draft saved";
+  });
+}
+
+/** Manager: remind one person, or everyone selected, to do their self review. */
+export async function remindSelfReviewAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("manager");
+  const t = await getTranslations("team.remind");
+  return runAction(async () => {
+    const { cycleId } = z.object({ cycleId: z.uuid() }).parse(fd(form));
+    const ids = z.array(z.uuid()).min(1).parse(form.getAll("employeeId"));
+    const n = await remindTeam(await createClient(), user.employeeId, cycleId, ids, `${user.fullName} reminded you to do your self review.`);
+    return t("sent", { n });
   });
 }

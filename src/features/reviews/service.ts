@@ -1,6 +1,6 @@
 import "server-only";
 import type { DbClient } from "@/shared/supabase/server";
-import { getCurrentCycle, listParticipants, listReminders } from "@/features/cycles/repo";
+import { audit, getCurrentCycle, insertReminder, listParticipants, listReminders } from "@/features/cycles/repo";
 import { listPeople, isActive } from "@/features/people/repo";
 import { listCompetencies, listReviews } from "./repo";
 import { listGoals } from "@/features/goals/repo";
@@ -104,6 +104,8 @@ export async function loadTeamQueue(db: DbClient, reviewerId: string, today = ne
     listReviews(db, cycle.id),
     db.from("check_ins").select("employee_id, held_on").eq("cycle_id", cycle.id).then((r) => r.data ?? []),
   ]);
+  // Reminders this manager already sent this cycle (the database shows a manager only their own).
+  const sent = await db.from("reminders").select("to_employee_id, sent_at").eq("cycle_id", cycle.id).eq("sent_by", reviewerId).order("sent_at", { ascending: false }).then((r) => r.data ?? []);
   const todayStr = today.toISOString().slice(0, 10);
   const rows = participants
     .filter((p) => !p.excluded && (p.reviewer_id === reviewerId || p.secondary_reviewer_id === reviewerId) && people.get(p.employee_id))
@@ -115,6 +117,7 @@ export async function loadTeamQueue(db: DbClient, reviewerId: string, today = ne
       return {
         person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
         oneToOnes: checkIns.filter((c) => c.employee_id === p.employee_id).map((c) => c.held_on),
+        remindedAt: sent.find((s) => s.to_employee_id === p.employee_id)?.sent_at ?? null,
         mine: (mine?.status ?? null) as "draft" | "submitted" | null,
         selfIn: self?.status === "submitted",
         previousManager: p.secondary_reviewer_id === reviewerId && p.reviewer_id !== reviewerId,
@@ -171,3 +174,15 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
 }
 
 export type ReviewFormData = NonNullable<Awaited<ReturnType<typeof loadReviewForm>>>;
+
+/**
+ * A manager nudges people on their team to do their self review. The database only
+ * accepts reminders from the person's reviewer or manager, sent as themselves.
+ */
+export async function remindTeam(db: DbClient, managerId: string, cycleId: string, employeeIds: string[], message: string) {
+  for (const id of employeeIds) {
+    await insertReminder(db, { cycle_id: cycleId, to_employee_id: id, message, sent_by: managerId });
+    await audit(db, managerId, "reminder.sent", "employee", id, { message, kind: "self_review" });
+  }
+  return employeeIds.length;
+}
