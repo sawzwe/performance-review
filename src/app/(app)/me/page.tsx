@@ -5,6 +5,8 @@ import { createClient } from "@/shared/supabase/server";
 import { fmtDate } from "@/shared/format";
 import { Badge, buttonClass, EmptyState, Progress, type Tone } from "@/shared/ui";
 import { loadMyHome } from "@/features/people/service";
+import { AddGoalDialog, UpdateGoalDialog } from "@/features/goals/components/GoalDialogs";
+import { inDays, today } from "@/shared/format";
 
 const goalTone: Record<string, Tone> = { done: "success", on_track: "info", at_risk: "warning", blocked: "danger", missed: "danger", not_started: "neutral" };
 
@@ -14,6 +16,8 @@ export default async function MyGoalsPage() {
   const h = await loadMyHome(await createClient(), user.employeeId);
   if (!h.cycle) return <EmptyState title={t("noCycle")} />;
   const open = h.cycle.status === "reviewing";
+  const goalsOpen = ["draft", "active", "reviewing"].includes(h.cycle.status) && h.inCycle;
+  const now = today();
 
   return (
     <div className="fade-in space-y-6">
@@ -37,7 +41,10 @@ export default async function MyGoalsPage() {
       )}
 
       <section className="space-y-3">
-        <h2 className="t-h2">{t("goals", { n: h.goals.length })}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="t-h2">{t("goals", { n: h.goals.length })}</h2>
+          {goalsOpen && <AddGoalDialog cycleId={h.cycle.id} employeeId={user.employeeId} defaultDue={inDays(30)} />}
+        </div>
         {h.goals.length === 0 ? (
           <EmptyState title={t("noGoalsTitle")}>{t("noGoals")}</EmptyState>
         ) : (
@@ -59,6 +66,11 @@ export default async function MyGoalsPage() {
                   <Badge>{t("weight", { w: g.weight })}</Badge>
                 </div>
                 {g.late_reason && <p className="t-small mt-2 text-ink-2">{t("lateReason")}: “{g.late_reason}”</p>}
+                {goalsOpen && (
+                  <div className="mt-3 flex justify-end">
+                    <UpdateGoalDialog goal={{ id: g.id, title: g.title, status: g.status, progress: g.progress, lateReason: g.late_reason, overdue: g.status !== "done" && !!g.due_date && g.due_date < now }} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

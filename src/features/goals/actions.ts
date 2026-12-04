@@ -8,9 +8,11 @@ import type { ActionResult } from "@/shared/ui/forms";
 import { getGoal, insertGoal, updateGoal } from "./repo";
 import { goalHealth } from "./health";
 import { GOAL_STATUSES } from "@/types/database";
+import { getTranslations } from "next-intl/server";
 
 export async function updateGoalAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   await requireUser();
+  const t = await getTranslations("goalForm");
   return runAction(async () => {
     const v = z
       .object({
@@ -22,32 +24,34 @@ export async function updateGoalAction(_: ActionResult, form: FormData): Promise
       .parse(fd(form));
     const db = await createClient();
     const goal = await getGoal(db, v.goalId);
-    if (!goal) throw new Error("Goal not found");
+    if (!goal) throw new Error(t("err.notFound"));
     const today = new Date().toISOString().slice(0, 10);
     const completedAt = v.status === "done" ? goal.completed_at ?? today : null;
     const next = { ...goal, status: v.status as never, progress: v.status === "done" ? 100 : v.progress, completed_at: completedAt, late_reason: v.lateReason || goal.late_reason };
     // Estimates are ranges: being late is allowed, but it needs a reason.
     const h = goalHealth({ status: next.status, startDate: next.start_date, dueDate: next.due_date, completedAt: next.completed_at, estimateDays: next.estimate_days, lateReason: next.late_reason });
-    if (h.state === "needs_reason") throw new Error("This goal is late or blocked. Add a short reason (e.g. system down, dependency, scope change).");
+    if (h.state === "needs_reason") throw new Error(t("err.needsReason"));
     await updateGoal(db, v.goalId, { status: next.status, progress: next.progress, completed_at: completedAt, late_reason: next.late_reason });
-    return "Goal updated";
+    return t("updated");
   });
 }
 
 export async function addGoalAction(_: ActionResult, form: FormData): Promise<ActionResult> {
-  const user = await requireUser();
+  await requireUser();
+  const t = await getTranslations("goalForm");
   return runAction(async () => {
     const v = z
       .object({
         cycleId: z.uuid(),
         employeeId: z.uuid(),
-        title: z.string().trim().min(3, "Give the goal a title"),
-        metric: z.string().trim().min(3, "Say how success is measured"),
+        title: z.string().trim().min(3, t("err.title")),
+        metric: z.string().trim().min(3, t("err.metric")),
         weight: z.coerce.number().int().min(5).max(100),
         priority: z.enum(["high", "medium", "low"]),
-        dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a due date"),
+        dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t("err.due")),
         estimateDays: z.coerce.number().int().min(1).max(250),
         isStretch: z.string().optional(),
+        crossTeam: z.string().optional(),
       })
       .parse(fd(form));
     await insertGoal(await createClient(), {
@@ -61,8 +65,9 @@ export async function addGoalAction(_: ActionResult, form: FormData): Promise<Ac
       start_date: new Date().toISOString().slice(0, 10),
       estimate_days: v.estimateDays,
       is_stretch: v.isStretch === "on",
+      cross_team: v.crossTeam === "on",
       status: "not_started",
     });
-    return user.employeeId === v.employeeId ? "Goal added" : "Goal added for your team member";
+    return t("added");
   });
 }

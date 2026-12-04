@@ -671,5 +671,48 @@
     "crossTeam": "Cross-team",
     "weight": "Weight {w}%",
     "lateReason": "Late reason"
+  },
+  "goalForm": {
+    "update": "Update",
+    "updateTitle": "Update goal",
+    "save": "Save",
+    "cancel": "Cancel",
+    "status": "Status",
+    "progress": "Progress: {v}%",
+    "lateReason": "Reason for delay",
+    "reasonNeeded": "Needed: this goal is late or blocked. Estimates are ranges, so a short reason is enough.",
+    "reasonOptional": "Only needed if it's late or blocked.",
+    "reasonHint": "e.g. Waiting on the vendor API, scope changed",
+    "updated": "Goal updated.",
+    "add": "Add goal",
+    "addTitle": "Add a goal",
+    "addHint": "Agree it with your manager. Goals set now are what the review measures at the end.",
+    "addSubmit": "Add goal",
+    "title": "Goal",
+    "titleHint": "e.g. Cut API response time",
+    "metric": "How success is measured",
+    "metricHint": "e.g. p95 under 300 ms for 30 days",
+    "weight": "Weight (%)",
+    "priority": "Priority",
+    "prio": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "due": "Due date",
+    "estimate": "Estimate (days)",
+    "estimateHint": "A range, not a promise. Small overruns are fine.",
+    "stretch": "Stretch goal",
+    "stretchHint": "Something beyond the role. Shows growth.",
+    "crossTeam": "Cross-team",
+    "crossTeamHint": "Helps another team deliver.",
+    "added": "Goal added.",
+    "err": {
+      "notFound": "Goal not found.",
+      "needsReason": "This goal is late or blocked. Add a short reason (for example: system down, a dependency, a scope change).",
+      "title": "Give the goal a title.",
+      "metric": "Say how success is measured.",
+      "due": "Pick a due date."
+    }
   }
 }

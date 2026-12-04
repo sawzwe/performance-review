@@ -7,6 +7,8 @@ import { fmtDate, today } from "@/shared/format";
 import { Avatar, Badge, ListRow, type Tone } from "@/shared/ui";
 import { loadProfile } from "@/features/people/service";
 import { ReviewReport } from "@/features/reviews/components/ReviewReport";
+import { AddGoalDialog, UpdateGoalDialog } from "@/features/goals/components/GoalDialogs";
+import { inDays } from "@/shared/format";
 import { SERIES } from "@/features/reviews/components/RadarChart";
 
 const goalTone: Record<string, Tone> = { done: "success", on_track: "info", at_risk: "warning", blocked: "danger", missed: "danger", not_started: "neutral" };
@@ -26,6 +28,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
   if (!p) notFound();
   const me = p.person;
   const m = months(me.hireDate, me.active ? today() : (me.endDate ?? today()));
+  const goalsOpen = !!p.cycle && ["draft", "active", "reviewing"].includes(p.cycle.status) && me.cycle.status !== "not_in_cycle" && me.cycle.status !== "excluded";
   const tenure = m < 1 ? t("tenure.new") : m < 12 ? t("tenure.months", { m }) : t("tenure.years", { y: Math.floor(m / 12), m: m % 12 });
 
   const facts: [string, React.ReactNode][] = [
@@ -140,7 +143,10 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
           <ReviewReport review={p.review} department={me.department} />
 
           <section className="rounded-xl bg-surface p-5 shadow-card">
-            <h2 className="t-h3">{t("profile.goals", { n: p.goals.length })}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="t-h3">{t("profile.goals", { n: p.goals.length })}</h2>
+              {goalsOpen && <AddGoalDialog cycleId={p.cycle!.id} employeeId={me.id} defaultDue={inDays(30)} />}
+            </div>
             {p.goals.length === 0 ? (
               <p className="t-body mt-3 text-ink-3">{t("profile.noGoals")}</p>
             ) : (
@@ -165,6 +171,11 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
                       {g.managerScore !== null && <span className="t-small inline-flex h-7 items-center rounded-full bg-sunken px-3" style={{ color: SERIES.manager }}>{t("profile.managerScore", { v: g.managerScore })}</span>}
                     </div>
                     {g.late_reason && <p className="t-small mt-2 text-ink-2">{t("profile.lateReason")}: “{g.late_reason}”</p>}
+                    {goalsOpen && (
+                      <div className="mt-3 flex justify-end">
+                        <UpdateGoalDialog goal={{ id: g.id, title: g.title, status: g.status, progress: g.progress, lateReason: g.late_reason, overdue: g.status !== "done" && !!g.due_date && g.due_date < today() }} />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
