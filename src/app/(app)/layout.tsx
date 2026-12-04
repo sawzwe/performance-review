@@ -6,20 +6,20 @@ import { NavLink } from "@/shared/ui/NavLink";
 import { env } from "@/shared/config/env";
 import { PERSONAS } from "@/features/auth/demo";
 import { ViewAsMenu } from "@/features/auth/components/ViewAsMenu";
+import { getCycleProgress, cycleHref } from "@/features/cycles/progress.service";
 
 /**
- * App shell: a floating sidebar of HR modules (only Performance is built in this
- * prototype) and a top bar with who is signed in.
+ * App shell: a floating sidebar with the Performance module (the only one in this
+ * prototype) and, at the bottom, who is signed in.
+ * The sidebar follows the flow: HR runs the cycle, managers review their team,
+ * everyone sees their own performance.
  */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const t = await getTranslations();
-  const modules = [
-    { key: "performance", active: true, colour: "var(--color-clay-orange)" },
-    { key: "employees", active: false, colour: "var(--color-clay-blue)" },
-    { key: "leave", active: false, colour: "var(--color-clay-mint)" },
-    { key: "payroll", active: false, colour: "var(--color-clay-yellow)" },
-  ] as const;
+  const isHr = user.role === "hr";
+  const progress = isHr || user.managesPeople ? await getCycleProgress(user.employeeId) : null;
+  const reviewing = progress?.cycle.status === "reviewing";
   const viewAs = env.demoMode
     ? {
         currentEmail: user.email,
@@ -29,51 +29,44 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         items: PERSONAS.map((p) => ({ ...p, roleLabel: t(`role.${p.role}`), note: t(`viewAs.note.${p.code}`) })),
       }
     : null;
-  // Sections inside Performance depend on what this person does.
-  const sections = [
-    ...(user.role === "hr"
-      ? [
-          { key: "dashboard", href: "/hr", exact: true },
-          { key: "reviews", href: "/hr/reviews" },
-          { key: "fairness", href: "/hr/fairness" },
-          { key: "calibration", href: "/hr/calibration" },
-          { key: "people", href: "/hr/people" },
-        ]
-      : []),
-    ...(user.managesPeople ? [{ key: "team", href: "/team", exact: true }] : []),
-    ...(user.managesPeople && user.role !== "hr" ? [{ key: "calibration", href: "/team/calibration" }] : []),
-    { key: "me", href: "/me" },
-  ];
+
+  // HR: the dashboard, the cycle (all three steps in one item), people.
+  // Managers: the cycle for their own team, and their own performance. Employees: their own.
+  type Section = { key: string; href: string; exact?: boolean; match?: string[]; badge?: { count: number; label: string } };
+  const cycleBadge = (n: number) => (reviewing ? { count: n, label: t("nav.badge", { n }) } : undefined);
+  const sections: Section[] = isHr
+    ? [
+        { key: "dashboard", href: "/hr", exact: true },
+        { key: "reviewCycle", href: cycleHref(progress?.cycle.status, true), match: ["/hr/reviews", "/hr/fairness", "/hr/calibration"], badge: cycleBadge(progress?.missing ?? 0) },
+        { key: "people", href: "/hr/people" },
+      ]
+    : [
+        ...(user.managesPeople
+          ? [{ key: "reviewCycle", href: cycleHref(progress?.cycle.status, false), match: ["/team"], badge: cycleBadge(progress?.myLeft ?? 0) }]
+          : []),
+        { key: "myPerformance", href: "/me" },
+      ];
+  const links = sections.map((s) => (
+    <NavLink key={s.key} href={s.href} exact={s.exact} match={s.match} badge={s.badge}>
+      {t(`nav.${s.key}`)}
+    </NavLink>
+  ));
 
   return (
     <div className="flex min-h-screen gap-4 p-3 sm:p-4">
       <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col rounded-[24px] bg-surface p-4 shadow-card md:flex">
         <Logo product={t("app.product")} className="px-2 pt-1" />
-        <nav className="mt-8 space-y-1.5" aria-label="Modules">
-          {modules.map((m) => {
-            const dot = <span aria-hidden className="h-3.5 w-3.5 rounded-full shadow-[inset_-1px_-2px_0_rgb(0_0_0/0.12),inset_1px_1px_0_rgb(255_255_255/0.6)]" style={{ background: m.colour }} />;
-            return m.active ? (
-              <div key={m.key}>
-                <p className="flex min-h-11 items-center gap-3 px-3 text-[15px] font-black text-ink">
-                  {dot}
-                  {t(`nav.${m.key}`)}
-                </p>
-                <div className="ml-[18px] space-y-1 border-l-2 border-line pl-3">
-                  {sections.map((s) => (
-                    <NavLink key={s.href} href={s.href} exact={"exact" in s}>
-                      {t(`nav.${s.key}`)}
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <span key={m.key} aria-disabled="true" title={t("nav.notInPrototype")} className="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-[14px] px-3 text-[15px] font-bold text-ink-3">
-                <span className="opacity-50">{dot}</span>
-                {t(`nav.${m.key}`)}
-                <span className="sr-only">({t("nav.notInPrototype")})</span>
-              </span>
-            );
-          })}
+        <nav className="mt-8" aria-label={t("nav.performance")}>
+          <details open className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[14px] px-3 text-[15px] font-black text-ink hover:bg-sunken [&::-webkit-details-marker]:hidden">
+              <span aria-hidden className="h-3.5 w-3.5 rounded-full bg-clay-orange shadow-[inset_-1px_-2px_0_rgb(0_0_0/0.12),inset_1px_1px_0_rgb(255_255_255/0.6)]" />
+              <span className="flex-1">{t("nav.performance")}</span>
+              <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 text-ink-3 transition-transform group-open:rotate-180">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </summary>
+            <div className="mt-1 ml-[18px] space-y-1 border-l-2 border-line pl-3">{links}</div>
+          </details>
         </nav>
         {/* Who is signed in, and the controls that belong to them. */}
         <div className="mt-auto space-y-3 border-t-2 border-line pt-4">
@@ -109,7 +102,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </header>
         <nav aria-label={t("nav.performance")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pt-2 [scrollbar-width:none] md:hidden">
           {sections.map((s) => (
-            <NavLink key={s.href} href={s.href} exact={"exact" in s}>
+            <NavLink key={s.key} href={s.href} exact={s.exact} match={s.match} badge={s.badge}>
               <span className="whitespace-nowrap">{t(`nav.${s.key}`)}</span>
             </NavLink>
           ))}

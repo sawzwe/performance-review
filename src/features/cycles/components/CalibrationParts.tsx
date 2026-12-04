@@ -5,33 +5,6 @@ import type { loadCalibration } from "../calibration.service";
 
 type Cal = NonNullable<Awaited<ReturnType<typeof loadCalibration>>>;
 
-/** The four steps of the requirement change. They really are a sequence, so they're numbered. */
-export async function CalibrationSteps({ status }: { status: string }) {
-  const t = await getTranslations("calib.step");
-  const current = status === "reviewing" ? 0 : status === "calibrating" ? 1 : status === "locked" ? 3 : status === "published" ? 4 : -1;
-  const steps = ["reviews", "calibrate", "lock", "publish"] as const;
-  return (
-    <ol className="grid gap-2 sm:grid-cols-4" aria-label={t("label")}>
-      {steps.map((s, i) => {
-        // Calibrating is step 2; locking completes step 3, so a locked cycle is on step 4.
-        const done = i < current;
-        const now = i === current;
-        return (
-          <li key={s} aria-current={now ? "step" : undefined} className={cx("flex items-start gap-3 rounded-lg p-3.5", now ? "bg-brand-soft" : "bg-surface shadow-[inset_0_0_0_2px_var(--color-line)]")}>
-            <span className={cx("num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-black", done ? "bg-ink text-white" : now ? "bg-brand text-ink shadow-[0_2px_0_var(--color-brand-lip)]" : "bg-line text-ink-3")}>
-              {done ? "✓" : i + 1}
-            </span>
-            <span>
-              <span className={cx("block text-[14px] font-extrabold", now ? "text-brand-ink" : done ? "text-ink" : "text-ink-3")}>{t(`${s}.name`)}</span>
-              <span className="t-small block text-ink-3">{t(`${s}.who`)}</span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 /** Who has signed off, and when. */
 export async function SignOffList({ managers }: { managers: Cal["managers"] }) {
   const [t, locale] = await Promise.all([getTranslations("calib"), getLocale()]);

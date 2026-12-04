@@ -24,17 +24,11 @@
   },
   "nav": {
     "performance": "Performance",
-    "employees": "Employees",
-    "leave": "Time & leave",
-    "payroll": "Payroll",
-    "notInPrototype": "Not in this prototype",
     "dashboard": "Dashboard",
-    "fairness": "Fairness",
     "people": "People",
-    "team": "My team",
-    "me": "My goals",
-    "reviews": "Reviews",
-    "calibration": "Calibration"
+    "reviewCycle": "Review cycle",
+    "myPerformance": "My performance",
+    "badge": "{n, plural, one {# review still to do} other {# reviews still to do}}"
   },
   "role": {
     "hr": "HR",
@@ -54,6 +48,40 @@
       "reviewing": "Reviews",
       "closed": "Reviews closed",
       "published": "Results out"
+    },
+    "title": "Review cycle",
+    "label": "Steps of the review cycle",
+    "hr": {
+      "collect": "Collect reviews",
+      "fairness": "Fairness check",
+      "calibrate": "Calibrate and publish"
+    },
+    "mgr": {
+      "write": "Write reviews",
+      "calibrate": "Calibrate",
+      "results": "Results out"
+    },
+    "meta": {
+      "missing": "{n, plural, one {# review missing} other {# reviews missing}}",
+      "allIn": "All reviews in",
+      "decide": "{n, plural, one {# score change to decide} other {# score changes to decide}}",
+      "nothingToDecide": "Nothing to decide",
+      "notYet": "Starts when reviews are in",
+      "signed": "{signed} of {total} managers signed off",
+      "locked": "Locked, ready to publish",
+      "published": "Published",
+      "left": "{n, plural, one {# review left to write} other {# reviews left to write}}",
+      "allSubmitted": "All your reviews are in",
+      "opensLater": "Opens when everyone's reviews are in",
+      "signNeeded": "Your sign-off is needed",
+      "signedOff": "You signed off",
+      "done": "Done",
+      "afterPublish": "When HR publishes"
+    },
+    "own": {
+      "title": "{n, plural, one {You review # person yourself} other {You review # people yourself}}",
+      "body": "{n, plural, one {# review is still yours to write.} other {# reviews are still yours to write.}}",
+      "open": "Write my reviews"
     }
   },
   "rating": {
@@ -727,25 +755,6 @@
     "cancel": "Cancel",
     "openReviews": "Open reviews",
     "openFairness": "Open fairness board",
-    "step": {
-      "label": "Calibration steps",
-      "reviews": {
-        "name": "Reviews in",
-        "who": "Managers submit"
-      },
-      "calibrate": {
-        "name": "Calibrate",
-        "who": "Every manager signs off"
-      },
-      "lock": {
-        "name": "Lock",
-        "who": "HR locks the ratings"
-      },
-      "publish": {
-        "name": "Publish",
-        "who": "Employees see results"
-      }
-    },
     "next": {
       "notYet": "Calibration starts after reviews are in.",
       "start": {

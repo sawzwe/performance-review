@@ -6,7 +6,8 @@ import { EmptyState, Notice, Textarea } from "@/shared/ui";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { signOffAction, withdrawSignOffAction } from "@/features/cycles/actions";
-import { AlignmentTable, CalibrationSteps, RatingsTable } from "@/features/cycles/components/CalibrationParts";
+import { AlignmentTable, RatingsTable } from "@/features/cycles/components/CalibrationParts";
+import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 
 export default async function ManagerCalibrationPage() {
   const user = await requireRole("manager");
@@ -17,11 +18,7 @@ export default async function ManagerCalibrationPage() {
 
   return (
     <div className="fade-in space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="t-h1">{t("managerTitle")}</h1>
-        <p className="t-small text-ink-3">{c.cycle.name}</p>
-      </header>
-      <CalibrationSteps status={c.cycle.status} />
+      <CycleHeader variant="manager" active="calibrate" viewerId={user.employeeId} />
 
       {!open ? (
         <EmptyState title={t("manager.notOpenTitle")}>{t("manager.notOpen")}</EmptyState>

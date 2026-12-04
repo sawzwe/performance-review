@@ -8,7 +8,8 @@ import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { computeCycleFairness } from "@/features/fairness/service";
 import { resetDemoAction, demoFillAction, demoSignOffAllAction, lockCalibrationAction, publishResultsAction, reopenReviewsAction, startCalibrationAction, unlockCalibrationAction } from "@/features/cycles/actions";
-import { AlignmentTable, CalibrationSteps, RatingsTable, SignOffList } from "@/features/cycles/components/CalibrationParts";
+import { AlignmentTable, RatingsTable, SignOffList } from "@/features/cycles/components/CalibrationParts";
+import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 
 export default async function HrCalibrationPage() {
   const user = await requireRole("hr");
@@ -25,12 +26,7 @@ export default async function HrCalibrationPage() {
 
   return (
     <div className="fade-in space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="t-h1">{t("title")}</h1>
-        <p className="t-small text-ink-3">{c.cycle.name}</p>
-      </header>
-
-      <CalibrationSteps status={status} />
+      <CycleHeader variant="hr" active="calibrate" viewerId={user.employeeId} />
 
       {/* The one next step, and what blocks it */}
       <section className="rounded-xl bg-surface p-5 shadow-card">

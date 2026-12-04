@@ -5,22 +5,19 @@ import { createClient } from "@/shared/supabase/server";
 import { fmtDate } from "@/shared/format";
 import { Avatar, Badge, buttonClass, EmptyState, Notice } from "@/shared/ui";
 import { loadTeamQueue } from "@/features/reviews/service";
+import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 
 export default async function TeamPage() {
   const user = await requireRole("manager");
   const [t, locale] = await Promise.all([getTranslations("team"), getLocale()]);
   const q = await loadTeamQueue(await createClient(), user.employeeId);
   if (!q) return <EmptyState title={t("noCycle")} />;
-  const done = q.rows.filter((r) => r.mine === "submitted").length;
   const p = q.pattern;
   const diff = p && p.my_reviews >= 3 && p.company_avg !== null && p.my_avg !== null ? Number(p.my_avg) - Number(p.company_avg) : null;
 
   return (
     <div className="fade-in space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="t-h1">{t("title")}</h1>
-        <p className="t-small text-ink-3">{t("progress", { done, total: q.rows.length, cycle: q.cycle.name })}</p>
-      </header>
+      <CycleHeader variant="manager" active="write" viewerId={user.employeeId} />
 
       {diff !== null && Math.abs(diff) >= 0.5 && (
         <Notice tone="warning" title={t(diff > 0 ? "patternHighTitle" : "patternLowTitle", { diff: Math.abs(diff).toFixed(1) })}>

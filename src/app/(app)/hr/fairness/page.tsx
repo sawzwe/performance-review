@@ -2,8 +2,9 @@ import { cache, Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { Avatar, Badge, Card, EmptyState, Explain, ListRow, Notice, PageHeader, Stat, Table, Tabs, Td, Th } from "@/shared/ui";
+import { Avatar, Badge, Card, EmptyState, Explain, ListRow, Notice, Stat, Table, Tabs, Td, Th } from "@/shared/ui";
 import { loadFairnessBoard, type FairnessBoard } from "@/features/fairness/service";
+import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 import type { Line } from "@/features/fairness/explain";
 import { DecisionForm } from "@/features/fairness/components/DecisionForm";
 import { BulkAccept } from "@/features/fairness/components/BulkAccept";
@@ -18,14 +19,13 @@ type Emp = FairnessBoard["employees"][number];
 const getBoard = cache(async () => loadFairnessBoard(await createClient()));
 
 export default async function FairnessPage({ searchParams }: PageProps<"/hr/fairness">) {
-  await requireRole("hr");
-  const t = await getTranslations("fair");
+  const user = await requireRole("hr");
   const sp = await searchParams;
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "decisions";
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} />
+      <CycleHeader variant="hr" active="fairness" viewerId={user.employeeId} />
       <Suspense fallback={<><StatsSkeleton /><TabsSkeleton /></>}>
         <Summary tab={tab} />
       </Suspense>
