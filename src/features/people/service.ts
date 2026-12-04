@@ -214,6 +214,16 @@ export async function loadProfile(db: DbClient, id: string) {
   };
 }
 
+/** What a published result stores for the employee (shape differs a little between cycles). */
+export type ResultDetails = {
+  summary?: string | null;
+  overall_comment?: string | null;
+  adjusted?: boolean;
+  goals?: { title: string; score: number | null; comment: string | null }[];
+  competencies?: { code?: string; name: string; score: number | null; comment?: string | null }[];
+  learning?: { title: string; format: string; minutes: number }[];
+};
+
 /** The employee's own home: this cycle's goals, their self review, and any published results. */
 export async function loadMyHome(db: DbClient, employeeId: string) {
   const cycle = await getCurrentCycle(db);
@@ -222,7 +232,7 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
         listGoals(db, cycle.id, employeeId),
         listReviews(db, cycle.id, { employeeId, kind: "self" }),
         db.from("participants").select("excluded, deadline_override").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
-        db.from("results").select("final_score, rating, details, published_at, cycles(name, status)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
+        db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
       ])
     : [[], [], null, []];
   return {
@@ -231,6 +241,13 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
     deadline: participant?.deadline_override ?? cycle?.review_deadline ?? null,
     selfStatus: (reviews[0]?.status ?? null) as "draft" | "submitted" | null,
     goals: [...goals].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")),
-    results: results.map((r) => ({ cycle: (r.cycles as unknown as { name: string }).name, score: r.final_score === null ? null : Number(r.final_score), rating: r.rating, publishedAt: r.published_at })),
+    cycleStatus: cycle?.status ?? null,
+    results: results.map((r) => ({
+      cycleId: r.cycle_id,
+      cycle: (r.cycles as unknown as { name: string }).name,
+      rating: r.rating,
+      publishedAt: r.published_at,
+      details: (r.details ?? {}) as ResultDetails,
+    })),
   };
 }

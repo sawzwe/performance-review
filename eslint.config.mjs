@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/features/**/service.ts", "src/features/**/actions.ts", "src/features/**/repo.ts", "src/shared/**"],
+    files: ["src/features/**/service.ts", "src/features/**/*.service.ts", "src/features/**/actions.ts", "src/features/**/repo.ts", "src/shared/**"],
     rules: { "@typescript-eslint/no-restricted-imports": "off" },
   },
   // Override default ignores of eslint-config-next.

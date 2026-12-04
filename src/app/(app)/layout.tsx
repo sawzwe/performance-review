@@ -36,10 +36,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           { key: "dashboard", href: "/hr", exact: true },
           { key: "reviews", href: "/hr/reviews" },
           { key: "fairness", href: "/hr/fairness" },
+          { key: "calibration", href: "/hr/calibration" },
           { key: "people", href: "/hr/people" },
         ]
       : []),
-    ...(user.managesPeople ? [{ key: "team", href: "/team" }] : []),
+    ...(user.managesPeople ? [{ key: "team", href: "/team", exact: true }] : []),
+    ...(user.managesPeople && user.role !== "hr" ? [{ key: "calibration", href: "/team/calibration" }] : []),
     { key: "me", href: "/me" },
   ];
 

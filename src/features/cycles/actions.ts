@@ -1,5 +1,9 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
+import { env } from "@/shared/config/env";
+import * as calibration from "./calibration.service";
+
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { createClient } from "@/shared/supabase/server";
@@ -104,5 +108,106 @@ export async function resetDemoAction(_prev: ActionResult, _form?: FormData): Pr
   return runAction(async () => {
     await service.resetDemo(await createClient());
     return "Demo data reset";
+  });
+}
+
+/* ---------------- Calibration ---------------- */
+
+const cycleIdOnly = z.object({ cycleId: z.uuid() });
+
+export async function startCalibrationAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    await calibration.startCalibration(await createClient(), cycleId);
+    return t("started");
+  });
+}
+
+export async function lockCalibrationAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    await calibration.lockCalibration(await createClient(), cycleId).catch((e: Error) => {
+      const m = /^PENDING:(\d+)$/.exec(e.message);
+      throw new Error(m ? t("pending", { n: Number(m[1]) }) : e.message);
+    });
+    return t("locked");
+  });
+}
+
+export async function unlockCalibrationAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    await calibration.moveCycle(await createClient(), cycleId, "calibrating");
+    return t("unlocked");
+  });
+}
+
+export async function reopenReviewsAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    await calibration.moveCycle(await createClient(), cycleId, "reviewing");
+    return t("reopened");
+  });
+}
+
+export async function publishResultsAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    const n = await service.publishCycle(await createClient(), cycleId);
+    return t("published", { n });
+  });
+}
+
+export async function signOffAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("manager");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId, note } = z.object({ cycleId: z.uuid(), note: z.string().trim().max(500).optional() }).parse(fd(form));
+    await calibration.signOff(await createClient(), cycleId, user.employeeId, note || null);
+    return t("signed");
+  });
+}
+
+export async function withdrawSignOffAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("manager");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    await calibration.withdrawSignOff(await createClient(), cycleId, user.employeeId);
+    return t("withdrawn");
+  });
+}
+
+/** Demo only: complete the missing reviews so calibration can start. */
+export async function demoFillAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    if (!env.demoMode) throw new Error(t("demoOnly"));
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    const n = await calibration.demoFill(await createClient(), cycleId);
+    return t("filled", { n });
+  });
+}
+
+/** Demo only: sign off calibration for every manager who hasn't. */
+export async function demoSignOffAllAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    if (!env.demoMode) throw new Error(t("demoOnly"));
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    const n = await calibration.demoSignOffAll(await createClient(), cycleId);
+    return t("signedAll", { n });
   });
 }

@@ -32,7 +32,8 @@
     "people": "People",
     "team": "My team",
     "me": "My goals",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "calibration": "Calibration"
   },
   "role": {
     "hr": "HR",
@@ -670,7 +671,10 @@
     "stretch": "Stretch goal",
     "crossTeam": "Cross-team",
     "weight": "Weight {w}%",
-    "lateReason": "Late reason"
+    "lateReason": "Late reason",
+    "waitingTitle": "Your result isn't out yet",
+    "waitingCalibrating": "Managers are calibrating ratings across teams so the standard is the same. You'll see your result once HR locks and publishes it.",
+    "waitingLocked": "Ratings are locked. You'll see your result as soon as HR publishes it."
   },
   "goalForm": {
     "update": "Update",
@@ -714,5 +718,135 @@
       "metric": "Say how success is measured.",
       "due": "Pick a due date."
     }
+  },
+  "calib": {
+    "title": "Calibration",
+    "managerTitle": "Calibration",
+    "noCycle": "No review cycle yet",
+    "cancel": "Cancel",
+    "openReviews": "Open reviews",
+    "openFairness": "Open fairness board",
+    "step": {
+      "label": "Calibration steps",
+      "reviews": {
+        "name": "Reviews in",
+        "who": "Managers submit"
+      },
+      "calibrate": {
+        "name": "Calibrate",
+        "who": "Every manager signs off"
+      },
+      "lock": {
+        "name": "Lock",
+        "who": "HR locks the ratings"
+      },
+      "publish": {
+        "name": "Publish",
+        "who": "Employees see results"
+      }
+    },
+    "next": {
+      "notYet": "Calibration starts after reviews are in.",
+      "start": {
+        "title": "Start calibration",
+        "body": "All managers will see the calibrated ratings across teams and sign off that the standard is the same. Nobody sees their own result until calibration is locked and HR publishes.",
+        "blocked": "{n, plural, one {# person still has} other {# people still have}} no submitted review",
+        "blockedBody": "Assign reviewers, chase late reviews, or exclude people before calibration can start.",
+        "button": "Start calibration"
+      },
+      "lock": {
+        "title": "{signed} of {total} managers signed off",
+        "body": "Managers compare ratings across teams. When everyone has signed off and no HR decision is pending, lock the ratings. Locked ratings can't change.",
+        "pending": "{n, plural, one {# score change still needs} other {# score changes still need}} an HR decision",
+        "pendingBody": "Decide them on the fairness board first; the shared view updates as you decide.",
+        "button": "Lock calibration",
+        "waiting": "Waiting for {n, plural, one {# manager} other {# managers}} to sign off.",
+        "reopen": "Reopen reviews"
+      },
+      "publish": {
+        "title": "Ratings are locked",
+        "body": "{n} calibrated ratings are final. Employees still see nothing until you publish.",
+        "button": "Publish results",
+        "confirmTitle": "Publish results to {n} people?",
+        "confirmBody": "Each person sees their own rating and the reasons, never anyone else's. This can't be undone.",
+        "confirm": "Publish results",
+        "unlock": "Unlock calibration"
+      },
+      "done": {
+        "title": "Results are published",
+        "body": "Everyone can now see their own result and ask HR to explain it."
+      }
+    },
+    "demo": {
+      "fill": "Complete missing reviews (demo)",
+      "signAll": "Sign off for every manager (demo)"
+    },
+    "signedOn": "Signed {date}",
+    "notSigned": "Not signed",
+    "alignTitle": "Is the standard the same across teams?",
+    "alignHint": "Average calibrated score and how many people sit at each rating, per department. A department far from the company average is worth discussing before anyone signs off.",
+    "alignCaption": "Calibrated ratings by department",
+    "ratingsTitle": "Calibrated ratings ({n})",
+    "ratingsCaption": "Calibrated ratings",
+    "from": "from {raw}",
+    "notRanked": "Not ranked",
+    "noSnapshotTitle": "No calibrated ratings yet",
+    "noSnapshot": "They appear here when calibration starts.",
+    "col": {
+      "department": "Department",
+      "people": "People",
+      "average": "Average",
+      "vsCompany": "Vs company",
+      "person": "Person",
+      "reviewer": "Reviewer",
+      "score": "Score",
+      "rating": "Rating"
+    },
+    "manager": {
+      "notOpenTitle": "Calibration hasn't started",
+      "notOpen": "HR starts it once every review is in. You'll compare ratings across teams here and sign off.",
+      "signTitle": "Sign off on the calibrated ratings",
+      "signBody": "Look at the ratings across teams. If the standard looks the same to you, sign off. If not, add a note for HR before signing, or talk to HR first.",
+      "note": "Note for HR (optional)",
+      "noteHint": "e.g. Sales looks generous compared with Engineering",
+      "sign": "Sign off",
+      "signedTitle": "You signed off on {date}",
+      "signedBody": "Thanks. HR locks the ratings when every manager has signed off.",
+      "withdraw": "Withdraw sign-off",
+      "progress": "{signed} of {total} managers have signed off.",
+      "privacy": "You see other teams' ratings, never your own or those of fellow managers you don't review.",
+      "state": {
+        "locked": "Calibration is locked. HR publishes results next.",
+        "published": "Results are published.",
+        "reviewing": "Calibration hasn't started.",
+        "calibrating": ""
+      }
+    },
+    "msg": {
+      "started": "Calibration started. Managers can now sign off.",
+      "pending": "{n, plural, one {# score change still needs} other {# score changes still need}} an HR decision before locking.",
+      "locked": "Calibration locked.",
+      "unlocked": "Calibration reopened.",
+      "reopened": "Reviews reopened.",
+      "published": "Results published to {n} people.",
+      "signed": "Signed off.",
+      "withdrawn": "Sign-off withdrawn.",
+      "demoOnly": "Only available in the demo.",
+      "filled": "{n, plural, one {# review} other {# reviews}} completed for the demo.",
+      "signedAll": "{n, plural, one {# manager} other {# managers}} signed off for the demo."
+    }
+  },
+  "result": {
+    "title": "My result, {cycle}",
+    "published": "Published {date}",
+    "strengths": "Strengths",
+    "develop": "To work on",
+    "goals": "About your goals",
+    "learning": "Suggested learning",
+    "minutes": "{n} min",
+    "adjusted": "Your score was adjusted during calibration so ratings mean the same across teams.",
+    "ask": "Something unclear? Ask HR to explain",
+    "askHint": "What would you like explained?",
+    "send": "Send to HR"
   }
 }

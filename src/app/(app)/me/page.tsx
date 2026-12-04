@@ -5,6 +5,8 @@ import { createClient } from "@/shared/supabase/server";
 import { fmtDate } from "@/shared/format";
 import { Badge, buttonClass, EmptyState, Progress, type Tone } from "@/shared/ui";
 import { loadMyHome } from "@/features/people/service";
+import { MyResult } from "@/features/results/components/MyResult";
+import { Notice } from "@/shared/ui";
 import { AddGoalDialog, UpdateGoalDialog } from "@/features/goals/components/GoalDialogs";
 import { inDays, today } from "@/shared/format";
 
@@ -22,6 +24,12 @@ export default async function MyGoalsPage() {
   return (
     <div className="fade-in space-y-6">
       <h1 className="t-h1">{t("title", { name: user.fullName.split(" ")[0] })}</h1>
+
+      {/* The result only appears once published; before that, say why it isn't here yet. */}
+      {h.inCycle && (h.cycleStatus === "calibrating" || h.cycleStatus === "locked") && (
+        <Notice tone="info" title={t("waitingTitle")}>{t(h.cycleStatus === "locked" ? "waitingLocked" : "waitingCalibrating")}</Notice>
+      )}
+      {h.results.map((r) => <MyResult key={r.cycleId} r={r} />)}
 
       {h.inCycle && (
         <section className="flex flex-wrap items-center gap-4 rounded-xl bg-surface p-5 shadow-card">

@@ -8,6 +8,7 @@ import type { ActionResult } from "@/shared/ui/forms";
 import { getCycle, audit } from "@/features/cycles/repo";
 import { upsertAdjustment } from "@/features/reviews/repo";
 import { computeCycleFairness } from "./service";
+import { snapshotCalibration } from "@/features/cycles/calibration.service";
 
 /** HR records a decision on one person's suggested adjustment. The reason is required. */
 export async function decideAction(_: ActionResult, form: FormData): Promise<ActionResult> {
@@ -35,6 +36,7 @@ export async function decideAction(_: ActionResult, form: FormData): Promise<Act
     }
     await upsertAdjustment(db, { cycle_id: v.cycleId, employee_id: v.employeeId, raw_score: e.rawScore, suggested_score: e.suggestedScore, final_score: final, decision: v.decision, reason: v.reason, decided_by: user.employeeId });
     await audit(db, user.employeeId, "adjustment.decided", "employee", v.employeeId, { decision: v.decision, final });
+    if (cycle.status === "calibrating") await snapshotCalibration(db, cycle); // keep the shared view current
     return "Decision saved";
   });
 }
@@ -54,6 +56,7 @@ export async function acceptAllForReviewerAction(_: ActionResult, form: FormData
       await upsertAdjustment(db, { cycle_id: v.cycleId, employee_id: e.employeeId, raw_score: e.rawScore!, suggested_score: e.suggestedScore!, final_score: e.suggestedScore!, decision: "accept_suggested", reason: v.reason, decided_by: user.employeeId });
     }
     await audit(db, user.employeeId, "adjustment.bulk_accepted", "employee", v.reviewerId, { count: pending.length });
+    if (cycle.status === "calibrating") await snapshotCalibration(db, cycle);
     return `Accepted ${pending.length} suggestions`;
   });
 }

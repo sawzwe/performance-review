@@ -79,6 +79,18 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["participants"]["Insert"]>;
         Relationships: Rel;
       };
+      calibration_ratings: {
+        Row: { cycle_id: string; employee_id: string; reviewer_id: string | null; department: string | null; raw_score: number | null; final_score: number | null; rating: number | null; rankable: boolean; adjusted: boolean; updated_at: string };
+        Insert: { cycle_id: string; employee_id: string; reviewer_id?: string | null; department?: string | null; raw_score?: number | null; final_score?: number | null; rating?: number | null; rankable?: boolean; adjusted?: boolean; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["calibration_ratings"]["Insert"]>;
+        Relationships: Rel;
+      };
+      calibration_signoffs: {
+        Row: { cycle_id: string; manager_id: string; signed_at: string; note: string | null };
+        Insert: { cycle_id: string; manager_id: string; signed_at?: string; note?: string | null };
+        Update: Partial<Database["public"]["Tables"]["calibration_signoffs"]["Insert"]>;
+        Relationships: Rel;
+      };
       profiles: {
         Row: { employee_id: string; role: AppRole; user_id: string };
         Insert: { employee_id: string; role?: AppRole; user_id: string };
@@ -120,6 +132,8 @@ export type Database = {
       my_rating_pattern: { Args: { p_cycle: string }; Returns: { company_avg: number; company_reviews: number; my_avg: number; my_reviews: number }[] };
       publish_cycle: { Args: { p_cycle: string; p_results: Json }; Returns: number };
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
+      demo_fill_missing_reviews: { Args: { p_cycle: string }; Returns: number };
+      demo_sign_off_all: { Args: { p_cycle: string }; Returns: number };
       submit_review: { Args: { p_review: string }; Returns: undefined };
     };
     Enums: {
@@ -135,7 +149,7 @@ export type Database = {
 };
 
 export type AppRole = "hr" | "manager" | "employee";
-export type CycleStatus = "draft" | "active" | "reviewing" | "closed" | "published";
+export type CycleStatus = "draft" | "active" | "reviewing" | "calibrating" | "locked" | "closed" | "published";
 export type GoalStatus = "not_started" | "on_track" | "at_risk" | "blocked" | "done" | "missed";
 export type ParticipantReason = "resigned" | "new_joiner" | "no_reviewer" | "reviewer_left" | "transfer";
 export type ReviewKind = "self" | "manager";
@@ -146,4 +160,5 @@ export type ReviewStatus = "draft" | "submitted";
 export type Tables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
 
 export const GOAL_STATUSES: GoalStatus[] = ["not_started", "on_track", "at_risk", "blocked", "done", "missed"];
-export const CYCLE_STATUSES: CycleStatus[] = ["draft", "active", "reviewing", "closed", "published"];
+/** The stages a cycle moves through ("closed" is legacy, no longer used). */
+export const CYCLE_STATUSES: CycleStatus[] = ["draft", "active", "reviewing", "calibrating", "locked", "published"];
