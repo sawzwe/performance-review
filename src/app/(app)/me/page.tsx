@@ -50,9 +50,8 @@ export default async function MyPerformancePage() {
       employeeId={user.employeeId}
       withName={manager}
       today={now}
-      variant={big ? "primary" : "soft"}
-      size={big ? "md" : "sm"}
-      block={big}
+      variant={big ? "primary" : "secondary"}
+      size="md"
     />
   );
   const oneToOnes = (idSuffix: string) =>

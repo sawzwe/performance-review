@@ -37,7 +37,7 @@ export async function GoalRows({
     <section aria-labelledby="my-goals" className="rounded-xl bg-surface p-5 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <h2 id="my-goals" className="t-h3">{t("title")}</h2>
-        {agreed.length > 0 ? <p className="t-small font-bold text-ink-2">{t("doneOf", { done, total: agreed.length })}</p> : add && <AddGoalDialog {...add} variant="soft" />}
+        {agreed.length > 0 ? <p className="t-small font-bold text-ink-2">{t("doneOf", { done, total: agreed.length })}</p> : add && <AddGoalDialog {...add} variant="primary" size="md" />}
       </div>
 
       {agreed.length > 0 && (
@@ -122,7 +122,7 @@ export async function GoalRows({
 
       {agreed.length > 0 && add && (
         <div className="mt-2 border-t-2 border-line pt-4">
-          <AddGoalDialog {...add} variant="soft" />
+          <AddGoalDialog {...add} variant="primary" size="md" />
         </div>
       )}
     </section>

@@ -96,7 +96,7 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
                 {i > 0 && <span aria-hidden className={cx("absolute top-1/2 right-1/2 h-0.5 w-full -translate-y-1/2", i <= at ? "bg-ink" : "bg-line-strong")} />}
                 <span
                   className={cx(
-                    "num relative flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-black",
+                    "num relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-black",
                     done ? "bg-ink text-white" : now ? "bg-brand text-ink shadow-[0_2px_0_var(--color-brand-lip)]" : "bg-surface text-ink-3 shadow-[inset_0_0_0_2px_var(--color-line-strong)]",
                   )}
                 >

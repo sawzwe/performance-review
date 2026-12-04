@@ -35,7 +35,8 @@ export async function MyResult({ r, plain }: { r: { cycleId: string; cycle: stri
             {[1, 2, 3, 4, 5].map((n) => (
               <li key={n} aria-hidden className="space-y-1.5">
                 <span className={cx("block h-2.5 rounded-full", n === r.rating ? "bg-brand shadow-[0_2px_0_var(--color-brand-lip)]" : n < r.rating! ? "bg-brand-soft" : "bg-line")} />
-                <span className={cx("block text-center text-[11px] leading-tight", n === r.rating ? "font-black text-ink" : "font-bold text-ink-3")}>{tr(String(n))}</span>
+                {/* Narrow places (plain): bars only; the rating is already named above them. */}
+                {!plain && <span className={cx("block text-center text-[11px] leading-tight", n === r.rating ? "font-black text-ink" : "font-bold text-ink-3")}>{tr(String(n))}</span>}
               </li>
             ))}
           </ol>
