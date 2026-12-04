@@ -27,6 +27,12 @@ export async function loadCycleProgress(db: DbClient, viewerId: string, today = 
   const missing = included.filter((p) => !active(p.reviewer_id) || !submitted.has(`${p.employee_id}:${p.reviewer_id}`)).length;
   const mine = included.filter((p) => p.reviewer_id === viewerId || p.secondary_reviewer_id === viewerId);
   const myLeft = mine.filter((p) => !submitted.has(`${p.employee_id}:${viewerId}`)).length;
+  // Goals waiting for this person to agree (people they review, or their direct reports).
+  const team = new Set([...mine.map((p) => p.employee_id), ...[...people.values()].filter((e) => e.managerId === viewerId).map((e) => e.id)]);
+  team.delete(viewerId);
+  const goalsToAgree = team.size
+    ? ((await db.from("goals").select("id", { count: "exact", head: true }).eq("cycle_id", cycle.id).eq("approval", "proposed").in("employee_id", [...team])).count ?? 0)
+    : 0;
   const signers = new Set(included.flatMap((p) => [p.reviewer_id, p.secondary_reviewer_id]).filter(active));
 
   return {
@@ -34,6 +40,7 @@ export async function loadCycleProgress(db: DbClient, viewerId: string, today = 
     missing,
     myReviews: mine.length,
     myLeft,
+    goalsToAgree,
     signers: signers.size,
     signed: signoffs.filter((s) => signers.has(s.manager_id)).length,
     iSigned: signoffs.some((s) => s.manager_id === viewerId),

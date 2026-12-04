@@ -23,7 +23,7 @@ export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<
   const [people, participants, goals, reviews, adjustments] = await Promise.all([
     listPeople(db),
     listParticipants(db, cycle.id),
-    listGoals(db, cycle.id),
+    listGoals(db, cycle.id, undefined, { agreedOnly: true }),
     listReviews(db, cycle.id),
     listAdjustments(db, cycle.id),
   ]);

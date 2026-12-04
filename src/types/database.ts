@@ -62,8 +62,8 @@ export type Database = {
         Relationships: Rel;
       };
       goals: {
-        Row: { completed_at: string | null; created_at: string; cross_team: boolean; cross_team_note: string | null; cycle_id: string; description: string | null; due_date: string | null; employee_id: string; estimate_days: number | null; id: string; is_stretch: boolean; late_reason: string | null; metric: string | null; priority: string; progress: number; start_date: string | null; status: GoalStatus; title: string; updated_at: string; weight: number };
-        Insert: { completed_at?: string | null; created_at?: string; cross_team?: boolean; cross_team_note?: string | null; cycle_id: string; description?: string | null; due_date?: string | null; employee_id: string; estimate_days?: number | null; id?: string; is_stretch?: boolean; late_reason?: string | null; metric?: string | null; priority?: string; progress?: number; start_date?: string | null; status?: GoalStatus; title: string; updated_at?: string; weight: number };
+        Row: { completed_at: string | null; created_at: string; cross_team: boolean; cross_team_note: string | null; cycle_id: string; description: string | null; due_date: string | null; employee_id: string; estimate_days: number | null; id: string; is_stretch: boolean; late_reason: string | null; metric: string | null; priority: string; progress: number; start_date: string | null; status: GoalStatus; title: string; updated_at: string; weight: number; approval: GoalApproval; approval_note: string | null; approved_by: string | null; approval_at: string | null };
+        Insert: { completed_at?: string | null; created_at?: string; cross_team?: boolean; cross_team_note?: string | null; cycle_id: string; description?: string | null; due_date?: string | null; employee_id: string; estimate_days?: number | null; id?: string; is_stretch?: boolean; late_reason?: string | null; metric?: string | null; priority?: string; progress?: number; start_date?: string | null; status?: GoalStatus; title: string; updated_at?: string; weight: number; approval?: GoalApproval; approval_note?: string | null; approved_by?: string | null; approval_at?: string | null };
         Update: Partial<Database["public"]["Tables"]["goals"]["Insert"]>;
         Relationships: Rel;
       };
@@ -150,6 +150,7 @@ export type Database = {
 
 export type AppRole = "hr" | "manager" | "employee";
 export type CycleStatus = "draft" | "active" | "reviewing" | "calibrating" | "locked" | "closed" | "published";
+export type GoalApproval = "proposed" | "agreed" | "changes_requested";
 export type GoalStatus = "not_started" | "on_track" | "at_risk" | "blocked" | "done" | "missed";
 export type ParticipantReason = "resigned" | "new_joiner" | "no_reviewer" | "reviewer_left" | "transfer";
 export type ReviewKind = "self" | "manager";

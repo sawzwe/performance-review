@@ -28,7 +28,8 @@
     "people": "People",
     "reviewCycle": "Review cycle",
     "myPerformance": "My performance",
-    "badge": "{n, plural, one {# review still to do} other {# reviews still to do}}"
+    "badge": "{n, plural, one {# review still to do} other {# reviews still to do}}",
+    "todo": "{n, plural, one {# thing to do} other {# things to do}}"
   },
   "role": {
     "hr": "HR",
@@ -494,7 +495,12 @@
       "highlights": "Highlights",
       "blockers": "Blockers",
       "selfScore": "Self {v}",
-      "managerScore": "Manager {v}"
+      "managerScore": "Manager {v}",
+      "cadence": "One-to-ones: {met} of {due} months (target: one a month)",
+      "approval": {
+        "proposed": "Waiting for manager",
+        "changes_requested": "Change asked"
+      }
     }
   },
   "competency": {
@@ -617,7 +623,7 @@
   },
   "form": {
     "backTeam": "My team",
-    "backMe": "My goals",
+    "backMe": "My performance",
     "managerTitle": "Review of {name}",
     "selfTitle": "My self review, {cycle}",
     "howSelf": "Score each goal and competency from 1 to 5 and say why. Your manager sees this once you submit it.",
@@ -651,7 +657,34 @@
     "saveDraft": "Save draft",
     "submit": "Submit review",
     "savedToast": "Draft saved.",
-    "submittedToast": "Review submitted."
+    "submittedToast": "Review submitted.",
+    "steps": {
+      "progress": "Question {at} of {total}",
+      "answered": "{n} of {total} scored",
+      "progressLabel": "How far you are",
+      "aboutGoal": "Your goal",
+      "aboutSkill": "A skill",
+      "askGoal": "How did this goal go?",
+      "askSkill": "How did you do at this?",
+      "scale": {
+        "5": "Well above what was expected",
+        "4": "Above what was expected",
+        "3": "What was expected",
+        "2": "Below what was expected",
+        "1": "Well below what was expected"
+      },
+      "noteOptional": "Anything to add? (optional)",
+      "noteNeeded": "Say why in a sentence (needed for a 1 or a 5)",
+      "notePlaceholder": "e.g. Shipped two weeks early, and the support tickets dropped",
+      "lastQuestion": "Last question",
+      "overall": "What are you proud of, and what do you want to get better at?",
+      "overallHint": "A few sentences is plenty. Your manager reads this before rating you.",
+      "overallPlaceholder": "Proud of: …\nWant to get better at: …",
+      "back": "Back",
+      "next": "Next",
+      "submit": "Send to my manager",
+      "saveLater": "Save and finish later"
+    }
   },
   "team": {
     "title": "My team",
@@ -674,36 +707,109 @@
     "due": "Due {date}",
     "start": "Start review",
     "continue": "Continue",
-    "view": "View"
+    "view": "View",
+    "goals": {
+      "title": "{n, plural, one {# goal to agree} other {# goals to agree}}",
+      "hint": "Your team proposed these. Agree them, or send them back with a note. Only agreed goals count in the review.",
+      "weight": "Weight {w}%"
+    },
+    "oneToOnes": "One-to-ones: {met} of {due} months"
   },
   "me": {
-    "title": "Hi {name}",
+    "title": "My performance",
     "noCycle": "No review cycle yet",
-    "selfTitle": "Self review, {cycle}",
-    "selfDone": "Thanks, your manager can see it now.",
-    "selfDue": "Due {date}. Your manager sees it once you submit.",
-    "selfClosed": "Self reviews aren't open right now.",
-    "self": {
-      "none": "Not started",
-      "draft": "Draft",
-      "submitted": "Submitted"
+    "yourManager": "your manager",
+    "nextLabel": "Your next step",
+    "stepsLabel": "Your year in five steps",
+    "past": "{n, plural, one {Past result} other {Past results (#)}}",
+    "step": {
+      "goals": "Set goals",
+      "meet": "Meet monthly",
+      "review": "Review yourself",
+      "wait": "Wait for results",
+      "result": "See your result"
     },
-    "start": "Start self review",
-    "continue": "Continue",
-    "view": "View",
-    "goals": "My goals ({n})",
-    "noGoalsTitle": "No goals yet",
-    "noGoals": "Goals agreed with your manager show up here.",
-    "due": "Due {date}",
-    "doneOn": "done {date}",
-    "progress": "Progress on {title}",
-    "stretch": "Stretch goal",
-    "crossTeam": "Cross-team",
-    "weight": "Weight {w}%",
-    "lateReason": "Late reason",
-    "waitingTitle": "Your result isn't out yet",
-    "waitingCalibrating": "Managers are calibrating ratings across teams so the standard is the same. You'll see your result once HR locks and publishes it.",
-    "waitingLocked": "Ratings are locked. You'll see your result as soon as HR publishes it."
+    "next": {
+      "addGoal": {
+        "title": "Add your goals for the year",
+        "body": "Aim for 3 to 5. {manager} will look at each one and agree it with you."
+      },
+      "fixGoal": {
+        "title": "{manager} asked you to change a goal",
+        "body": "Open it, make the change, and send it back."
+      },
+      "goalsWaiting": {
+        "title": "{manager} is looking at your goals",
+        "body": "{n, plural, one {# goal is waiting to be agreed.} other {# goals are waiting to be agreed.}} You'll see it here when it's done."
+      },
+      "fillWeights": {
+        "title": "Your agreed goals add up to {w}%",
+        "body": "Add a goal (or change one) so they add up to 100%."
+      },
+      "meet": {
+        "title": "Your last one-to-one with {manager} was {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "titleNone": "Have your first one-to-one with {manager}",
+        "body": "Aim for one a month. Log it here so you both have a record."
+      },
+      "selfReview": {
+        "title": "Tell us how your year went",
+        "body": "About 3 minutes. Due {date}. Your manager reads it before rating you.",
+        "bodyNoDate": "About 3 minutes. Your manager reads it before rating you.",
+        "start": "Start my self review",
+        "continue": "Continue my self review"
+      },
+      "waitManager": {
+        "title": "{manager} is rating your year",
+        "body": "Then managers compare ratings across teams so everyone is judged the same way. Your result shows here once HR publishes it.",
+        "view": "See my self review"
+      },
+      "waitCalibration": {
+        "title": "Ratings are being compared across teams",
+        "body": "This makes sure everyone is judged the same way. Your result shows here as soon as HR publishes it."
+      },
+      "seeResult": {
+        "title": "Your result is ready",
+        "body": "See your rating, what went well, and what to work on next.",
+        "open": "See my result"
+      },
+      "notInCycle": {
+        "title": "You're not part of this review",
+        "body": "For example, because you joined recently. Your goals and one-to-ones still count for next time."
+      }
+    },
+    "team": {
+      "title": "Your team",
+      "reportsTo": "You report to",
+      "managerLeft": "Has left the company. HR will assign someone.",
+      "noManager": "No manager set. Ask HR.",
+      "noDepartment": "No department",
+      "teammates": "{n, plural, one {# teammate} other {# teammates}}",
+      "noTeammates": "No teammates yet"
+    },
+    "goals": {
+      "title": "My goals",
+      "summary": "{done} of {total} agreed goals done",
+      "overall": "Overall progress on agreed goals",
+      "weights": "{w, select, 100 {Agreed goals add up to 100%} other {Agreed goals add up to {w}% (aim for 100%)}}",
+      "none": "No goals yet. Add one and {manager} will agree it with you.",
+      "waiting": "Waiting for {manager}",
+      "sentBack": "Change asked",
+      "progressOf": "Progress on {title}",
+      "managerSaid": "{manager} said:",
+      "due": "Due",
+      "doneOn": "done {date}",
+      "overdue": "overdue",
+      "weight": "Weight",
+      "lateReason": "Reason for delay"
+    },
+    "guide": {
+      "title": "How it works",
+      "goals": "Add 3 to 5 goals. {manager} agrees each one, so you both know what success looks like.",
+      "meet": "Meet {manager} once a month to talk about progress and blockers. Log each one-to-one here.",
+      "review": "At the end of the year, rate your own goals and skills. It takes about 3 minutes.",
+      "wait": "{manager} rates your year. Then managers compare ratings across teams, so the standard is the same for everyone.",
+      "result": "HR publishes the results. You see your rating, the reasons, and what to work on next."
+    }
   },
   "goalForm": {
     "update": "Update",
@@ -719,7 +825,7 @@
     "updated": "Goal updated.",
     "add": "Add goal",
     "addTitle": "Add a goal",
-    "addHint": "Agree it with your manager. Goals set now are what the review measures at the end.",
+    "addHint": "Your manager will agree it with you. Only agreed goals count in your review.",
     "addSubmit": "Add goal",
     "title": "Goal",
     "titleHint": "e.g. Cut API response time",
@@ -745,8 +851,23 @@
       "needsReason": "This goal is late or blocked. Add a short reason (for example: system down, a dependency, a scope change).",
       "title": "Give the goal a title.",
       "metric": "Say how success is measured.",
-      "due": "Pick a due date."
-    }
+      "due": "Pick a due date.",
+      "changeNote": "Say what should change."
+    },
+    "agreed": "Goal agreed.",
+    "changeAsked": "Sent back with your note.",
+    "sentAgain": "Sent to your manager again.",
+    "edit": "Change goal",
+    "editTitle": "Change this goal",
+    "editHint": "Your manager will see it again before it counts.",
+    "editSubmit": "Send to my manager",
+    "agree": "Agree",
+    "askChange": "Ask for a change",
+    "askTitle": "Ask for a change",
+    "askHint": "Say what should change. They'll see your note and send it back.",
+    "askNote": "What should change?",
+    "askNotePlaceholder": "e.g. Make it measurable: how many, by when?",
+    "askSubmit": "Send back"
   },
   "calib": {
     "title": "Calibration",
@@ -863,6 +984,38 @@
     "adjusted": "Your score was adjusted during calibration so ratings mean the same across teams.",
     "ask": "Something unclear? Ask HR to explain",
     "askHint": "What would you like explained?",
-    "send": "Send to HR"
+    "send": "Send to HR",
+    "scaleLabel": "Rated {rating} on a scale of 1 to 5"
+  },
+  "oneToOne": {
+    "title": "One-to-ones",
+    "log": "Log a one-to-one",
+    "logTitle": "Log a one-to-one",
+    "logHint": "A short record of your meeting with {name}. You both see it, and so does HR.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "date": "Date",
+    "mood": "How did it feel?",
+    "moodHint": "1 = rough, 5 = great",
+    "highlights": "What went well",
+    "highlightsHint": "e.g. Shipped the first release",
+    "blockers": "What's in the way",
+    "blockersHint": "e.g. Waiting on access to the data warehouse",
+    "nextSteps": "Next steps",
+    "nextStepsHint": "e.g. Pair with design on the new flow",
+    "err": {
+      "date": "Pick a date.",
+      "future": "The date can't be in the future.",
+      "empty": "Write at least one note."
+    },
+    "saved": "One-to-one saved.",
+    "stripLabel": "One-to-ones this cycle: {met} of {due} months",
+    "moodValue": "Mood {v}/5",
+    "loggedBy": "logged by {name}",
+    "summary": "{met} of {due} months with a one-to-one",
+    "lastAgo": "last one {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+    "behind": "{n, plural, one {# month without a one-to-one.} other {# months without a one-to-one.}} Aim for one a month.",
+    "none": "No one-to-ones logged yet.",
+    "older": "{n, plural, one {Show # older} other {Show # older}}"
   }
 }

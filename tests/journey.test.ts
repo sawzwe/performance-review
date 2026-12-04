@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { journey } from "../src/features/goals/journey";
+import { monthStrip } from "../src/features/check-ins/cadence";
+
+const g = (approval: "proposed" | "agreed" | "changes_requested", weight = 25, id = "g") => ({ id, approval, weight, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
+const base = { cycleStatus: "active", inCycle: true, goals: [], selfStatus: null, hasResult: false, daysSinceOneToOne: null } as const;
+
+describe("employee journey", () => {
+  it("starts with adding goals", () => {
+    expect(journey({ ...base, goals: [] })).toEqual({ step: "goals", next: { kind: "addGoal" } });
+  });
+  it("a goal sent back comes first", () => {
+    expect(journey({ ...base, goals: [g("agreed", 75), g("changes_requested", 25, "x")] }).next).toEqual({ kind: "fixGoal", goalId: "x", note: "Make it measurable" });
+  });
+  it("a goal sent back comes first even while reviews are open", () => {
+    expect(journey({ ...base, cycleStatus: "reviewing", selfStatus: "submitted", goals: [g("changes_requested", 40, "x")] }).next.kind).toBe("fixGoal");
+  });
+  it("waits for the manager while goals are proposed", () => {
+    expect(journey({ ...base, goals: [g("agreed", 60), g("proposed", 40)] }).next).toEqual({ kind: "goalsWaiting", count: 1 });
+  });
+  it("asks to reach 100% of agreed weight", () => {
+    expect(journey({ ...base, goals: [g("agreed", 80)] }).next).toEqual({ kind: "fillWeights", agreedWeight: 80 });
+  });
+  it("then it's about meeting monthly", () => {
+    expect(journey({ ...base, goals: [g("agreed", 100)], daysSinceOneToOne: 42 })).toEqual({ step: "meet", next: { kind: "logOneToOne", daysSince: 42 } });
+  });
+  it("self review when reviews open, then waiting", () => {
+    expect(journey({ ...base, cycleStatus: "reviewing", selfStatus: "draft" }).next).toEqual({ kind: "selfReview", started: true });
+    expect(journey({ ...base, cycleStatus: "reviewing", selfStatus: "submitted" }).step).toBe("wait");
+  });
+  it("no result before publishing, even when locked", () => {
+    expect(journey({ ...base, cycleStatus: "locked", selfStatus: "submitted" }).next.kind).toBe("waitCalibration");
+    expect(journey({ ...base, cycleStatus: "published", hasResult: true }).step).toBe("result");
+  });
+  it("people outside the cycle get no steps to do", () => {
+    expect(journey({ ...base, inCycle: false }).next.kind).toBe("notInCycle");
+  });
+});
+
+describe("one-to-one month strip", () => {
+  const s = monthStrip({ start: "2026-01-01", end: "2026-12-31", today: "2026-12-04", dates: ["2026-03-20", "2026-05-22", "2026-11-19"] });
+  it("covers every month of the cycle", () => {
+    expect(s.months).toHaveLength(12);
+    expect(s.months.filter((m) => m.met).map((m) => m.month)).toEqual([3, 5, 11]);
+  });
+  it("doesn't count the current month against you until it's over", () => {
+    expect(s.due).toBe(11);
+    expect(s.met).toBe(3);
+  });
+  it("knows the gap since the last one", () => {
+    expect(s.last).toBe("2026-11-19");
+    expect(s.daysSinceLast).toBe(15);
+  });
+});

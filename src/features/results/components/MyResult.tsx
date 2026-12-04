@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { fmtDate } from "@/shared/format";
-import { Badge, Textarea } from "@/shared/ui";
+import { Badge, Textarea, cx } from "@/shared/ui";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { requestExplanationAction } from "../actions";
 import type { ResultDetails } from "@/features/people/service";
@@ -9,7 +9,7 @@ import type { ResultDetails } from "@/features/people/service";
  * The employee's own result, once published: the rating and the reasons, never raw
  * scores or a comparison with anyone else. They can ask HR to explain it.
  */
-export async function MyResult({ r }: { r: { cycleId: string; cycle: string; rating: number | null; publishedAt: string; details: ResultDetails } }) {
+export async function MyResult({ r, plain }: { r: { cycleId: string; cycle: string; rating: number | null; publishedAt: string; details: ResultDetails }; plain?: boolean }) {
   const [t, tr, tc, locale] = await Promise.all([getTranslations("result"), getTranslations("rating"), getTranslations("competency"), getLocale()]);
   const comps = (r.details.competencies ?? []).filter((c) => c.score !== null);
   const name = (c: { code?: string; name: string }) => (c.code ? tc(c.code) : c.name);
@@ -17,7 +17,7 @@ export async function MyResult({ r }: { r: { cycleId: string; cycle: string; rat
   const develop = [...comps].filter((c) => (c.score ?? 5) <= 3).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 2);
 
   return (
-    <section className="rounded-xl bg-surface p-5 shadow-card" aria-labelledby={`result-${r.cycleId}`}>
+    <section className={cx(!plain && "rounded-xl bg-surface p-5 shadow-card")} aria-labelledby={`result-${r.cycleId}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id={`result-${r.cycleId}`} className="t-h3">{t("title", { cycle: r.cycle })}</h2>
@@ -25,6 +25,20 @@ export async function MyResult({ r }: { r: { cycleId: string; cycle: string; rat
         </div>
         {r.rating && <Badge tone={r.rating >= 4 ? "success" : r.rating === 3 ? "info" : "warning"} className="h-9 px-4 text-[15px]">{tr(String(r.rating))}</Badge>}
       </div>
+
+      {/* Where the rating sits on the 1-5 scale: a rating alone is just a word. */}
+      {r.rating && (
+        <div className="mt-4">
+          <ol className="grid grid-cols-5 gap-1" aria-label={t("scaleLabel", { rating: tr(String(r.rating)) })}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <li key={n} aria-hidden className="space-y-1.5">
+                <span className={cx("block h-2.5 rounded-full", n === r.rating ? "bg-brand shadow-[0_2px_0_var(--color-brand-lip)]" : n < r.rating! ? "bg-brand-soft" : "bg-line")} />
+                <span className={cx("block text-center text-[11px] leading-tight", n === r.rating ? "font-black text-ink" : "font-bold text-ink-3")}>{tr(String(n))}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       {(r.details.overall_comment || r.details.summary) && <p className="t-body mt-4 rounded-lg bg-sunken p-4 text-ink">{r.details.overall_comment ?? r.details.summary}</p>}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Button, type ButtonVariant } from "./button";
+import { Button, type ButtonSize, type ButtonVariant } from "./button";
 import { cx } from "./cx";
 import { PendingContext, SubmitButton, useFormAction, type FormAction } from "./forms";
 
@@ -12,6 +12,8 @@ import { PendingContext, SubmitButton, useFormAction, type FormAction } from "./
 export function ActionDialog({
   trigger,
   triggerVariant = "soft",
+  triggerSize = "sm",
+  triggerBlock,
   title,
   description,
   action,
@@ -21,6 +23,9 @@ export function ActionDialog({
 }: {
   trigger: ReactNode;
   triggerVariant?: ButtonVariant;
+  triggerSize?: ButtonSize;
+  /** Full width (e.g. the one primary action on a phone). */
+  triggerBlock?: boolean;
   title: ReactNode;
   description?: ReactNode;
   action: FormAction;
@@ -35,7 +40,7 @@ export function ActionDialog({
   }, [state]);
   return (
     <>
-      <Button variant={triggerVariant} size="sm" onClick={(e) => { e.stopPropagation(); ref.current?.showModal(); }}>
+      <Button variant={triggerVariant} size={triggerSize} block={triggerBlock} onClick={(e) => { e.stopPropagation(); ref.current?.showModal(); }}>
         {trigger}
       </Button>
       <dialog

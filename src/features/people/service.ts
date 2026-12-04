@@ -13,6 +13,7 @@ import { summarize } from "./summary";
 import { buildReport } from "@/features/reviews/report";
 
 export { listPeople, isActive } from "./repo";
+import { listPeople, isActive } from "./repo";
 
 /** Everything needed to show one person in one cycle, as the signed-in user (RLS applies). */
 export async function loadPersonInCycle(db: DbClient, cycle: Cycle, employeeId: string, viewerId: string) {
@@ -226,17 +227,29 @@ export type ResultDetails = {
 
 /** The employee's own home: this cycle's goals, their self review, and any published results. */
 export async function loadMyHome(db: DbClient, employeeId: string) {
-  const cycle = await getCurrentCycle(db);
-  const [goals, reviews, participant, results] = cycle
+  const [cycle, people] = await Promise.all([getCurrentCycle(db), listPeople(db)]);
+  const [goals, reviews, participant, results, checkIns] = cycle
     ? await Promise.all([
         listGoals(db, cycle.id, employeeId),
         listReviews(db, cycle.id, { employeeId, kind: "self" }),
         db.from("participants").select("excluded, deadline_override").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
         db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
+        listCheckIns(db, cycle.id, employeeId),
       ])
-    : [[], [], null, []];
+    : [[], [], null, [], []];
+  // Who you work with: so a newcomer knows their team and who they report to.
+  const me = people.get(employeeId);
+  const managerRow = me?.managerId ? people.get(me.managerId) : undefined;
+  const manager = managerRow ? { id: managerRow.id, name: managerRow.fullName, title: managerRow.title, active: isActive(managerRow) } : null;
+  const teammates = me?.managerId
+    ? [...people.values()].filter((p) => p.managerId === me.managerId && p.id !== employeeId && isActive(p)).map((p) => ({ id: p.id, name: p.fullName })).sort((a, b) => a.name.localeCompare(b.name))
+    : [];
   return {
     cycle,
+    me: me ? { name: me.fullName, title: me.title, department: me.department } : null,
+    manager,
+    teammates,
+    checkIns: checkIns.map((c) => ({ id: c.id, heldOn: c.held_on, mood: c.mood, highlights: c.highlights, blockers: c.blockers, nextSteps: c.next_steps, author: people.get(c.author_id)?.fullName ?? "–", byMe: c.author_id === employeeId })),
     inCycle: !!participant && !participant.excluded,
     deadline: participant?.deadline_override ?? cycle?.review_deadline ?? null,
     selfStatus: (reviews[0]?.status ?? null) as "draft" | "submitted" | null,

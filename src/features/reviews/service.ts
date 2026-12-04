@@ -98,7 +98,12 @@ export async function loadReviewsBoard(db: DbClient, today = new Date()) {
 export async function loadTeamQueue(db: DbClient, reviewerId: string, today = new Date()) {
   const cycle = await getCurrentCycle(db);
   if (!cycle) return null;
-  const [people, participants, reviews] = await Promise.all([listPeople(db), listParticipants(db, cycle.id), listReviews(db, cycle.id)]);
+  const [people, participants, reviews, checkIns] = await Promise.all([
+    listPeople(db),
+    listParticipants(db, cycle.id),
+    listReviews(db, cycle.id),
+    db.from("check_ins").select("employee_id, held_on").eq("cycle_id", cycle.id).then((r) => r.data ?? []),
+  ]);
   const todayStr = today.toISOString().slice(0, 10);
   const rows = participants
     .filter((p) => !p.excluded && (p.reviewer_id === reviewerId || p.secondary_reviewer_id === reviewerId) && people.get(p.employee_id))
@@ -109,6 +114,7 @@ export async function loadTeamQueue(db: DbClient, reviewerId: string, today = ne
       const deadline = p.deadline_override ?? cycle.review_deadline;
       return {
         person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
+        oneToOnes: checkIns.filter((c) => c.employee_id === p.employee_id).map((c) => c.held_on),
         mine: (mine?.status ?? null) as "draft" | "submitted" | null,
         selfIn: self?.status === "submitted",
         previousManager: p.secondary_reviewer_id === reviewerId && p.reviewer_id !== reviewerId,
@@ -132,7 +138,7 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
   const [people, participants, goals, competencies, reviews] = await Promise.all([
     listPeople(db),
     listParticipants(db, cycle.id),
-    listGoals(db, cycle.id, opts.employeeId),
+    listGoals(db, cycle.id, opts.employeeId, { agreedOnly: true }),
     listCompetencies(db),
     listReviews(db, cycle.id, { employeeId: opts.employeeId }),
   ]);
@@ -159,7 +165,7 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
     selfOverall: self?.overall_comment ?? null,
     goals: [...goals]
       .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
-      .map((g) => ({ id: g.id, title: g.title, status: g.status, due: g.due_date, done: g.completed_at, weight: g.weight, stretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason, progress: g.progress })),
+      .map((g) => ({ id: g.id, title: g.title, metric: g.metric, status: g.status, due: g.due_date, done: g.completed_at, weight: g.weight, stretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason, progress: g.progress })),
     competencies: competencies.map((c) => ({ id: c.id, code: c.code, description: c.description })),
   };
 }

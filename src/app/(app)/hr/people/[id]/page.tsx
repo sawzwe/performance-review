@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { monthStrip } from "@/features/check-ins/cadence";
+import { MonthStrip } from "@/features/check-ins/components/OneToOnes";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
@@ -161,7 +163,11 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
                           {g.completed_at ? `, ${t("profile.doneOn", { date: fmtDate(g.completed_at, locale) })}` : ""}
                         </p>
                       </div>
-                      <Badge tone={goalTone[g.status] ?? "neutral"}>{t(`goal.${g.status}`)}</Badge>
+                      {g.approval === "agreed" ? (
+                        <Badge tone={goalTone[g.status] ?? "neutral"}>{t(`goal.${g.status}`)}</Badge>
+                      ) : (
+                        <Badge tone={g.approval === "proposed" ? "neutral" : "warning"} dot>{t(`profile.approval.${g.approval}`)}</Badge>
+                      )}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {g.is_stretch && <Badge tone="info">{t("profile.stretch")}</Badge>}
@@ -184,6 +190,15 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
 
           <section className="rounded-xl bg-surface p-5 shadow-card">
             <h2 className="t-h3">{t("profile.checkIns", { n: p.checkIns.length })}</h2>
+            {p.cycle && (() => {
+              const strip = monthStrip({ start: p.cycle.period_start, end: p.cycle.period_end, today: today(), dates: p.checkIns.map((c) => c.held_on) });
+              return (
+                <div className="mt-3">
+                  <p className="t-small mb-1.5 text-ink-3">{t("profile.cadence", { met: strip.met, due: strip.due })}</p>
+                  <MonthStrip strip={strip} />
+                </div>
+              );
+            })()}
             {p.checkIns.length === 0 ? (
               <p className="t-body mt-3 text-ink-3">{t("profile.noCheckIns")}</p>
             ) : (

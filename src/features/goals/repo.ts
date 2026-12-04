@@ -4,9 +4,11 @@ import type { Tables } from "@/types/database";
 
 export type Goal = Tables<"goals">;
 
-export async function listGoals(db: DbClient, cycleId: string, employeeId?: string): Promise<Goal[]> {
+/** `agreedOnly`: just the goals the manager agreed. Only those are scored in the review. */
+export async function listGoals(db: DbClient, cycleId: string, employeeId?: string, opts: { agreedOnly?: boolean } = {}): Promise<Goal[]> {
   let q = db.from("goals").select("*").eq("cycle_id", cycleId);
   if (employeeId) q = q.eq("employee_id", employeeId);
+  if (opts.agreedOnly) q = q.eq("approval", "agreed");
   const { data, error } = await q.order("weight", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];

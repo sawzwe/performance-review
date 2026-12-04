@@ -34,6 +34,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   // Managers: the cycle for their own team, and their own performance. Employees: their own.
   type Section = { key: string; href: string; exact?: boolean; match?: string[]; badge?: { count: number; label: string } };
   const cycleBadge = (n: number) => (reviewing ? { count: n, label: t("nav.badge", { n }) } : undefined);
+  // A manager's badge: reviews left to write (while reviews are open) + goals waiting for them to agree.
+  const managerTodo = (reviewing ? (progress?.myLeft ?? 0) : 0) + (progress?.goalsToAgree ?? 0);
+  const managerBadge = managerTodo > 0 ? { count: managerTodo, label: t("nav.todo", { n: managerTodo }) } : undefined;
   const sections: Section[] = isHr
     ? [
         { key: "dashboard", href: "/hr", exact: true },
@@ -42,7 +45,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       ]
     : [
         ...(user.managesPeople
-          ? [{ key: "reviewCycle", href: cycleHref(progress?.cycle.status, false), match: ["/team"], badge: cycleBadge(progress?.myLeft ?? 0) }]
+          ? [{ key: "reviewCycle", href: progress?.goalsToAgree ? "/team" : cycleHref(progress?.cycle.status, false), match: ["/team"], badge: managerBadge }]
           : []),
         { key: "myPerformance", href: "/me" },
       ];
