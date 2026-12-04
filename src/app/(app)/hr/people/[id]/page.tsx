@@ -179,7 +179,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
                     {g.late_reason && <p className="t-small mt-2 text-ink-2">{t("profile.lateReason")}: “{g.late_reason}”</p>}
                     {goalsOpen && (
                       <div className="mt-3 flex justify-end">
-                        <UpdateGoalDialog goal={{ id: g.id, title: g.title, status: g.status, progress: g.progress, lateReason: g.late_reason, overdue: g.status !== "done" && !!g.due_date && g.due_date < today() }} />
+                        <UpdateGoalDialog goal={{ id: g.id, title: g.title, status: g.status, lateReason: g.late_reason, overdue: g.status !== "done" && !!g.due_date && g.due_date < today() }} />
                       </div>
                     )}
                   </li>

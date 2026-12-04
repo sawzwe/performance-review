@@ -731,50 +731,50 @@
     },
     "next": {
       "addGoal": {
-        "title": "Add your goals for the year",
-        "body": "Aim for 3 to 5. {manager} will look at each one and agree it with you."
+        "title": "Add your goals",
+        "body": "3 to 5 goals. {manager} agrees each one."
       },
       "fixGoal": {
-        "title": "{manager} asked you to change a goal",
-        "body": "Open it, make the change, and send it back."
+        "title": "{manager} asked for a change",
+        "body": "Change the goal and send it back."
       },
       "goalsWaiting": {
-        "title": "{manager} is looking at your goals",
-        "body": "{n, plural, one {# goal is waiting to be agreed.} other {# goals are waiting to be agreed.}} You'll see it here when it's done."
+        "title": "{manager} is checking your goals",
+        "body": "{n, plural, one {# goal waiting.} other {# goals waiting.}}"
       },
       "fillWeights": {
-        "title": "Your agreed goals add up to {w}%",
-        "body": "Add a goal (or change one) so they add up to 100%."
+        "title": "Your goals add up to {w}%",
+        "body": "Add or change a goal to reach 100%."
       },
       "meet": {
-        "title": "Your last one-to-one with {manager} was {days, plural, =0 {today} one {# day ago} other {# days ago}}",
-        "titleNone": "Have your first one-to-one with {manager}",
-        "body": "Aim for one a month. Log it here so you both have a record."
+        "title": "Last one-to-one: {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "titleNone": "Book your first one-to-one",
+        "body": "Aim for one a month with {manager}."
       },
       "selfReview": {
-        "title": "Tell us how your year went",
-        "body": "About 3 minutes. Due {date}. Your manager reads it before rating you.",
-        "bodyNoDate": "About 3 minutes. Your manager reads it before rating you.",
-        "start": "Start my self review",
-        "continue": "Continue my self review"
+        "title": "Review your year",
+        "body": "About 3 minutes. Due {date}.",
+        "bodyNoDate": "About 3 minutes.",
+        "start": "Start",
+        "continue": "Continue"
       },
       "waitManager": {
         "title": "{manager} is rating your year",
-        "body": "Then managers compare ratings across teams so everyone is judged the same way. Your result shows here once HR publishes it.",
+        "body": "Your result appears here when HR publishes it.",
         "view": "See my self review"
       },
       "waitCalibration": {
-        "title": "Ratings are being compared across teams",
-        "body": "This makes sure everyone is judged the same way. Your result shows here as soon as HR publishes it."
+        "title": "Ratings are being checked",
+        "body": "Your result appears here when HR publishes it."
       },
       "seeResult": {
         "title": "Your result is ready",
-        "body": "See your rating, what went well, and what to work on next.",
+        "body": "Your rating and what to work on next.",
         "open": "See my result"
       },
       "notInCycle": {
-        "title": "You're not part of this review",
-        "body": "For example, because you joined recently. Your goals and one-to-ones still count for next time."
+        "title": "You're not in this review",
+        "body": "You'll join the next one."
       }
     },
     "team": {
@@ -791,31 +791,22 @@
     },
     "goals": {
       "title": "My goals",
-      "summary": "{done} of {total} agreed goals done",
-      "overall": "Overall progress on agreed goals",
-      "weights": "{w, select, 100 {Agreed goals add up to 100%} other {Agreed goals add up to {w}% (aim for 100%)}}",
+      "weights": "Agreed goals add up to {w}%. Aim for 100%.",
       "none": "No goals yet. Add one and {manager} will agree it with you.",
       "waiting": "Waiting for {manager}",
       "sentBack": "Change asked",
-      "progressOf": "Progress on {title}",
       "managerSaid": "{manager} said:",
-      "due": "Due",
-      "doneOn": "done {date}",
-      "overdue": "overdue",
       "weight": "Weight",
       "lateReason": "Reason for delay",
-      "overallTitle": "Overall progress",
-      "overallInfoLabel": "What does this show?",
-      "overallInfo": "How much of your goal work is done, counting each goal by its weight. The black line on each goal is today, between its start and due date: if the bar is behind the line, that goal is running late.",
-      "legend": "Bar: work done. Line: today, between start and due date.",
-      "pctDone": "{v}% done",
       "when": {
         "done": "Done {date}",
-        "overdue": "Was due {date}, {days, plural, one {# day} other {# days}} overdue",
-        "dueIn": "Due {date}, {days, plural, =0 {today} one {in # day} other {in # days}}",
+        "overdue": "{days, plural, one {# day} other {# days}} overdue",
+        "dueIn": "Due {date}, {days, plural, =0 {today} one {# day left} other {# days left}}",
         "noDue": "No due date"
       },
-      "overdueBadge": "Overdue"
+      "overdueBadge": "Overdue",
+      "doneOf": "{done} of {total} done",
+      "measure": "Measure"
     },
     "guide": {
       "title": "How it works",
@@ -835,8 +826,8 @@
     "status": "Status",
     "progress": "Progress: {v}%",
     "lateReason": "Reason for delay",
-    "reasonNeeded": "Needed: this goal is late or blocked. Estimates are ranges, so a short reason is enough.",
-    "reasonOptional": "Only needed if it's late or blocked.",
+    "reasonNeeded": "Needed because this goal is late or blocked.",
+    "reasonOptional": "Only if it's late or blocked.",
     "reasonHint": "e.g. Waiting on the vendor API, scope changed",
     "updated": "Goal updated.",
     "add": "Add goal",
@@ -1030,20 +1021,17 @@
     "stripLabel": "One-to-ones this cycle: {met} of {due} months",
     "moodValue": "Mood {v}/5",
     "loggedBy": "logged by {name}",
-    "summary": "{met} of {due} months with a one-to-one",
-    "lastAgo": "last one {days, plural, =0 {today} one {# day ago} other {# days ago}}",
-    "behind": "{n, plural, one {# month without a one-to-one.} other {# months without a one-to-one.}} Aim for one a month.",
     "none": "No one-to-ones logged yet.",
     "older": "{n, plural, one {Show # older} other {Show # older}}",
     "pickMonth": "Pick a month to read its one-to-one",
     "hadOne": "had a one-to-one",
     "noneThatMonth": "no one-to-one",
     "noneIn": "No one-to-one in {month}.",
-    "tapHint": "Tap a month to read what was said.",
     "now": "this month",
-    "thisMonthOpen": "No one-to-one with {manager} yet in {month}",
-    "thisMonthDone": "Done for {month}",
-    "thisMonthDoneHint": "Nice. Next one due next month.",
-    "daysLeft": "{n, plural, =0 {Last day of the month.} one {# day left this month.} other {# days left this month.}}"
+    "thisMonthOpen": "{month}: not yet",
+    "thisMonthDone": "{month}: done",
+    "thisMonthDoneHint": "Next one in the new month.",
+    "daysLeft": "{n, plural, =0 {Last day of the month} one {# day left} other {# days left}} to meet {manager}.",
+    "count": "{met} of {due} months"
   }
 }

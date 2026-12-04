@@ -17,7 +17,7 @@ export async function updateGoalAction(_: ActionResult, form: FormData): Promise
     const v = z
       .object({
         goalId: z.uuid(),
-        progress: z.coerce.number().int().min(0).max(100),
+        // Progress is no longer asked for: status says where a goal stands.
         status: z.enum(GOAL_STATUSES as [string, ...string[]]),
         lateReason: z.string().trim().max(500).optional(),
       })
@@ -27,7 +27,7 @@ export async function updateGoalAction(_: ActionResult, form: FormData): Promise
     if (!goal) throw new Error(t("err.notFound"));
     const today = new Date().toISOString().slice(0, 10);
     const completedAt = v.status === "done" ? goal.completed_at ?? today : null;
-    const next = { ...goal, status: v.status as never, progress: v.status === "done" ? 100 : v.progress, completed_at: completedAt, late_reason: v.lateReason || goal.late_reason };
+    const next = { ...goal, status: v.status as never, progress: v.status === "done" ? 100 : goal.progress, completed_at: completedAt, late_reason: v.lateReason || goal.late_reason };
     // Estimates are ranges: being late is allowed, but it needs a reason.
     const h = goalHealth({ status: next.status, startDate: next.start_date, dueDate: next.due_date, completedAt: next.completed_at, estimateDays: next.estimate_days, lateReason: next.late_reason });
     if (h.state === "needs_reason") throw new Error(t("err.needsReason"));

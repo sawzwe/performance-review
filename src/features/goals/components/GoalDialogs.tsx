@@ -6,12 +6,11 @@ import { ActionDialog, Checkbox, Field, InfoTip, Input, Select, Textarea, type B
 import { GOAL_STATUSES } from "@/types/database";
 import { addGoalAction, editGoalAction, updateGoalAction } from "../actions";
 
-/** Update a goal's status and progress. A late or blocked goal needs a reason (checked on the server). */
-export function UpdateGoalDialog({ goal }: { goal: { id: string; title: string; status: string; progress: number; lateReason: string | null; overdue: boolean } }) {
+/** Update where a goal stands (its status). A late or blocked goal needs a reason (checked on the server). */
+export function UpdateGoalDialog({ goal }: { goal: { id: string; title: string; status: string; lateReason: string | null; overdue: boolean } }) {
   const t = useTranslations("goalForm");
   const tg = useTranslations("people.goal");
   const [status, setStatus] = useState(goal.status);
-  const [progress, setProgress] = useState(goal.progress);
   const reasonNeeded = goal.overdue || status === "blocked" || status === "missed";
   return (
     <ActionDialog trigger={t("update")} title={t("updateTitle")} description={goal.title} action={updateGoalAction} submitLabel={t("save")} cancelLabel={t("cancel")}>
@@ -23,10 +22,6 @@ export function UpdateGoalDialog({ goal }: { goal: { id: string; title: string; 
           </Select>
         )}
       </Field>
-      <Field label={t("progress", { v: status === "done" ? 100 : progress })}>
-        {(p) => <Input {...p} name="progress" type="range" min={0} max={100} step={5} value={status === "done" ? 100 : progress} disabled={status === "done"} onChange={(e) => setProgress(Number(e.target.value))} className="accent-[var(--color-brand)] px-0" />}
-      </Field>
-      {status === "done" && <input type="hidden" name="progress" value={100} />}
       <Field label={t("lateReason")} hint={reasonNeeded ? t("reasonNeeded") : t("reasonOptional")}>
         {(p) => <Textarea {...p} name="lateReason" rows={2} className="min-h-[72px]" defaultValue={goal.lateReason ?? ""} required={reasonNeeded && !goal.lateReason} placeholder={t("reasonHint")} />}
       </Field>

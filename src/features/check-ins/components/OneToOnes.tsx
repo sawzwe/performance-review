@@ -53,7 +53,6 @@ export async function OneToOnes({
   idSuffix?: string;
 }) {
   const [t, locale] = await Promise.all([getTranslations("oneToOne"), getLocale()]);
-  const behind = strip.due - strip.met;
   const nowKey = today.slice(0, 7);
   const now = strip.months.find((c) => c.key === nowKey);
   const monthName = new Date(`${nowKey}-15T12:00:00Z`).toLocaleString(locale === "th" ? "th-TH" : "en-GB", { month: "long", timeZone: "UTC" });
@@ -62,29 +61,24 @@ export async function OneToOnes({
   const id = `one-to-ones${idSuffix}`;
   return (
     <section aria-labelledby={id} className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 id={id} className="t-h3">{t("title")}</h2>
-      <p className="t-small mt-0.5 text-ink-3">
-        {t("summary", { met: strip.met, due: strip.due })}
-        {strip.daysSinceLast !== null ? `, ${t("lastAgo", { days: strip.daysSinceLast })}` : ""}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id={id} className="t-h3">{t("title")}</h2>
+        <p className="t-small font-bold text-ink-2">{t("count", { met: strip.met, due: strip.due })}</p>
+      </div>
 
-      {/* This month is what you can still do something about. */}
+      {/* This month is the one you can still do something about. */}
       {now && (
         <div className={cx("mt-4 rounded-lg p-4", now.met ? "bg-success-soft" : "bg-brand-soft")}>
-          <p className={cx("font-extrabold", now.met ? "text-success" : "text-brand-ink")}>
-            {now.met ? t("thisMonthDone", { month: monthName }) : t("thisMonthOpen", { month: monthName, manager })}
-          </p>
-          <p className="t-small mt-0.5 text-ink-2">{now.met ? t("thisMonthDoneHint") : t("daysLeft", { n: daysLeft })}</p>
+          <p className={cx("font-extrabold", now.met ? "text-success" : "text-brand-ink")}>{t(now.met ? "thisMonthDone" : "thisMonthOpen", { month: monthName })}</p>
+          <p className="t-small text-ink-2">{now.met ? t("thisMonthDoneHint") : t("daysLeft", { n: daysLeft, manager })}</p>
           {action && <div className="mt-3">{action}</div>}
         </div>
       )}
-      {!now && action && <div className="mt-3">{action}</div>}
+      {!now && action && <div className="mt-4">{action}</div>}
 
-      {behind >= 2 && <p className="t-small mt-3 text-warning">{t("behind", { n: behind })}</p>}
       <div className="mt-4">
         <OneToOneBrowser months={strip.months} items={items} nowKey={nowKey} />
       </div>
-      {items.length > 0 && <p className="t-small mt-3 text-ink-3">{t("tapHint")}</p>}
     </section>
   );
 }
