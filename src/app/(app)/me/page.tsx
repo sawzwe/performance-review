@@ -30,7 +30,7 @@ export default async function MyPerformancePage() {
   const j = journey({
     cycleStatus: h.cycle.status,
     inCycle: h.inCycle,
-    goals: h.goals.map((g) => ({ id: g.id, approval: g.approval, weight: g.weight, approvalNote: g.approval_note })),
+    goals: h.goals.map((g) => ({ id: g.id, approval: g.approval, approvalNote: g.approval_note })),
     selfStatus: h.selfStatus,
     hasResult: !!current,
     daysSinceOneToOne: strip.daysSinceLast,
@@ -79,7 +79,7 @@ export default async function MyPerformancePage() {
               deadline: h.deadline,
               today: now,
               defaultDue: inDays(30),
-              fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, weight: fix.weight, due: fix.due_date } : undefined,
+              fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, priority: fix.priority, due: fix.due_date } : undefined,
             }}
           />
 
@@ -94,7 +94,7 @@ export default async function MyPerformancePage() {
             <MyProfile {...profile} idSuffix="-phone" />
           </div>
 
-          <GoalRows goals={h.goals} manager={manager} canEdit={goalsOpen} add={j.next.kind === "addGoal" || j.next.kind === "fillWeights" ? null : add} today={now} />
+          <GoalRows goals={h.goals} manager={manager} canEdit={goalsOpen} add={j.next.kind === "addGoal" ? null : add} today={now} />
 
           <div className="lg:hidden">{oneToOnes("-phone")}</div>
 

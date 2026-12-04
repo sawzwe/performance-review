@@ -14,7 +14,7 @@ type Ctx = {
   deadline: string | null;
   today: string;
   defaultDue: string;
-  fixGoal?: { id: string; title: string; metric: string | null; weight: number; due: string | null };
+  fixGoal?: { id: string; title: string; metric: string | null; priority: string; due: string | null };
 };
 
 /**
@@ -43,11 +43,6 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
     case "goalsWaiting":
       title = t("next.goalsWaiting.title", { manager: ctx.manager });
       body = t("next.goalsWaiting.body", { n: next.count });
-      break;
-    case "fillWeights":
-      title = t("next.fillWeights.title", { w: next.agreedWeight });
-      body = t("next.fillWeights.body");
-      action = <AddGoalDialog cycleId={ctx.cycleId} employeeId={ctx.employeeId} defaultDue={ctx.defaultDue} {...big} />;
       break;
     case "logOneToOne":
       title = next.daysSince === null ? t("next.meet.titleNone", { manager: ctx.manager }) : t("next.meet.title", { days: next.daysSince, manager: ctx.manager });

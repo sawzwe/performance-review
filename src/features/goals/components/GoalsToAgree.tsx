@@ -9,7 +9,7 @@ type Item = {
   id: string;
   title: string;
   metric: string | null;
-  weight: number;
+  priority: string;
   due: string;
   stretch: boolean;
   crossTeam: boolean;
@@ -36,7 +36,7 @@ export function GoalsToAgree({ items }: { items: Item[] }) {
                 <p className="font-extrabold">{g.title}</p>
                 {g.metric && <p className="t-small mt-0.5 text-ink-2">{g.metric}</p>}
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <Badge>{tt("weight", { w: g.weight })}</Badge>
+                  <Badge>{t(`prio.${g.priority as "high" | "medium" | "low"}`)}</Badge>
                   <Badge>{g.due}</Badge>
                   {g.stretch && <Badge tone="info">{t("stretch")}</Badge>}
                   {g.crossTeam && <Badge tone="info">{t("crossTeam")}</Badge>}

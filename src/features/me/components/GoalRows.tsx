@@ -27,7 +27,6 @@ export async function GoalRows({
 }) {
   const [t, tg, tf, locale] = await Promise.all([getTranslations("me.goals"), getTranslations("people.goal"), getTranslations("goalForm"), getLocale()]);
   const agreed = goals.filter((g) => g.approval === "agreed");
-  const weight = agreed.reduce((a, g) => a + g.weight, 0);
   const done = agreed.filter((g) => g.status === "done").length;
   // A goal past its due date isn't "on track", whatever its status says.
   const statusOf = (g: Goal) => (g.status !== "done" && g.status !== "missed" && g.status !== "blocked" && !!g.due_date && g.due_date < today ? "overdue" : g.status);
@@ -48,7 +47,6 @@ export async function GoalRows({
               <li key={g.id} title={`${g.title}: ${label(statusOf(g))}`} className={cx("h-2.5 flex-1 rounded-full", block[statusOf(g)] ?? "bg-line")} />
             ))}
           </ol>
-          {weight !== 100 && <p className="t-small mt-2 text-warning">{t("weights", { w: weight })}</p>}
         </>
       )}
 
@@ -94,8 +92,8 @@ export async function GoalRows({
                           <dd>{g.metric}</dd>
                         </>
                       )}
-                      <dt className="text-ink-3">{t("weight")}</dt>
-                      <dd>{g.weight}%{g.is_stretch ? `, ${tf("stretch").toLowerCase()}` : ""}{g.cross_team ? `, ${tf("crossTeam").toLowerCase()}` : ""}</dd>
+                      <dt className="text-ink-3">{tf("priority")}</dt>
+                      <dd>{tf(`prio.${g.priority as "high" | "medium" | "low"}`)}{g.is_stretch ? `, ${tf("stretch").toLowerCase()}` : ""}{g.cross_team ? `, ${tf("crossTeam").toLowerCase()}` : ""}</dd>
                       {g.late_reason && (
                         <>
                           <dt className="text-ink-3">{t("lateReason")}</dt>
@@ -108,7 +106,7 @@ export async function GoalRows({
                         {g.approval === "agreed" ? (
                           <UpdateGoalDialog goal={{ id: g.id, title: g.title, status: g.status, lateReason: g.late_reason, overdue: timing.kind === "overdue" }} />
                         ) : (
-                          <EditGoalDialog goal={{ id: g.id, title: g.title, metric: g.metric, weight: g.weight, due: g.due_date }} variant={g.approval === "changes_requested" ? "primary" : "soft"} />
+                          <EditGoalDialog goal={{ id: g.id, title: g.title, metric: g.metric, priority: g.priority, due: g.due_date }} variant={g.approval === "changes_requested" ? "primary" : "soft"} />
                         )}
                       </div>
                     )}

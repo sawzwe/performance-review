@@ -27,7 +27,7 @@ export default async function TeamPage() {
       <CycleHeader variant="manager" active="write" viewerId={user.employeeId} />
       {toAgree.length > 0 && (
         <GoalsToAgree
-          items={toAgree.map((g) => ({ id: g.id, title: g.title, metric: g.metric, weight: g.weight, due: fmtDate(g.due_date ?? "", locale), stretch: g.is_stretch, crossTeam: g.cross_team, person: g.person }))}
+          items={toAgree.map((g) => ({ id: g.id, title: g.title, metric: g.metric, priority: g.priority, due: fmtDate(g.due_date ?? "", locale), stretch: g.is_stretch, crossTeam: g.cross_team, person: g.person }))}
         />
       )}
 

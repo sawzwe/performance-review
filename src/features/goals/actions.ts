@@ -7,6 +7,7 @@ import { fd, runAction } from "@/shared/action";
 import type { ActionResult } from "@/shared/ui/forms";
 import { getGoal, insertGoal, updateGoal } from "./repo";
 import { goalHealth } from "./health";
+import { priorityWeight } from "./priority";
 import { GOAL_STATUSES } from "@/types/database";
 import { getTranslations } from "next-intl/server";
 
@@ -46,7 +47,6 @@ export async function addGoalAction(_: ActionResult, form: FormData): Promise<Ac
         employeeId: z.uuid(),
         title: z.string().trim().min(3, t("err.title")),
         metric: z.string().trim().min(3, t("err.metric")),
-        weight: z.coerce.number().int().min(5).max(100),
         priority: z.enum(["high", "medium", "low"]),
         dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t("err.due")),
         estimateDays: z.coerce.number().int().min(1).max(250),
@@ -59,7 +59,8 @@ export async function addGoalAction(_: ActionResult, form: FormData): Promise<Ac
       employee_id: v.employeeId,
       title: v.title,
       metric: v.metric,
-      weight: v.weight,
+      // Kept in sync with priority for anyone reading the table; the score uses priority.
+      weight: priorityWeight(v.priority),
       priority: v.priority,
       due_date: v.dueDate,
       start_date: new Date().toISOString().slice(0, 10),
@@ -99,14 +100,14 @@ export async function editGoalAction(_: ActionResult, form: FormData): Promise<A
         goalId: z.uuid(),
         title: z.string().trim().min(3, t("err.title")),
         metric: z.string().trim().min(3, t("err.metric")),
-        weight: z.coerce.number().int().min(5).max(100),
+        priority: z.enum(["high", "medium", "low"]),
         dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t("err.due")),
       })
       .parse(fd(form));
     const db = await createClient();
     const goal = await getGoal(db, v.goalId);
     if (!goal) throw new Error(t("err.notFound"));
-    await updateGoal(db, v.goalId, { title: v.title, metric: v.metric, weight: v.weight, due_date: v.dueDate });
+    await updateGoal(db, v.goalId, { title: v.title, metric: v.metric, priority: v.priority, weight: priorityWeight(v.priority), due_date: v.dueDate });
     return t("sentAgain");
   });
 }

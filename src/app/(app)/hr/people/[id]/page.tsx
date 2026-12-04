@@ -26,7 +26,7 @@ function months(from: string, to: string) {
 export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]">) {
   await requireRole("hr");
   const { id } = await params;
-  const [t, tr, locale] = await Promise.all([getTranslations("people"), getTranslations("rating"), getLocale()]);
+  const [t, tr, tf, locale] = await Promise.all([getTranslations("people"), getTranslations("rating"), getTranslations("goalForm"), getLocale()]);
   const p = await loadProfile(await createClient(), id);
   if (!p) notFound();
   const me = p.person;
@@ -171,7 +171,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {g.is_stretch && <Badge tone="info">{t("profile.stretch")}</Badge>}
                       {g.cross_team && <Badge tone="info">{t("profile.crossTeam")}</Badge>}
-                      <Badge>{t("profile.weight", { w: g.weight })}</Badge>
+                      <Badge>{t("profile.priority", { p: tf(`prio.${g.priority as "high" | "medium" | "low"}`) })}</Badge>
                       {g.selfScore !== null && <span className="t-small inline-flex h-7 items-center rounded-full bg-sunken px-3" style={{ color: SERIES.self }}>{t("profile.selfScore", { v: g.selfScore })}</span>}
                       {g.managerScore !== null && <span className="t-small inline-flex h-7 items-center rounded-full bg-sunken px-3" style={{ color: SERIES.manager }}>{t("profile.managerScore", { v: g.managerScore })}</span>}
                     </div>

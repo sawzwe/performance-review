@@ -29,7 +29,7 @@ export function UpdateGoalDialog({ goal }: { goal: { id: string; title: string; 
   );
 }
 
-/** Add a goal: what, how success is measured, weight, due date and the estimate (a range, not a promise). */
+/** Add a goal: what, how success is measured, priority, due date and the estimate (a range, not a promise). */
 export function AddGoalDialog({ cycleId, employeeId, defaultDue, variant = "primary", size = "sm", block }: { cycleId: string; employeeId: string; defaultDue: string; variant?: ButtonVariant; size?: ButtonSize; block?: boolean }) {
   const t = useTranslations("goalForm");
   return (
@@ -39,8 +39,7 @@ export function AddGoalDialog({ cycleId, employeeId, defaultDue, variant = "prim
       <Field label={t("title")}>{(p) => <Input {...p} name="title" required minLength={3} placeholder={t("titleHint")} />}</Field>
       <Field label={t("metric")}>{(p) => <Input {...p} name="metric" required minLength={3} placeholder={t("metricHint")} />}</Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t("weight")} labelAside={<InfoTip label={t("weightInfoLabel")}>{t("weightInfo")}</InfoTip>}>{(p) => <Input {...p} name="weight" type="number" min={5} max={100} step={5} defaultValue={20} required />}</Field>
-        <Field label={t("priority")}>
+        <Field label={t("priority")} labelAside={<InfoTip label={t("priorityInfoLabel")}>{t("priorityInfo")}</InfoTip>}>
           {(p) => (
             <Select {...p} name="priority" defaultValue="medium">
               {(["high", "medium", "low"] as const).map((v) => <option key={v} value={v}>{t(`prio.${v}`)}</option>)}
@@ -59,7 +58,7 @@ export function AddGoalDialog({ cycleId, employeeId, defaultDue, variant = "prim
 }
 
 /** Change a goal that isn't agreed yet (or was sent back). Saving sends it to the manager again. */
-export function EditGoalDialog({ goal, variant = "soft", size = "sm", block }: { goal: { id: string; title: string; metric: string | null; weight: number; due: string | null }; variant?: ButtonVariant; size?: ButtonSize; block?: boolean }) {
+export function EditGoalDialog({ goal, variant = "soft", size = "sm", block }: { goal: { id: string; title: string; metric: string | null; priority: string; due: string | null }; variant?: ButtonVariant; size?: ButtonSize; block?: boolean }) {
   const t = useTranslations("goalForm");
   return (
     <ActionDialog trigger={t("edit")} triggerVariant={variant} triggerSize={size} triggerBlock={block} title={t("editTitle")} description={t("editHint")} action={editGoalAction} submitLabel={t("editSubmit")} cancelLabel={t("cancel")}>
@@ -67,7 +66,13 @@ export function EditGoalDialog({ goal, variant = "soft", size = "sm", block }: {
       <Field label={t("title")}>{(p) => <Input {...p} name="title" required minLength={3} defaultValue={goal.title} />}</Field>
       <Field label={t("metric")}>{(p) => <Input {...p} name="metric" required minLength={3} defaultValue={goal.metric ?? ""} placeholder={t("metricHint")} />}</Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t("weight")} labelAside={<InfoTip label={t("weightInfoLabel")}>{t("weightInfo")}</InfoTip>}>{(p) => <Input {...p} name="weight" type="number" min={5} max={100} step={5} defaultValue={goal.weight} required />}</Field>
+        <Field label={t("priority")} labelAside={<InfoTip label={t("priorityInfoLabel")}>{t("priorityInfo")}</InfoTip>}>
+          {(p) => (
+            <Select {...p} name="priority" defaultValue={goal.priority}>
+              {(["high", "medium", "low"] as const).map((v) => <option key={v} value={v}>{t(`prio.${v}`)}</option>)}
+            </Select>
+          )}
+        </Field>
         <Field label={t("due")}>{(p) => <Input {...p} name="dueDate" type="date" defaultValue={goal.due ?? ""} required />}</Field>
       </div>
     </ActionDialog>

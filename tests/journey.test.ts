@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { journey } from "../src/features/goals/journey";
 import { monthStrip } from "../src/features/check-ins/cadence";
 
-const g = (approval: "proposed" | "agreed" | "changes_requested", weight = 25, id = "g") => ({ id, approval, weight, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
+const g = (approval: "proposed" | "agreed" | "changes_requested", id = "g") => ({ id, approval, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
 const base = { cycleStatus: "active", inCycle: true, goals: [], selfStatus: null, hasResult: false, daysSinceOneToOne: null } as const;
 
 describe("employee journey", () => {
@@ -10,19 +10,16 @@ describe("employee journey", () => {
     expect(journey({ ...base, goals: [] })).toEqual({ step: "goals", next: { kind: "addGoal" } });
   });
   it("a goal sent back comes first", () => {
-    expect(journey({ ...base, goals: [g("agreed", 75), g("changes_requested", 25, "x")] }).next).toEqual({ kind: "fixGoal", goalId: "x", note: "Make it measurable" });
+    expect(journey({ ...base, goals: [g("agreed"), g("changes_requested", "x")] }).next).toEqual({ kind: "fixGoal", goalId: "x", note: "Make it measurable" });
   });
   it("a goal sent back comes first even while reviews are open", () => {
-    expect(journey({ ...base, cycleStatus: "reviewing", selfStatus: "submitted", goals: [g("changes_requested", 40, "x")] }).next.kind).toBe("fixGoal");
+    expect(journey({ ...base, cycleStatus: "reviewing", selfStatus: "submitted", goals: [g("changes_requested", "x")] }).next.kind).toBe("fixGoal");
   });
-  it("waits for the manager while goals are proposed", () => {
-    expect(journey({ ...base, goals: [g("agreed", 60), g("proposed", 40)] }).next).toEqual({ kind: "goalsWaiting", count: 1 });
+  it("waits for the manager while no goal is agreed yet", () => {
+    expect(journey({ ...base, goals: [g("proposed"), g("proposed")] }).next).toEqual({ kind: "goalsWaiting", count: 2 });
   });
-  it("asks to reach 100% of agreed weight", () => {
-    expect(journey({ ...base, goals: [g("agreed", 80)] }).next).toEqual({ kind: "fillWeights", agreedWeight: 80 });
-  });
-  it("then it's about meeting monthly", () => {
-    expect(journey({ ...base, goals: [g("agreed", 100)], daysSinceOneToOne: 42 })).toEqual({ step: "meet", next: { kind: "logOneToOne", daysSince: 42 } });
+  it("once a goal is agreed, it's about meeting monthly (no weights to balance)", () => {
+    expect(journey({ ...base, goals: [g("agreed"), g("proposed")], daysSinceOneToOne: 42 })).toEqual({ step: "meet", next: { kind: "logOneToOne", daysSince: 42 } });
   });
   it("self review when reviews open, then waiting", () => {
     expect(journey({ ...base, cycleStatus: "reviewing", selfStatus: "draft" }).next).toEqual({ kind: "selfReview", started: true });
@@ -54,6 +51,13 @@ describe("one-to-one month strip", () => {
 });
 
 import { goalTiming } from "../src/features/goals/timing";
+import { priorityWeight } from "../src/features/goals/priority";
+
+describe("goal priority", () => {
+  it("High counts 3x Low, Medium in between; unknown counts as Medium", () => {
+    expect([priorityWeight("high"), priorityWeight("medium"), priorityWeight("low"), priorityWeight(null)]).toEqual([3, 2, 1, 2]);
+  });
+});
 
 describe("goal timing", () => {
   it("done goals just say when", () => {

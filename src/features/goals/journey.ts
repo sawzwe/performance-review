@@ -9,7 +9,6 @@ export type NextAction =
   | { kind: "addGoal" }
   | { kind: "fixGoal"; goalId: string; note: string | null }
   | { kind: "goalsWaiting"; count: number }
-  | { kind: "fillWeights"; agreedWeight: number }
   | { kind: "logOneToOne"; daysSince: number | null }
   | { kind: "selfReview"; started: boolean }
   | { kind: "waitManager" }
@@ -17,7 +16,7 @@ export type NextAction =
   | { kind: "seeResult" }
   | { kind: "notInCycle" };
 
-type Goal = { id: string; approval: "proposed" | "agreed" | "changes_requested"; weight: number; approvalNote: string | null };
+type Goal = { id: string; approval: "proposed" | "agreed" | "changes_requested"; approvalNote: string | null };
 
 export function journey(i: {
   cycleStatus: string;
@@ -38,11 +37,10 @@ export function journey(i: {
     return { step: "wait", next: { kind: "waitManager" } };
   }
   // Goal setting and the year itself (draft / active).
+  // Goal setting: until at least one goal is agreed, getting goals agreed is the job.
   const agreed = i.goals.filter((g) => g.approval === "agreed");
   const waiting = i.goals.filter((g) => g.approval === "proposed");
-  const agreedWeight = agreed.reduce((a, g) => a + g.weight, 0);
   if (i.goals.length === 0) return { step: "goals", next: { kind: "addGoal" } };
-  if (waiting.length && agreedWeight < 100) return { step: "goals", next: { kind: "goalsWaiting", count: waiting.length } };
-  if (agreedWeight < 100) return { step: "goals", next: { kind: "fillWeights", agreedWeight } };
+  if (agreed.length === 0 && waiting.length) return { step: "goals", next: { kind: "goalsWaiting", count: waiting.length } };
   return { step: "meet", next: { kind: "logOneToOne", daysSince: i.daysSinceOneToOne } };
 }

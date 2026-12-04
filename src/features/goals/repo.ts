@@ -9,7 +9,7 @@ export async function listGoals(db: DbClient, cycleId: string, employeeId?: stri
   let q = db.from("goals").select("*").eq("cycle_id", cycleId);
   if (employeeId) q = q.eq("employee_id", employeeId);
   if (opts.agreedOnly) q = q.eq("approval", "agreed");
-  const { data, error } = await q.order("weight", { ascending: false });
+  const { data, error } = await q.order("due_date", { ascending: true });
   if (error) throw new Error(error.message);
   return data ?? [];
 }

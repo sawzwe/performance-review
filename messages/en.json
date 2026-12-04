@@ -487,7 +487,6 @@
       "doneOn": "done {date}",
       "stretch": "Stretch goal",
       "crossTeam": "Cross-team",
-      "weight": "Weight {w}%",
       "lateReason": "Late reason",
       "checkIns": "Check-ins ({n})",
       "noCheckIns": "No check-ins yet.",
@@ -500,7 +499,8 @@
       "approval": {
         "proposed": "Waiting for manager",
         "changes_requested": "Change asked"
-      }
+      },
+      "priority": "Priority: {p}"
     }
   },
   "competency": {
@@ -635,7 +635,6 @@
     "competencies": "Competencies",
     "due": "Due {date}",
     "doneOn": "Done {date}",
-    "weight": "Weight {w}%",
     "stretch": "Stretch goal",
     "crossTeam": "Cross-team",
     "lateReason": "Late reason",
@@ -684,7 +683,8 @@
       "next": "Next",
       "submit": "Send to my manager",
       "saveLater": "Save and finish later"
-    }
+    },
+    "priority": "Priority: {p}"
   },
   "team": {
     "title": "My team",
@@ -710,8 +710,7 @@
     "view": "View",
     "goals": {
       "title": "{n, plural, one {# goal to agree} other {# goals to agree}}",
-      "hint": "Your team proposed these. Agree them, or send them back with a note. Only agreed goals count in the review.",
-      "weight": "Weight {w}%"
+      "hint": "Your team proposed these. Agree them, or send them back with a note. Only agreed goals count in the review."
     },
     "oneToOnes": "One-to-ones: {met} of {due} months"
   },
@@ -741,10 +740,6 @@
       "goalsWaiting": {
         "title": "{manager} is checking your goals",
         "body": "{n, plural, one {# goal waiting.} other {# goals waiting.}}"
-      },
-      "fillWeights": {
-        "title": "Your goals add up to {w}%",
-        "body": "Add or change a goal to reach 100%."
       },
       "meet": {
         "title": "Last one-to-one: {days, plural, =0 {today} one {# day ago} other {# days ago}}",
@@ -791,12 +786,10 @@
     },
     "goals": {
       "title": "My goals",
-      "weights": "Agreed goals add up to {w}%. Aim for 100%.",
       "none": "No goals yet. Add one and {manager} will agree it with you.",
       "waiting": "Waiting for {manager}",
       "sentBack": "Change asked",
       "managerSaid": "{manager} said:",
-      "weight": "Weight",
       "lateReason": "Reason for delay",
       "when": {
         "done": "Done {date}",
@@ -838,7 +831,6 @@
     "titleHint": "e.g. Cut API response time",
     "metric": "How success is measured",
     "metricHint": "e.g. p95 under 300 ms for 30 days",
-    "weight": "Weight (%)",
     "priority": "Priority",
     "prio": {
       "high": "High",
@@ -875,8 +867,8 @@
     "askNote": "What should change?",
     "askNotePlaceholder": "e.g. Make it measurable: how many, by when?",
     "askSubmit": "Send back",
-    "weightInfoLabel": "What is weight?",
-    "weightInfo": "How much this goal counts in your review. All your agreed goals add up to 100%, so a goal at 40% counts twice as much as one at 20%."
+    "priorityInfo": "High counts 3×, Medium 2×, Low 1× in your goals score. Pick High for the goals that matter most.",
+    "priorityInfoLabel": "What does priority do?"
   },
   "calib": {
     "title": "Calibration",

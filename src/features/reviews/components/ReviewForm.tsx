@@ -56,6 +56,7 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
   const tc = useTranslations("competency");
   const th = useTranslations("competencyHint");
   const tg = useTranslations("people.goal");
+  const tf = useTranslations("goalForm");
   const { state, onSubmit, pending } = useFormAction(saveReviewAction);
   const ro = !data.editable;
   const labels = [1, 2, 3, 4, 5].map((n) => t(`scale.${n}`));
@@ -90,7 +91,7 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
                       <Badge tone={goalTone[g.status] ?? "neutral"}>{tg(g.status)}</Badge>
                       <Badge>{t("due", { date: fmt(g.due) })}</Badge>
                       {g.done && <Badge tone="success">{t("doneOn", { date: fmt(g.done) })}</Badge>}
-                      <Badge>{t("weight", { w: g.weight })}</Badge>
+                      <Badge>{t("priority", { p: tf(`prio.${g.priority as "high" | "medium" | "low"}`) })}</Badge>
                       {g.stretch && <Badge tone="info">{t("stretch")}</Badge>}
                       {g.crossTeam && <Badge tone="info">{t("crossTeam")}</Badge>}
                     </div>

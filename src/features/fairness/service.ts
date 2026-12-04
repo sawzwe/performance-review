@@ -1,4 +1,5 @@
 import "server-only";
+import { priorityWeight } from "@/features/goals/priority";
 import type { DbClient } from "@/shared/supabase/server";
 import { computeFairness, type EngineOutput } from "./engine";
 import type { Cycle, Participant } from "@/features/cycles/repo";
@@ -42,7 +43,7 @@ export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<
       rankable: p.rankable,
       reason: p.reason_code,
     })),
-    goals.map((g) => ({ id: g.id, employeeId: g.employee_id, weight: g.weight, status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason })),
+    goals.map((g) => ({ id: g.id, employeeId: g.employee_id, weight: priorityWeight(g.priority), status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason })),
     managerReviews.map((r) => ({
       employeeId: r.employee_id,
       reviewerId: r.reviewer_id,

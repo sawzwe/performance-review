@@ -165,7 +165,7 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
     selfOverall: self?.overall_comment ?? null,
     goals: [...goals]
       .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
-      .map((g) => ({ id: g.id, title: g.title, metric: g.metric, status: g.status, due: g.due_date, done: g.completed_at, weight: g.weight, stretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason, progress: g.progress })),
+      .map((g) => ({ id: g.id, title: g.title, metric: g.metric, status: g.status, due: g.due_date, done: g.completed_at, priority: g.priority, stretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason, progress: g.progress })),
     competencies: competencies.map((c) => ({ id: c.id, code: c.code, description: c.description })),
   };
 }

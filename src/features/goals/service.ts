@@ -20,7 +20,7 @@ export async function loadGoalsToAgree(db: DbClient, managerId: string) {
   if (team.size === 0) return [];
   const { data } = await db
     .from("goals")
-    .select("id, employee_id, title, metric, weight, due_date, is_stretch, cross_team, updated_at")
+    .select("id, employee_id, title, metric, priority, due_date, is_stretch, cross_team, updated_at")
     .eq("cycle_id", cycle.id)
     .eq("approval", "proposed")
     .in("employee_id", [...team])
