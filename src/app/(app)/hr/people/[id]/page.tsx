@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/shared/ui";
 import { notFound } from "next/navigation";
 import { monthStrip } from "@/features/check-ins/cadence";
 import { MonthStrip } from "@/features/check-ins/components/OneToOnes";
@@ -44,9 +45,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
 
   return (
     <div className="fade-in space-y-6">
-      <Link href="/hr/people" className="t-small inline-flex items-center gap-1 text-brand-ink hover:underline">
-        ← {t("profile.back")}
-      </Link>
+      <BackLink href="/hr/people">{t("profile.back")}</BackLink>
 
       <header className="flex flex-wrap items-center gap-4">
         <Avatar name={me.name} size={64} />

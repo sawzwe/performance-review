@@ -622,7 +622,7 @@
     "LRN": "Picks up new skills and tools and shares what they learn with the team."
   },
   "form": {
-    "backTeam": "My team",
+    "backTeam": "Review cycle",
     "backMe": "My performance",
     "managerTitle": "Review of {name}",
     "selfTitle": "My self review, {cycle}",

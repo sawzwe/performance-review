@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/shared/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
@@ -15,7 +15,7 @@ export default async function ManagerReviewPage({ params }: PageProps<"/team/[id
   if (!data) notFound();
   return (
     <div className="fade-in mx-auto max-w-4xl space-y-6">
-      <Link href="/team" className="t-small inline-flex items-center gap-1 text-brand-ink hover:underline">← {t("backTeam")}</Link>
+      <BackLink href="/team">{t("backTeam")}</BackLink>
       <header className="flex items-center gap-4">
         <Avatar name={data.person.name} size={56} />
         <div>

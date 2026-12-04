@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/shared/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireUser } from "@/shared/auth/session";
@@ -14,7 +14,7 @@ export default async function SelfReviewPage() {
   if (!data) notFound();
   return (
     <div className="fade-in mx-auto max-w-2xl space-y-5">
-      <Link href="/me" className="t-small inline-flex items-center gap-1 text-brand-ink hover:underline">← {t("backMe")}</Link>
+      <BackLink href="/me">{t("backMe")}</BackLink>
       <h1 className="t-h1">{t("selfTitle", { cycle: data.cycle.name })}</h1>
       {/* While it's open: one question per screen. Once submitted (or closed): the whole thing, read-only. */}
       {data.editable ? <SelfReviewSteps data={data} /> : <ReviewForm data={data} locale={locale} />}

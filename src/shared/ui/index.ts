@@ -6,5 +6,6 @@ export { Table, Th, Td, Checkbox, RadioCards, Explain, Skeleton } from "./data";
 export { Tabs } from "./tabs";
 export { Logo, LogoMark } from "./logo";
 export { InfoTip } from "./InfoTip";
+export { BackLink } from "./BackLink";
 export { Dialog } from "./dialog";
 export { ActionDialog } from "./ActionDialog";
