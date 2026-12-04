@@ -5,7 +5,7 @@ import { OneToOneBrowser } from "./OneToOneBrowser";
 import type { monthStrip } from "../cadence";
 
 type Strip = ReturnType<typeof monthStrip>;
-type Item = { id: string; heldOn: string; mood: number | null; highlights: string | null; blockers: string | null; nextSteps: string | null; author: string };
+type Item = { id: string; heldOn: string; mood: number | null; highlights: string | null; blockers: string | null; nextSteps: string | null; author: string; role?: "me" | "manager" | "previousManager" | "other" };
 
 /** The monthly strip on its own (also used in compact places like a manager's team list). */
 export async function MonthStrip({ strip, size = "md" }: { strip: Strip; size?: "sm" | "md" }) {

@@ -1024,6 +1024,9 @@
     "thisMonthDone": "{month}: คุยแล้ว",
     "thisMonthDoneHint": "ครั้งถัดไปเดือนหน้า",
     "daysLeft": "{n, plural, =0 {วันสุดท้ายของเดือน} other {เหลือ # วัน}} เพื่อคุยกับ {manager}",
-    "count": "{met} จาก {due} เดือน"
+    "count": "{met} จาก {due} เดือน",
+    "byYou": "บันทึกโดยคุณ",
+    "withName": "กับ {name}",
+    "withPrevious": "กับ {name} หัวหน้าคนก่อน"
   }
 }

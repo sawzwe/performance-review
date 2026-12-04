@@ -212,13 +212,13 @@
       "vs": "Vs company",
       "people": "People",
       "why": "How this was worked out",
-      "acceptAll": "Accept all {n} suggestions",
-      "acceptTitle": "Accept {n} suggestions for {name}'s team?",
+      "acceptAll": "{n, plural, one {Accept the suggestion} other {Accept all # suggestions}}",
+      "acceptTitle": "{n, plural, one {Accept the suggestion for {name}'s team?} other {Accept # suggestions for {name}'s team?}}",
       "acceptBody": "Every pending suggestion for this team is applied with the reason below. You can still change any one of them later.",
       "acceptReason": "{name} rates {bias} {dir} the company average and the goal results don't explain the gap.",
       "above": "above",
       "below": "below",
-      "acceptConfirm": "Accept {n} suggestions"
+      "acceptConfirm": "{n, plural, one {Accept # suggestion} other {Accept # suggestions}}"
     },
     "cancel": "Cancel",
     "everyone": {
@@ -1024,6 +1024,9 @@
     "thisMonthDone": "{month}: done",
     "thisMonthDoneHint": "Next one in the new month.",
     "daysLeft": "{n, plural, =0 {Last day of the month} one {# day left} other {# days left}} to meet {manager}.",
-    "count": "{met} of {due} months"
+    "count": "{met} of {due} months",
+    "byYou": "logged by you",
+    "withName": "with {name}",
+    "withPrevious": "with {name}, your previous manager"
   }
 }

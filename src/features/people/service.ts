@@ -232,7 +232,7 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
     ? await Promise.all([
         listGoals(db, cycle.id, employeeId),
         listReviews(db, cycle.id, { employeeId, kind: "self" }),
-        db.from("participants").select("excluded, deadline_override").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
+        db.from("participants").select("excluded, deadline_override, secondary_reviewer_id").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
         db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status, period_start, period_end)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
         listCheckIns(db, cycle.id, employeeId),
       ])
@@ -249,7 +249,17 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
     me: me ? { name: me.fullName, title: me.title, department: me.department } : null,
     manager,
     teammates,
-    checkIns: checkIns.map((c) => ({ id: c.id, heldOn: c.held_on, mood: c.mood, highlights: c.highlights, blockers: c.blockers, nextSteps: c.next_steps, author: people.get(c.author_id)?.fullName ?? "–", byMe: c.author_id === employeeId })),
+    // Who the meeting was with: people move teams, so say when it was a previous manager.
+    checkIns: checkIns.map((c) => ({
+      id: c.id,
+      heldOn: c.held_on,
+      mood: c.mood,
+      highlights: c.highlights,
+      blockers: c.blockers,
+      nextSteps: c.next_steps,
+      author: people.get(c.author_id)?.fullName ?? "–",
+      role: (c.author_id === employeeId ? "me" : c.author_id === me?.managerId ? "manager" : c.author_id === participant?.secondary_reviewer_id ? "previousManager" : "other") as "me" | "manager" | "previousManager" | "other",
+    })),
     inCycle: !!participant && !participant.excluded,
     deadline: participant?.deadline_override ?? cycle?.review_deadline ?? null,
     selfStatus: (reviews[0]?.status ?? null) as "draft" | "submitted" | null,

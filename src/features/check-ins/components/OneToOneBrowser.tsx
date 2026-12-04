@@ -6,7 +6,7 @@ import { fmtDate } from "@/shared/format";
 import { Badge, cx } from "@/shared/ui";
 import type { MonthCell } from "../cadence";
 
-type Item = { id: string; heldOn: string; mood: number | null; highlights: string | null; blockers: string | null; nextSteps: string | null; author: string };
+type Item = { id: string; heldOn: string; mood: number | null; highlights: string | null; blockers: string | null; nextSteps: string | null; author: string; role?: "me" | "manager" | "previousManager" | "other" };
 
 /**
  * The year as twelve month buttons. Tap a month to read what was said in that month's
@@ -66,7 +66,9 @@ export function OneToOneBrowser({ months, items, nowKey }: { months: MonthCell[]
                   <p className="flex flex-wrap items-center gap-2">
                     <span className="font-extrabold">{fmtDate(c.heldOn, locale)}</span>
                     {c.mood !== null && <Badge tone={c.mood <= 2 ? "warning" : c.mood >= 4 ? "success" : "neutral"}>{t("moodValue", { v: c.mood })}</Badge>}
-                    <span className="t-small text-ink-3">{t("loggedBy", { name: c.author })}</span>
+                    <span className="t-small text-ink-3">
+                      {c.role === "me" ? t("byYou") : c.role === "manager" ? t("withName", { name: c.author }) : c.role === "previousManager" ? t("withPrevious", { name: c.author }) : t("loggedBy", { name: c.author })}
+                    </span>
                   </p>
                   {c.highlights && <p className="t-small mt-1.5 text-ink-2"><span className="font-bold text-ink">{t("highlights")}:</span> {c.highlights}</p>}
                   {c.blockers && <p className="t-small mt-1 text-ink-2"><span className="font-bold text-ink">{t("blockers")}:</span> {c.blockers}</p>}
