@@ -29,7 +29,8 @@
     "reviewCycle": "Review cycle",
     "myPerformance": "My performance",
     "badge": "{n, plural, one {# review still to do} other {# reviews still to do}}",
-    "todo": "{n, plural, one {# thing to do} other {# things to do}}"
+    "todo": "{n, plural, one {# thing to do} other {# things to do}}",
+    "myTeam": "My team"
   },
   "role": {
     "hr": "HR",
@@ -83,7 +84,8 @@
       "title": "{n, plural, one {You review # person yourself} other {You review # people yourself}}",
       "body": "{n, plural, one {# review is still yours to write.} other {# reviews are still yours to write.}}",
       "open": "Write my reviews"
-    }
+    },
+    "titleTeam": "My team"
   },
   "rating": {
     "1": "Unsatisfactory",
@@ -102,14 +104,9 @@
     "hint": "Demo only. Each person shows a different part of the story.",
     "note": {
       "E002": "Runs the review cycle",
-      "E010": "Engineering, rates lower than others",
-      "E030": "Sales, rates higher than others",
-      "E040": "Customer Success, reviews are late",
-      "E011": "Strong year with cross-team work",
-      "E021": "Moved teams in the middle of the year",
-      "E018": "Joined in October, not ranked yet",
-      "E053": "Her manager left the company",
-      "E020": "Product & Design, took over Pimchanok mid-year"
+      "E010": "Engineering manager, reviews Thanakorn and Chanin",
+      "E011": "On Krit's team, self review done",
+      "E015": "On Krit's team, self review not done yet"
     }
   },
   "notFound": {
@@ -623,7 +620,7 @@
     "LRN": "Picks up new skills and tools and shares what they learn with the team."
   },
   "form": {
-    "backTeam": "Review cycle",
+    "backTeam": "My team",
     "backMe": "My performance",
     "managerTitle": "Review of {name}",
     "selfTitle": "My self review, {cycle}",
@@ -771,7 +768,8 @@
         "body": "About 3 minutes. Due {date}.",
         "bodyNoDate": "About 3 minutes.",
         "start": "Start",
-        "continue": "Continue"
+        "continue": "Continue",
+        "late": "About 3 minutes. It was due {date}, so please do it soon."
       },
       "waitManager": {
         "title": "{manager} is rating your year",

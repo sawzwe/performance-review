@@ -52,7 +52,7 @@ export async function CycleHeader(
   return (
     <header className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="t-h1">{t("title")}</h1>
+        <h1 className="t-h1">{t(props.variant === "manager" ? "titleTeam" : "title")}</h1>
         <p className="t-small text-ink-3">{p.cycle.name}</p>
       </div>
       <nav aria-label={t("label")}>

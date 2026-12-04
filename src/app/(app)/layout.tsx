@@ -45,7 +45,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       ]
     : [
         ...(user.managesPeople
-          ? [{ key: "reviewCycle", href: progress?.goalsToAgree ? "/team" : cycleHref(progress?.cycle.status, false), match: ["/team"], badge: managerBadge }]
+          ? [{ key: "myTeam", href: progress?.goalsToAgree ? "/team" : cycleHref(progress?.cycle.status, false), match: ["/team"], badge: managerBadge }]
           : []),
         { key: "myPerformance", href: "/me" },
       ];
