@@ -779,7 +779,12 @@
     },
     "demo": {
       "fill": "Complete missing reviews (demo)",
-      "signAll": "Sign off for every manager (demo)"
+      "signAll": "Sign off for every manager (demo)",
+      "reset": "Reset demo data",
+      "resetHint": "Demo only: put the fictional company back to its starting story (open reviews, a manager who left, lenient and harsh managers).",
+      "resetTitle": "Reset the demo data?",
+      "resetBody": "Every change made in the demo is replaced with the starting story. Real companies don't have this button.",
+      "resetConfirm": "Reset demo data"
     },
     "signedOn": "Signed {date}",
     "notSigned": "Not signed",
@@ -813,7 +818,7 @@
       "signedTitle": "You signed off on {date}",
       "signedBody": "Thanks. HR locks the ratings when every manager has signed off.",
       "withdraw": "Withdraw sign-off",
-      "progress": "{signed} of {total} managers have signed off.",
+      "progress": "{signed, plural, =0 {No manager has signed off yet.} one {# manager has signed off so far.} other {# managers have signed off so far.}}",
       "privacy": "You see other teams' ratings, never your own or those of fellow managers you don't review.",
       "state": {
         "locked": "Calibration is locked. HR publishes results next.",
@@ -833,7 +838,8 @@
       "withdrawn": "Sign-off withdrawn.",
       "demoOnly": "Only available in the demo.",
       "filled": "{n, plural, one {# review} other {# reviews}} completed for the demo.",
-      "signedAll": "{n, plural, one {# manager} other {# managers}} signed off for the demo."
+      "signedAll": "{n, plural, one {# manager} other {# managers}} signed off for the demo.",
+      "reset": "Demo data reset to the starting story."
     }
   },
   "result": {

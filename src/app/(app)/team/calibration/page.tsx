@@ -54,7 +54,7 @@ export default async function ManagerCalibrationPage() {
               </div>
             )}
             {c.cycle.status !== "calibrating" && !c.mySignOff && <p className="t-body text-ink-2">{t(`manager.state.${c.cycle.status}`)}</p>}
-            <p className="t-small mt-3 text-ink-3">{t("manager.progress", { signed: c.signedCount, total: c.managers.length })}</p>
+            <p className="t-small mt-3 text-ink-3">{t("manager.progress", { signed: c.allSignOffs })}</p>
           </section>
 
           {c.rows.length > 0 && (

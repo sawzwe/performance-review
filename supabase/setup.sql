@@ -665,13 +665,13 @@ declare
   v_annual uuid;
 begin
   -- Wipe app data (logins are kept and re-linked).
-  delete from public.audit_log; delete from public.explanation_requests; delete from public.reminders;
-  delete from public.results; delete from public.adjustments; delete from public.review_scores;
-  delete from public.reviews; delete from public.check_ins; delete from public.goals;
-  delete from public.participants; delete from public.cycles; delete from public.learning_items;
-  delete from public.competencies; delete from public.profiles;
-  update public.employees set manager_id = null;
-  delete from public.employees; delete from public.departments;
+  delete from public.audit_log where true; delete from public.explanation_requests where true; delete from public.reminders where true;
+  delete from public.results where true; delete from public.adjustments where true; delete from public.review_scores where true;
+  delete from public.reviews where true; delete from public.check_ins where true; delete from public.goals where true;
+  delete from public.participants where true; delete from public.cycles where true; delete from public.learning_items where true;
+  delete from public.competencies where true; delete from public.profiles where true;
+  update public.employees set manager_id = null where true;
+  delete from public.employees where true; delete from public.departments where true;
 
   insert into public.departments (name) values
 ('Executive'),

@@ -123,6 +123,8 @@ export async function loadCalibration(db: DbClient, viewerId: string, today = ne
     depts,
     managers,
     signedCount: managers.filter((m) => m.signedAt).length,
+    // A manager can read every sign-off but not every participant row, so they get the count only.
+    allSignOffs: signoffs.length,
     isReviewer: managerIds.includes(viewerId),
     mySignOff: signed.get(viewerId) ?? null,
   };

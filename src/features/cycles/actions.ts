@@ -103,11 +103,14 @@ export async function remindAction(_: ActionResult, form: FormData): Promise<Act
   });
 }
 
+/** Demo only: put the fictional company back to its starting story. */
 export async function resetDemoAction(_prev: ActionResult, _form?: FormData): Promise<ActionResult> {
   await requireRole("hr");
+  const t = await getTranslations("calib.msg");
   return runAction(async () => {
+    if (!env.demoMode) throw new Error(t("demoOnly"));
     await service.resetDemo(await createClient());
-    return "Demo data reset";
+    return t("reset");
   });
 }
 
