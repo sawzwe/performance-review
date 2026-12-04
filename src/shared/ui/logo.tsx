@@ -23,11 +23,12 @@ export function LogoMark({ size = 32, className }: { size?: number; className?: 
 }
 
 /** Mark + wordmark. The word is live text in Nunito, so it stays sharp at any size. */
-export function Logo({ product, size = "md", className }: { product?: string; size?: "sm" | "md"; className?: string }) {
+/** `compact`: on very narrow screens show only the mark (the name stays for screen readers). */
+export function Logo({ product, size = "md", compact, className }: { product?: string; size?: "sm" | "md"; compact?: boolean; className?: string }) {
   return (
     <div className={cx("flex min-w-0 items-center gap-2.5", className)}>
       <LogoMark size={size === "sm" ? 26 : 34} />
-      <div className="min-w-0">
+      <div className={cx("min-w-0", compact && "sr-only min-[420px]:not-sr-only")}>
         <p className={cx("leading-none font-extrabold tracking-[-0.02em] text-ink", size === "sm" ? "text-lg" : "text-[22px]")}>Ridge</p>
         {product && <p className="t-small mt-1 truncate leading-none text-ink-3">{product}</p>}
       </div>

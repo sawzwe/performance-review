@@ -98,8 +98,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <div className="mx-auto flex w-full max-w-[1680px] min-w-0 flex-1 flex-col">
         {/* Phones only: the sidebar is hidden, so its controls move to a compact top bar. */}
         <header className="flex items-center justify-between gap-2 px-1 py-1 md:hidden">
-          <Logo size="sm" />
-          <div className="flex items-center gap-2">
+          <Logo size="sm" compact />
+          <div className="flex shrink-0 items-center gap-2">
             {viewAs && <ViewAsMenu {...viewAs} />}
             <LocaleSwitch />
             <form action="/auth/signout" method="post">
