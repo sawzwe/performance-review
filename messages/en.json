@@ -461,7 +461,66 @@
       "noCheckIns": "No check-ins yet.",
       "mood": "Mood {v}/5",
       "highlights": "Highlights",
-      "blockers": "Blockers"
+      "blockers": "Blockers",
+      "selfScore": "Self {v}",
+      "managerScore": "Manager {v}"
+    }
+  },
+  "competency": {
+    "OWN": "Ownership",
+    "COL": "Collaboration",
+    "COM": "Communication",
+    "PRB": "Problem solving",
+    "LRN": "Learning & growth"
+  },
+  "report": {
+    "title": "Review report",
+    "nothingYet": "No submitted ratings yet. The chart appears once the self review or the manager review is in.",
+    "radarAria": "Radar chart of self, manager and team average ratings per competency",
+    "tableCaption": "Ratings per competency",
+    "competency": "Competency",
+    "and": " and ",
+    "theManager": "Manager",
+    "takeaways": "What stands out",
+    "series": {
+      "self": "Self",
+      "manager": "Manager",
+      "team": "Team avg.",
+      "teamOf": "{dept} average"
+    },
+    "self": {
+      "submitted": "Self review in",
+      "draft": "Self review in draft",
+      "none": "No self review"
+    },
+    "manager": {
+      "submitted": "{name}'s review in",
+      "draft": "{name}'s review in draft",
+      "none": "No manager review"
+    },
+    "managerSays": "{name} wrote",
+    "selfSays": "They wrote",
+    "tag": {
+      "strengths": "Strength",
+      "develop": "Develop",
+      "selfHigher": "Gap",
+      "selfLower": "Gap",
+      "aboveTeam": "Team",
+      "belowTeam": "Team",
+      "goalHighNotDone": "Check",
+      "goalLowButDone": "Check",
+      "noManagerReview": "Waiting"
+    },
+    "line": {
+      "strengths": "Rated highest on {list}.",
+      "develop": "Room to grow in {list}.",
+      "selfHigher": "Rates their own {code} at {self}, the manager at {manager}. Worth talking through.",
+      "selfLower": "Rates their own {code} at {self}, lower than the manager's {manager}. Worth encouraging.",
+      "aboveTeam": "{code} is {diff} above the department average.",
+      "belowTeam": "{code} is {diff} below the department average.",
+      "goalHighNotDone": "\"{title}\" scored {score} but the goal isn't done.",
+      "goalLowButDone": "\"{title}\" was delivered but scored only {score}.",
+      "noManagerReview": "The manager review isn't in yet, so there's nothing to compare."
     }
   }
 }

@@ -6,6 +6,8 @@ import { createClient } from "@/shared/supabase/server";
 import { fmtDate, today } from "@/shared/format";
 import { Avatar, Badge, ListRow, type Tone } from "@/shared/ui";
 import { loadProfile } from "@/features/people/service";
+import { ReviewReport } from "@/features/reviews/components/ReviewReport";
+import { SERIES } from "@/features/reviews/components/RadarChart";
 
 const goalTone: Record<string, Tone> = { done: "success", on_track: "info", at_risk: "warning", blocked: "danger", missed: "danger", not_started: "neutral" };
 const statusTone: Record<string, Tone> = { reviewed: "success", missing: "warning", no_reviewer: "danger", excluded: "neutral", not_in_cycle: "neutral" };
@@ -135,6 +137,8 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
             </div>
           </section>
 
+          <ReviewReport review={p.review} department={me.department} />
+
           <section className="rounded-xl bg-surface p-5 shadow-card">
             <h2 className="t-h3">{t("profile.goals", { n: p.goals.length })}</h2>
             {p.goals.length === 0 ? (
@@ -157,6 +161,8 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
                       {g.is_stretch && <Badge tone="info">{t("profile.stretch")}</Badge>}
                       {g.cross_team && <Badge tone="info">{t("profile.crossTeam")}</Badge>}
                       <Badge>{t("profile.weight", { w: g.weight })}</Badge>
+                      {g.selfScore !== null && <span className="t-small inline-flex h-7 items-center rounded-full bg-sunken px-3" style={{ color: SERIES.self }}>{t("profile.selfScore", { v: g.selfScore })}</span>}
+                      {g.managerScore !== null && <span className="t-small inline-flex h-7 items-center rounded-full bg-sunken px-3" style={{ color: SERIES.manager }}>{t("profile.managerScore", { v: g.managerScore })}</span>}
                     </div>
                     {g.late_reason && <p className="t-small mt-2 text-ink-2">{t("profile.lateReason")}: “{g.late_reason}”</p>}
                   </li>

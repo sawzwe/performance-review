@@ -10,6 +10,7 @@ import { listGoals } from "@/features/goals/repo";
 import { listCheckIns } from "@/features/check-ins/repo";
 import { listCompetencies, listReviews } from "@/features/reviews/repo";
 import { summarize } from "./summary";
+import { buildReport } from "@/features/reviews/report";
 
 export { listPeople, isActive } from "./repo";
 
@@ -153,18 +154,62 @@ export async function addEmployee(
   return input.fullName;
 }
 
-/** One person's profile: directory facts plus this cycle's goals and check-ins. */
+/** One person's profile: directory facts, this cycle's goals and check-ins, and their review report. */
 export async function loadProfile(db: DbClient, id: string) {
   const dir = await loadDirectory(db);
   const me = dir.rows.find((r) => r.id === id);
   if (!me) return null;
-  const [goals, checkIns] = dir.cycle ? await Promise.all([listGoals(db, dir.cycle.id, id), listCheckIns(db, dir.cycle.id, id)]) : [[], []];
+  const cycle = dir.cycle;
+  const [goals, checkIns, competencies, reviews, deptReviews, participant] = cycle
+    ? await Promise.all([
+        listGoals(db, cycle.id, id),
+        listCheckIns(db, cycle.id, id),
+        listCompetencies(db),
+        listReviews(db, cycle.id, { employeeId: id }),
+        listReviews(db, cycle.id, { kind: "manager" }),
+        db.from("participants").select("reviewer_id, secondary_reviewer_id").eq("cycle_id", cycle.id).eq("employee_id", id).maybeSingle().then((r) => r.data),
+      ])
+    : [[], [], [], [], [], null];
+
+  const self = reviews.find((r) => r.kind === "self");
+  const managerReview = reviews.find((r) => r.kind === "manager" && r.reviewer_id === participant?.reviewer_id) ?? reviews.find((r) => r.kind === "manager");
+  const submittedScores = (rv: typeof self, key: "competency_id" | "goal_id") =>
+    rv?.status === "submitted" ? new Map(rv.scores.filter((x) => x[key]).map((x) => [x[key]!, x.score])) : new Map<string, number>();
+
+  // Department average of manager competency scores, excluding this person.
+  const deptPeople = new Set(dir.rows.filter((r) => r.department && r.department === me.department && r.id !== id).map((r) => r.id));
+  const team = new Map<string, number>();
+  for (const c of competencies) {
+    const vals = deptReviews.filter((r) => r.status === "submitted" && deptPeople.has(r.employee_id)).flatMap((r) => r.scores.filter((x) => x.competency_id === c.id).map((x) => x.score));
+    if (vals.length) team.set(c.id, vals.reduce((a, b) => a + b, 0) / vals.length);
+  }
+
+  const selfGoals = submittedScores(self, "goal_id");
+  const mgrGoals = submittedScores(managerReview, "goal_id");
+  const report = buildReport({
+    competencies: competencies.map((c) => ({ id: c.id, code: c.code })),
+    self: submittedScores(self, "competency_id"),
+    manager: submittedScores(managerReview, "competency_id"),
+    team,
+    goals: goals.map((g) => ({ id: g.id, title: g.title, status: g.status, selfScore: selfGoals.get(g.id) ?? null, managerScore: mgrGoals.get(g.id) ?? null })),
+  });
+
   return {
-    cycle: dir.cycle,
+    cycle,
     person: me,
     manager: dir.rows.find((r) => r.id === me.managerId) ?? null,
     reports: dir.rows.filter((r) => r.managerId === id && r.active),
-    goals: [...goals].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")),
+    goals: [...goals]
+      .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
+      .map((g) => ({ ...g, selfScore: selfGoals.get(g.id) ?? null, managerScore: mgrGoals.get(g.id) ?? null })),
     checkIns: [...checkIns].sort((a, b) => b.held_on.localeCompare(a.held_on)),
+    review: {
+      selfStatus: self?.status ?? null,
+      managerStatus: managerReview?.status ?? null,
+      reviewerName: managerReview ? (dir.rows.find((r) => r.id === managerReview.reviewer_id)?.name ?? null) : null,
+      selfComment: self?.status === "submitted" ? self.overall_comment : null,
+      managerComment: managerReview?.status === "submitted" ? managerReview.overall_comment : null,
+      ...report,
+    },
   };
 }
