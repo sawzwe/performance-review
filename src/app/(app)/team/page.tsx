@@ -106,7 +106,8 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
                   {r.overdueDays > 0 ? <Badge tone="danger">{t("overdue", { days: r.overdueDays })}</Badge> : r.mine !== "submitted" && <Badge>{t("due", { date: fmtDate(r.deadline, locale) })}</Badge>}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              {/* Phone: actions on their own row so the name isn't squeezed. */}
+              <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
                 {reviewing && !r.selfIn && (remindedToday(r.remindedAt) ? <Badge tone="success">{t("remind.done")}</Badge> : <RemindSelfReview cycleId={q.cycle.id} employeeIds={[r.person.id]} label={t("remind.one")} />)}
                 <PendingLink href={`/team/${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
                   {t(r.mine === "submitted" ? "view" : r.mine === "draft" ? "continue" : "start")}
