@@ -1,5 +1,6 @@
 "use client";
 
+import { navStart } from "@/shared/ui/NavProgress";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { cx } from "@/shared/ui";
@@ -21,6 +22,7 @@ export function UrlSelect({ param, options, current, allLabel, label, className 
           const next = new URLSearchParams(params);
           if (e.target.value) next.set(param, e.target.value);
           else next.delete(param);
+          navStart();
           start(() => router.push(`?${next.toString()}`, { scroll: false }));
         }}
         className={cx("input h-11 min-h-0 w-auto py-0 text-[15px]", pending && "opacity-60", className)}

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import "@fontsource-variable/nunito";
 import "@fontsource/noto-sans-thai/600.css";
 import "@fontsource/noto-sans-thai/800.css";
+import { Suspense } from "react";
 import { NextIntlClientProvider } from "next-intl";
+import { NavProgress } from "@/shared/ui/NavProgress";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 
@@ -18,6 +20,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={locale} className="h-full" suppressHydrationWarning>
       <body className="min-h-full">
+        {/* Top loading bar for every navigation (needs Suspense: it reads the URL's search params). */}
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

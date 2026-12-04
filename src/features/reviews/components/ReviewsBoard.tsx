@@ -1,5 +1,6 @@
 "use client";
 
+import { navStart } from "@/shared/ui/NavProgress";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -92,7 +93,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today }: { cy
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.participantId} tabIndex={0} onClick={() => router.push(`/hr/people/${r.person.id}`)} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && router.push(`/hr/people/${r.person.id}`)} className="cursor-pointer transition-colors hover:bg-sunken focus-visible:bg-sunken">
+              <tr key={r.participantId} tabIndex={0} onClick={() => { navStart(); router.push(`/hr/people/${r.person.id}`); }} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) { navStart(); router.push(`/hr/people/${r.person.id}`); } }} className="cursor-pointer transition-colors hover:bg-sunken focus-visible:bg-sunken">
                 <Td>
                   <span className="flex items-center gap-3">
                     <Avatar name={r.person.name} size={34} />

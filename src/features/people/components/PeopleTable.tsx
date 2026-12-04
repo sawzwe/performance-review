@@ -1,5 +1,6 @@
 "use client";
 
+import { navStart } from "@/shared/ui/NavProgress";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -115,8 +116,8 @@ export function PeopleTable({ rows, today }: { rows: DirectoryRow[]; today: stri
               <tr
                 key={r.id}
                 tabIndex={0}
-                onClick={() => router.push(`/hr/people/${r.id}`)}
-                onKeyDown={(e) => e.key === "Enter" && router.push(`/hr/people/${r.id}`)}
+                onClick={() => { navStart(); router.push(`/hr/people/${r.id}`); }}
+                onKeyDown={(e) => { if (e.key === "Enter") { navStart(); router.push(`/hr/people/${r.id}`); } }}
                 className={cx("cursor-pointer transition-colors hover:bg-sunken focus-visible:bg-sunken", !r.active && "opacity-60")}
               >
                 <Td>
