@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/shared/auth/session";
-import { Avatar, Badge, buttonClass } from "@/shared/ui";
+import { Avatar, Badge, buttonClass, Logo } from "@/shared/ui";
 import { LocaleSwitch } from "@/shared/ui/LocaleSwitch";
 import { NavLink } from "@/shared/ui/NavLink";
 import { env } from "@/shared/config/env";
@@ -48,10 +48,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen gap-4 p-3 sm:p-4">
       <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col rounded-[24px] bg-surface p-4 shadow-card md:flex">
-        <div className="px-2 pt-1">
-          <p className="t-h3 text-brand-ink">{t("app.company")}</p>
-          <p className="t-small text-ink-3">{t("app.product")}</p>
-        </div>
+        <Logo product={t("app.product")} className="px-2 pt-1" />
         <nav className="mt-8 space-y-1.5" aria-label="Modules">
           {modules.map((m) => {
             const dot = <span aria-hidden className="h-3.5 w-3.5 rounded-full shadow-[inset_-1px_-2px_0_rgb(0_0_0/0.12),inset_1px_1px_0_rgb(255_255_255/0.6)]" style={{ background: m.colour }} />;
@@ -101,7 +98,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <div className="mx-auto flex w-full max-w-[1680px] min-w-0 flex-1 flex-col">
         {/* Phones only: the sidebar is hidden, so its controls move to a compact top bar. */}
         <header className="flex items-center justify-between gap-2 px-1 py-1 md:hidden">
-          <p className="t-h3 truncate text-brand-ink">{t("app.company")}</p>
+          <Logo size="sm" />
           <div className="flex items-center gap-2">
             {viewAs && <ViewAsMenu {...viewAs} />}
             <LocaleSwitch />

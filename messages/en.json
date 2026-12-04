@@ -1,17 +1,17 @@
 {
   "app": {
     "product": "Performance Review",
-    "company": "Lotus Ridge",
+    "company": "Ridge",
     "signOut": "Sign out",
     "prototype": "Prototype for the Gofive empeo Product Engineer exam. All people and data are fictional."
   },
   "login": {
     "title": "Sign in",
-    "subtitle": "Performance Review is an internal tool for Lotus Ridge employees.",
+    "subtitle": "Performance Review is an internal tool for Ridge employees.",
     "email": "Work email",
     "password": "Password",
     "submit": "Sign in",
-    "restricted": "Access is restricted to Lotus Ridge employees. If you don't have an account, contact the People team.",
+    "restricted": "Access is restricted to Ridge employees. If you don't have an account, contact the People team.",
     "demoTitle": "Demo access",
     "demoBody": "Use this HR account to explore the prototype. Once inside, use View as to see a manager's or an employee's side.",
     "useDemo": "Use demo account",
@@ -20,7 +20,7 @@
     "missingPassword": "Enter your password.",
     "internal": "Internal use only",
     "noProfile": "Your login isn't linked to an employee record, so you were signed out. Ask the People team to link it.",
-    "tagline": "Goals, check-ins and annual reviews for everyone at Lotus Ridge, in one place."
+    "tagline": "Goals, check-ins and annual reviews for everyone at Ridge, in one place."
   },
   "nav": {
     "performance": "Performance",

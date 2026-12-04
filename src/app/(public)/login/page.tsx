@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { DEMO_ACCOUNT } from "@/features/auth/demo";
 import { env } from "@/shared/config/env";
-import { Badge, ClayArt } from "@/shared/ui";
+import { Badge, ClayArt, Logo } from "@/shared/ui";
 import { LocaleSwitch } from "@/shared/ui/LocaleSwitch";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <div className="grid min-h-screen gap-4 p-3 sm:p-4 lg:grid-cols-[1.05fr_1fr]">
       {/* Left: who this is for. Hidden on small screens so the form comes first. */}
       <aside className="relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-brand-soft p-12 lg:flex">
-        <p className="t-h3 text-brand-ink">{t("app.company")}</p>
+        <Logo product={t("app.product")} />
         <div className="max-w-md">
           <ClayArt variant="hero" className="mb-10" />
           <Badge tone="brand" dot className="bg-surface!">{t("login.internal")}</Badge>
@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {/* Right: sign in */}
       <main className="flex flex-col px-3 py-3 sm:px-8">
         <div className="flex items-center justify-between">
-          <p className="t-h3 text-brand-ink lg:invisible">{t("app.company")}</p>
+          <Logo size="sm" className="lg:invisible" />
           <LocaleSwitch />
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
