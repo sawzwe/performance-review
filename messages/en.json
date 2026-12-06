@@ -506,10 +506,7 @@
     "scaleNote": "Scores are out of 5. Arrows show the change since the last result.",
     "glance": {
       "noCycle": "No review cycle",
-      "published": "Published",
-      "provisional": "Provisional until published",
       "newJoiner": "New joiner, not ranked",
-      "since": "since {cycle}",
       "status": {
         "reviewed": "Reviewed",
         "missing": "Manager review missing",
@@ -521,41 +518,62 @@
       "goalsValue": "{done} of {total} done",
       "oneToOnes": "One-to-ones",
       "oneToOnesValue": "{met} of {due} months",
-      "reviews": "Reviews",
-      "self": {
-        "in": "Self in",
-        "draft": "Self draft",
-        "none": "No self review"
-      },
-      "manager": {
-        "in": "manager in",
-        "draft": "manager draft",
-        "none": "no manager review"
-      },
-      "review": {
-        "manager": "Manager",
-        "self": "Self"
-      }
+      "onTrack": "{n} on track",
+      "atRisk": "{n} at risk",
+      "last": "Last on {date}",
+      "noneYet": "None logged yet",
+      "managerReview": "Manager review",
+      "done": "Done",
+      "notYet": "Not yet",
+      "by": "by {name}"
     },
     "said": {
-      "title": "What was said",
-      "counts": "Counts",
-      "context": "For context",
-      "theManager": "Manager",
-      "noManager": "The manager hasn't written their review yet.",
-      "noSelf": "{name} hasn't written a self review."
+      "title": "What the manager said",
+      "titleNamed": "What {name} said",
+      "noManager": "The manager hasn't written their review yet."
     },
     "tree": {
       "title": "Team",
-      "reportsTo": "Reports to",
       "top": "Top of the company",
       "manages": "{n, plural, one {Manages # person} other {Manages # people}}",
-      "left": "Has left the company"
+      "left": "Has left the company",
+      "more": "Show {n} more",
+      "less": "Show fewer"
     },
-    "history": {
-      "title": "Past results",
-      "none": "No published results yet.",
-      "published": "Published {date}"
+    "growth": {
+      "title": "Growth over the years",
+      "none": "{name} has no published results yet.",
+      "headline": "Since {from}: {a} to {b}",
+      "mid": "Mid {year}",
+      "company": "Company average",
+      "companyValue": "Company average {v}",
+      "soFar": "This cycle so far",
+      "soFarShort": "so far",
+      "aria": "{name}'s results over the years, against the company average",
+      "tableCaption": "{name}'s results by review cycle",
+      "col": {
+        "cycle": "Review",
+        "score": "Score / 5",
+        "rating": "Rating",
+        "change": "Change",
+        "company": "Company avg."
+      }
+    },
+    "standout": {
+      "title": "What stands out",
+      "intro": "From the manager's scores on the company's five competencies.",
+      "waiting": "Shows once the manager review is in.",
+      "strengths": "Strengths",
+      "improve": "To work on",
+      "nextStep": "Next to grow",
+      "noStrengths": "Nothing scored 4 or above yet.",
+      "noImprove": "Everything is at the top of the scale.",
+      "above": "{diff} above the {dept} average",
+      "below": "{diff} below the {dept} average",
+      "level": "Level with the {dept} average",
+      "theTeam": "team",
+      "learn": "Suggested learning",
+      "format": "({format, select, course {course} guide {guide} workshop {workshop} other {{format}}}, {minutes} min)"
     }
   },
   "competency": {
@@ -578,7 +596,8 @@
       "self": "Self (for context)",
       "manager": "Manager (counts)",
       "team": "Team avg.",
-      "teamOf": "{dept} average"
+      "teamOf": "{dept} average",
+      "managerHr": "Manager's score"
     },
     "self": {
       "submitted": "Self review in",
@@ -614,7 +633,8 @@
       "goalLowButDone": "\"{title}\" was delivered but scored only {score}.",
       "noManagerReview": "The manager review isn't in yet, so there's nothing to compare."
     },
-    "countsNote": "Only the manager's ratings count toward the score. The self review is shown for context."
+    "countsNote": "Only the manager's ratings count toward the score. The self review is shown for context.",
+    "titleHr": "Competencies"
   },
   "reviews": {
     "title": "Reviews",

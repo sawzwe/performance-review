@@ -2,171 +2,249 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { fmtDate } from "@/shared/format";
 import { Avatar, Badge, cx, type Tone } from "@/shared/ui";
-import { ScoreOutOf5 } from "./ScoreOutOf5";
 import type { DirectoryRow } from "../service";
+import type { Standout } from "../standout";
 
 const statusTone: Record<string, Tone> = { reviewed: "success", missing: "warning", no_reviewer: "danger", excluded: "neutral", not_in_cycle: "neutral" };
 
 /**
- * The first thing HR sees on a profile: this cycle in one card. The score out of 5 with
- * its change since the last result, then the three things that explain it.
+ * The first thing HR sees on a profile: this cycle in one card. The score out of 5 and
+ * its rating, then three tiles: goals, one-to-ones, and whether the manager has reviewed.
  */
 export async function AtAGlance({
-  cycle,
+  cycleName,
   person,
-  previous,
+  goals,
   oneToOnes,
-  selfStatus,
-  managerStatus,
+  managerReview,
 }: {
-  cycle: { name: string; status: string } | null;
+  cycleName: string | null;
   person: DirectoryRow;
-  previous: { cycle: string; score: number | null } | null;
-  oneToOnes: { met: number; due: number };
-  selfStatus: string | null;
-  managerStatus: string | null;
+  goals: { total: number; done: number; onTrack: number; atRisk: number };
+  oneToOnes: { met: number; due: number; last: string | null };
+  managerReview: { done: boolean; by: string | null };
 }) {
-  const [t, tr] = await Promise.all([getTranslations("people.glance"), getTranslations("rating")]);
+  const [t, tr, locale] = await Promise.all([getTranslations("people.glance"), getTranslations("rating"), getLocale()]);
   const c = person.cycle;
-  const reviewState = (s: string | null) => (s === "submitted" ? "in" : s === "draft" ? "draft" : "none");
-  const tile = (label: string, value: React.ReactNode, tone?: "good" | "warn") => (
+  const tile = (label: string, value: React.ReactNode, sub: React.ReactNode, tone?: "good" | "warn") => (
     <div className="rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
       <p className="t-small text-ink-3">{label}</p>
-      <div className={cx("mt-0.5 text-[17px] leading-tight font-black", tone === "good" ? "text-success" : tone === "warn" ? "text-warning" : "text-ink")}>{value}</div>
+      <p className={cx("mt-0.5 text-[18px] leading-tight font-black", tone === "good" ? "text-success" : tone === "warn" ? "text-warning" : "text-ink")}>{value}</p>
+      {sub && <p className="t-small mt-0.5 text-ink-3">{sub}</p>}
     </div>
   );
-  // Reviews: two short lines (manager first: it's the one that counts).
-  const reviewLine = (who: "manager" | "self", s: string | null) => (
-    <span className={cx("t-small block font-bold", reviewState(s) === "in" ? "text-success" : "text-ink-3")}>
-      {reviewState(s) === "in" ? "✓" : "–"} {t(`review.${who}`)}
-    </span>
-  );
+  const goalSub = [goals.onTrack ? t("onTrack", { n: goals.onTrack }) : null, goals.atRisk ? t("atRisk", { n: goals.atRisk }) : null].filter(Boolean).join(", ");
   return (
     <section aria-labelledby="glance" className="rounded-xl bg-surface p-5 shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="glance" className="t-h3">{cycle?.name ?? t("noCycle")}</h2>
-        {cycle && <Badge tone={cycle.status === "published" ? "success" : "neutral"} dot>{t(cycle.status === "published" ? "published" : "provisional")}</Badge>}
-      </div>
-      <div className="mt-4 grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <h2 id="glance" className="t-h3">{cycleName ?? t("noCycle")}</h2>
+      <div className="mt-4 grid items-center gap-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]">
         <div>
           {c.score !== null ? (
-            <ScoreOutOf5
-              size="lg"
-              score={c.score}
-              label={c.newJoiner ? t("newJoiner") : c.rating ? tr(String(c.rating)) : undefined}
-              previous={previous?.score ?? null}
-              previousLabel={previous ? t("since", { cycle: previous.cycle }) : undefined}
-            />
+            <>
+              <p className="flex items-baseline gap-1.5">
+                <span className="num text-[40px] leading-none font-black text-ink">{c.score.toFixed(2)}</span>
+                <span className="num text-[15px] font-bold text-ink-3">/ 5</span>
+              </p>
+              <p className="t-body mt-1.5 font-extrabold text-ink-2">{c.newJoiner ? t("newJoiner") : c.rating ? tr(String(c.rating)) : ""}</p>
+            </>
           ) : (
             <Badge tone={statusTone[c.status]} dot>{t(`status.${c.status}`)}</Badge>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {tile(t("goals"), c.goalsTotal ? t("goalsValue", { done: c.goalsDone, total: c.goalsTotal }) : "–", c.goalsTotal && c.goalsDone === c.goalsTotal ? "good" : undefined)}
-          {tile(t("oneToOnes"), t("oneToOnesValue", { met: oneToOnes.met, due: oneToOnes.due }), oneToOnes.due - oneToOnes.met >= 3 ? "warn" : undefined)}
-          {tile(t("reviews"), <>{reviewLine("manager", managerStatus)}{reviewLine("self", selfStatus)}</>)}
+        <div className="grid gap-2 sm:grid-cols-3">
+          {tile(
+            t("goals"),
+            goals.total ? t("goalsValue", { done: goals.done, total: goals.total }) : "–",
+            goalSub,
+            goals.total && goals.done === goals.total ? "good" : undefined,
+          )}
+          {tile(
+            t("oneToOnes"),
+            t("oneToOnesValue", { met: oneToOnes.met, due: oneToOnes.due }),
+            oneToOnes.last ? t("last", { date: fmtDate(oneToOnes.last, locale) }) : t("noneYet"),
+            oneToOnes.due - oneToOnes.met >= 3 ? "warn" : undefined,
+          )}
+          {tile(
+            t("managerReview"),
+            managerReview.done ? `✓ ${t("done")}` : t("notYet"),
+            managerReview.by ? t("by", { name: managerReview.by }) : null,
+            managerReview.done ? "good" : "warn",
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-/** The words behind the number: what the manager wrote and what the person wrote. */
-export async function WhatWasSaid({ manager, managerName, self, name }: { manager: string | null; managerName: string | null; self: string | null; name: string }) {
+/** The manager's words behind the number. Only the manager's review counts, so only it is shown. */
+export async function ManagerSaid({ comment, managerName }: { comment: string | null; managerName: string | null }) {
   const t = await getTranslations("people.said");
-  const first = name.split(" ")[0];
-  const quote = (who: string, text: string | null, empty: string, counts: boolean) => (
-    <figure className="m-0 rounded-lg bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
-      <figcaption className="t-small flex flex-wrap items-center gap-2 font-bold text-ink-2">
-        {who}
-        <Badge tone={counts ? "info" : "neutral"}>{t(counts ? "counts" : "context")}</Badge>
-      </figcaption>
-      {text ? <blockquote className="t-body mt-2 text-ink">“{text}”</blockquote> : <p className="t-body mt-2 text-ink-3">{empty}</p>}
-    </figure>
-  );
   return (
     <section aria-labelledby="said" className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 id="said" className="t-h3">{t("title")}</h2>
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        {quote(managerName ?? t("theManager"), manager, t("noManager"), true)}
-        {quote(first, self, t("noSelf", { name: first }), false)}
+      <h2 id="said" className="t-h3">{managerName ? t("titleNamed", { name: managerName }) : t("title")}</h2>
+      {comment ? (
+        <blockquote className="t-body mt-3 border-l-4 border-brand pl-4 text-[17px] leading-relaxed text-ink">“{comment}”</blockquote>
+      ) : (
+        <p className="t-body mt-3 text-ink-3">{t("noManager")}</p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * What stands out, over the company's fixed competencies: strengths on one side and what
+ * to work on on the other, each with the manager's note and the department average.
+ * Things to work on carry learning suggestions from the company's catalogue.
+ */
+export async function Standouts({
+  reviewed,
+  strengths,
+  improve,
+  nextStep,
+  department,
+}: {
+  reviewed: boolean;
+  strengths: Standout[];
+  improve: Standout[];
+  nextStep: boolean;
+  department: string | null;
+}) {
+  const [t, tc] = await Promise.all([getTranslations("people.standout"), getTranslations("competency")]);
+  const vs = (s: Standout) =>
+    s.vsTeam === null ? null : (
+      <span className={cx("num font-extrabold", s.vsTeam >= 0.5 ? "text-success" : s.vsTeam <= -0.5 ? "text-warning" : "text-ink-3")}>
+        {t(s.vsTeam > 0 ? "above" : s.vsTeam < 0 ? "below" : "level", { diff: Math.abs(s.vsTeam).toFixed(1), dept: department ?? t("theTeam") })}
+      </span>
+    );
+  const item = (s: Standout, learn: boolean) => (
+    <li key={s.code} className="rounded-lg bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <p className="text-[15px] font-extrabold text-ink">{tc(s.code)}</p>
+        <p className="t-small text-ink-2">
+          <span className="num text-[15px] font-black text-ink">{s.manager}</span> / 5
+        </p>
       </div>
+      <p className="t-small mt-0.5">{vs(s)}</p>
+      {s.note && <p className="t-body mt-2 text-ink-2">“{s.note}”</p>}
+      {learn && s.learning.length > 0 && (
+        <div className="mt-3">
+          <p className="t-small font-bold text-ink-3">{t("learn")}</p>
+          <ul className="mt-1 space-y-1">
+            {s.learning.map((l) => (
+              <li key={l.title} className="t-small flex items-baseline gap-2 text-ink-2">
+                <span aria-hidden className="text-brand-ink">▸</span>
+                <span>
+                  <span className="font-bold text-ink">{l.title}</span> {t("format", { format: l.format, minutes: l.minutes })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </li>
+  );
+  return (
+    <section aria-labelledby="standout" className="rounded-xl bg-surface p-5 shadow-card">
+      <h2 id="standout" className="t-h3">{t("title")}</h2>
+      <p className="t-small mt-1 text-ink-3">{t("intro")}</p>
+      {!reviewed ? (
+        <p className="t-body mt-4 text-ink-3">{t("waiting")}</p>
+      ) : (
+        <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <div>
+            <h3 className="t-small mb-2 flex items-center gap-2 font-extrabold text-success">
+              <span aria-hidden>↑</span>
+              {t("strengths")}
+            </h3>
+            {strengths.length ? <ul className="space-y-2">{strengths.map((s) => item(s, false))}</ul> : <p className="t-body text-ink-3">{t("noStrengths")}</p>}
+          </div>
+          <div>
+            <h3 className="t-small mb-2 flex items-center gap-2 font-extrabold text-warning">
+              <span aria-hidden>→</span>
+              {nextStep ? t("nextStep") : t("improve")}
+            </h3>
+            {improve.length ? <ul className="space-y-2">{improve.map((s) => item(s, true))}</ul> : <p className="t-body text-ink-3">{t("noImprove")}</p>}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
 type Node = { id: string; name: string; title: string; active?: boolean };
 
-/** Who they report to, them, and who reports to them: a small org tree. Every box opens that person. */
+/** How many report avatars to show before folding the rest behind "+N". */
+const SHOW = 12;
+
+/**
+ * Who they report to, them, and the people they manage, drawn as a small tree of
+ * avatars. Scales to big teams: the first dozen show, the rest fold behind "+N".
+ * Every avatar opens that person.
+ */
 export async function TeamTree({ manager, person, reports }: { manager: Node | null; person: Node; reports: Node[] }) {
   const t = await getTranslations("people.tree");
-  const box = (n: Node, me = false) => {
+  const first = (n: string) => n.split(" ")[0];
+  const node = (n: Node, size: number, me = false) => {
     const inner = (
-      <span className={cx("flex items-center gap-2.5 rounded-lg px-3 py-2.5", me ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--color-brand)]" : "bg-surface shadow-[inset_0_0_0_2px_var(--color-line)] hover:shadow-[inset_0_0_0_2px_var(--color-line-strong)]")}>
-        <Avatar name={n.name} size={30} />
-        <span className="min-w-0">
-          <span className="block truncate text-[14px] font-extrabold">{n.name}</span>
-          <span className="t-small block truncate text-ink-3">{n.active === false ? t("left") : n.title}</span>
+      <span className="flex flex-col items-center gap-1 text-center">
+        <span className={cx("rounded-full", me ? "shadow-[0_0_0_3px_var(--color-surface),0_0_0_5px_var(--color-brand)]" : "")}>
+          <Avatar name={n.name} size={size} />
         </span>
+        <span className={cx("block max-w-full truncate leading-tight", me ? "text-[14px] font-black" : "text-[12px] font-bold text-ink-2")}>{me ? n.name : first(n.name)}</span>
+        {me && <span className="t-small block text-ink-3">{n.title}</span>}
       </span>
     );
-    return me ? <div aria-current="true">{inner}</div> : <Link href={`/hr/people/${n.id}`} className="block">{inner}</Link>;
+    return me ? (
+      <div aria-current="true">{inner}</div>
+    ) : (
+      <Link href={`/hr/people/${n.id}`} title={`${n.name}, ${n.active === false ? t("left") : n.title}`} className="block rounded-lg p-1 hover:bg-sunken">
+        {inner}
+      </Link>
+    );
   };
-  const line = <span aria-hidden className="mx-auto block h-4 w-0.5 bg-line-strong" />;
+  const stem = <span aria-hidden className="mx-auto block h-5 w-0.5 bg-line-strong" />;
+  const grid = (list: Node[]) => (
+    <ul className="grid grid-cols-4 gap-1">
+      {list.map((r) => (
+        <li key={r.id} className="min-w-0">{node(r, 36)}</li>
+      ))}
+    </ul>
+  );
+  const shown = reports.slice(0, SHOW);
+  const rest = reports.slice(SHOW);
   return (
     <section aria-labelledby="tree" className="rounded-xl bg-surface p-5 shadow-card">
       <h2 id="tree" className="t-h3">{t("title")}</h2>
       <div className="mt-4">
         {manager ? (
           <>
-            <p className="t-small mb-1.5 text-ink-3">{t("reportsTo")}</p>
-            {box(manager)}
-            {line}
+            <div className="mx-auto w-24">{node(manager, 40)}</div>
+            {stem}
           </>
         ) : (
-          <p className="t-small mb-2 text-ink-3">{t("top")}</p>
+          <p className="t-small mb-2 text-center text-ink-3">{t("top")}</p>
         )}
-        {box(person, true)}
+        {node(person, 56, true)}
         {reports.length > 0 && (
           <>
-            {line}
-            <p className="t-small mb-1.5 text-ink-3">{t("manages", { n: reports.length })}</p>
-            {/* The branch: a rail on the left with a tick to each report. */}
-            <ul className="space-y-2 border-l-2 border-line-strong pl-3">
-              {reports.map((r) => (
-                <li key={r.id} className="relative before:absolute before:top-1/2 before:-left-3 before:h-0.5 before:w-3 before:bg-line-strong">
-                  {box(r)}
-                </li>
-              ))}
-            </ul>
+            {stem}
+            {/* The branch: one line out to the whole group they manage. */}
+            <div className="rounded-xl p-2 shadow-[inset_0_0_0_2px_var(--color-line-strong)]">
+              <p className="t-small mb-1.5 text-center text-ink-3">{t("manages", { n: reports.length })}</p>
+              {grid(shown)}
+              {rest.length > 0 && (
+                <details className="group mt-1">
+                  <summary className="t-small cursor-pointer list-none rounded-lg py-1.5 text-center font-extrabold text-brand-ink hover:bg-sunken">
+                    <span className="group-open:hidden">{t("more", { n: rest.length })}</span>
+                    <span className="hidden group-open:inline">{t("less")}</span>
+                  </summary>
+                  <div className="mt-1">{grid(rest)}</div>
+                </details>
+              )}
+            </div>
           </>
         )}
       </div>
-    </section>
-  );
-}
-
-/** Published results, newest first, each with its change from the one before. */
-export async function PastResults({ past }: { past: { cycle: string; score: number | null; rating: number | null; publishedAt?: string | null }[] }) {
-  const [t, tr, locale] = await Promise.all([getTranslations("people.history"), getTranslations("rating"), getLocale()]);
-  return (
-    <section aria-labelledby="history" className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 id="history" className="t-h3">{t("title")}</h2>
-      {past.length === 0 ? (
-        <p className="t-body mt-3 text-ink-3">{t("none")}</p>
-      ) : (
-        <ol className="mt-3 space-y-3">
-          {past.map((r, i) => (
-            <li key={r.cycle} className="rounded-lg p-3.5 shadow-[inset_0_0_0_2px_var(--color-line)]">
-              <p className="font-extrabold">{r.cycle}</p>
-              {r.publishedAt && <p className="t-small text-ink-3">{t("published", { date: fmtDate(r.publishedAt, locale) })}</p>}
-              <div className="mt-2">
-                {r.score !== null ? <ScoreOutOf5 size="sm" score={r.score} label={r.rating ? tr(String(r.rating)) : undefined} previous={past[i + 1]?.score ?? null} /> : <p className="t-small text-ink-3">–</p>}
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
     </section>
   );
 }

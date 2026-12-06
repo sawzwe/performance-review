@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { journey } from "../src/features/goals/journey";
 import { monthStrip } from "../src/features/check-ins/cadence";
+import { standouts } from "../src/features/people/standout";
 
 const g = (approval: "proposed" | "agreed" | "changes_requested", id = "g") => ({ id, approval, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
 const base = { cycleStatus: "active", inCycle: true, goals: [], selfStatus: null, hasResult: false, daysSinceOneToOne: null } as const;
@@ -72,5 +73,29 @@ describe("goal timing", () => {
   });
   it("no due date, no marker", () => {
     expect(goalTiming({ start: null, due: null, done: null, today: "2026-12-04" }).kind).toBe("noDue");
+  });
+});
+
+describe("standouts", () => {
+  const c = (code: string, manager: number | null, team: number | null = 3.5) => ({ code, manager, team, note: null, learning: [] });
+
+  it("picks up to two strengths (4+) and two things to work on (3 or less)", () => {
+    const r = standouts([c("OWN", 5), c("COL", 4, 3), c("COM", 2), c("PRB", 3), c("LRN", 4, 4.5)]);
+    expect(r.strengths.map((s) => s.code)).toEqual(["OWN", "COL"]);
+    expect(r.improve.map((s) => s.code)).toEqual(["COM", "PRB"]);
+    expect(r.nextStep).toBe(false);
+    expect(r.strengths[1].vsTeam).toBe(1);
+  });
+
+  it("when nothing is 3 or less, the lowest non-strength becomes the next step", () => {
+    const r = standouts([c("OWN", 5), c("COL", 5), c("COM", 4), c("PRB", 4, 4.2), c("LRN", 5)]);
+    expect(r.strengths.map((s) => s.code)).toEqual(["OWN", "COL"]);
+    expect(r.improve.map((s) => s.code)).toEqual(["PRB"]);
+    expect(r.nextStep).toBe(true);
+  });
+
+  it("shows nothing before the manager review is in", () => {
+    const r = standouts([c("OWN", null), c("COL", null)]);
+    expect(r).toEqual({ reviewed: false, strengths: [], improve: [], nextStep: false });
   });
 });

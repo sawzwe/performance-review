@@ -18,7 +18,10 @@ export async function GoalRows({
   canEdit,
   add,
   today,
+  title,
 }: {
+  /** Heading override (HR sees "Goals", not "My goals"). */
+  title?: string;
   goals: Goal[];
   manager: string;
   canEdit: boolean;
@@ -35,7 +38,7 @@ export async function GoalRows({
   return (
     <section aria-labelledby="my-goals" className="rounded-xl bg-surface p-5 shadow-card">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="my-goals" className="t-h3">{t("title")}</h2>
+        <h2 id="my-goals" className="t-h3">{title ?? t("title")}</h2>
         {agreed.length > 0 ? <p className="t-small font-bold text-ink-2">{t("doneOf", { done, total: agreed.length })}</p> : add && <AddGoalDialog {...add} variant="primary" size="md" />}
       </div>
 

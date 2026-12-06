@@ -8,7 +8,7 @@ import type { DbClient } from "@/shared/supabase/server";
 import type { Cycle } from "@/features/cycles/repo";
 import { listGoals } from "@/features/goals/repo";
 import { listCheckIns } from "@/features/check-ins/repo";
-import { listCompetencies, listReviews } from "@/features/reviews/repo";
+import { listCompetencies, listLearning, listReviews } from "@/features/reviews/repo";
 import { summarize } from "./summary";
 import { buildReport } from "@/features/reviews/report";
 
@@ -161,6 +161,10 @@ export async function loadProfile(db: DbClient, id: string) {
   const me = dir.rows.find((r) => r.id === id);
   if (!me) return null;
   const cycle = dir.cycle;
+  const [allResults, learning] = await Promise.all([
+    db.from("results").select("employee_id, final_score, rating, cycles(id, name, period_end, status)").then((r) => r.data ?? []),
+    listLearning(db),
+  ]);
   const [goals, checkIns, competencies, reviews, deptReviews, participant] = cycle
     ? await Promise.all([
         listGoals(db, cycle.id, id),
@@ -195,9 +199,47 @@ export async function loadProfile(db: DbClient, id: string) {
     goals: goals.map((g) => ({ id: g.id, title: g.title, status: g.status, selfScore: selfGoals.get(g.id) ?? null, managerScore: mgrGoals.get(g.id) ?? null })),
   });
 
+  // Growth: every published result in order, with the company average of that cycle for context.
+  type C = { id: string; name: string; period_end: string; status: string };
+  const byCycle = new Map<string, { cycle: C; scores: number[]; mine: number | null; rating: number | null }>();
+  for (const r of allResults) {
+    const c = r.cycles as unknown as C | null;
+    if (!c || c.status !== "published" || r.final_score === null) continue;
+    const e = byCycle.get(c.id) ?? { cycle: c, scores: [], mine: null, rating: null };
+    e.scores.push(Number(r.final_score));
+    if (r.employee_id === id) {
+      e.mine = Number(r.final_score);
+      e.rating = r.rating;
+    }
+    byCycle.set(c.id, e);
+  }
+  const growth: GrowthPoint[] = [...byCycle.values()]
+    .filter((e) => e.mine !== null)
+    .sort((a, b) => a.cycle.period_end.localeCompare(b.cycle.period_end))
+    .map((e) => ({ cycle: e.cycle.name, end: e.cycle.period_end, score: e.mine!, rating: e.rating, company: Math.round((e.scores.reduce((a, b) => a + b, 0) / e.scores.length) * 100) / 100, current: false }));
+  if (cycle && me.cycle.score !== null && !growth.some((g) => g.cycle === cycle.name)) {
+    growth.push({ cycle: cycle.name, end: cycle.period_end, score: me.cycle.score, rating: me.cycle.rating, company: null, current: true });
+  }
+
+  // Each company competency as the manager scored it, with their note, the department
+  // average, and what to learn for it. Feeds "strengths" and "to work on".
+  const mgrNotes = new Map((managerReview?.status === "submitted" ? managerReview.scores : []).filter((x) => x.competency_id).map((x) => [x.competency_id!, x.comment]));
+  const competencyView = competencies.map((c) => {
+    const axis = report.axes.find((a) => a.code === c.code);
+    return {
+      code: c.code,
+      manager: axis?.manager ?? null,
+      team: axis?.team ?? null,
+      note: mgrNotes.get(c.id) ?? null,
+      learning: learning.filter((l) => l.competency_id === c.id).map((l) => ({ title: l.title, format: l.format, minutes: l.minutes })),
+    };
+  });
+
   return {
     cycle,
     person: me,
+    growth,
+    competencies: competencyView,
     manager: dir.rows.find((r) => r.id === me.managerId) ?? null,
     reports: dir.rows.filter((r) => r.managerId === id && r.active),
     goals: [...goals]
@@ -227,6 +269,9 @@ export async function loadProfile(db: DbClient, id: string) {
     },
   };
 }
+
+/** One point on a person's growth line: a published result, or this cycle's score so far (current). */
+export type GrowthPoint = { cycle: string; end: string; score: number; rating: number | null; company: number | null; current: boolean };
 
 /** What a published result stores for the employee (shape differs a little between cycles). */
 export type ResultDetails = {
