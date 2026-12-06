@@ -25,9 +25,9 @@ export async function AtAGlance({
   person: DirectoryRow;
   goals: { total: number; done: number; onTrack: number; atRisk: number };
   oneToOnes: { met: number; due: number; last: string | null };
-  managerReview: { done: boolean; by: string | null };
+  managerReview: { done: boolean; by: string | null; potential: number | null };
 }) {
-  const [t, tr, locale] = await Promise.all([getTranslations("people.glance"), getTranslations("rating"), getLocale()]);
+  const [t, tr, tp, locale] = await Promise.all([getTranslations("people.glance"), getTranslations("rating"), getTranslations("form.potential.level"), getLocale()]);
   const c = person.cycle;
   // Stats as plain columns split by thin lines: no boxes inside the card.
   const tile = (label: string, value: React.ReactNode, sub: React.ReactNode, tone?: "good" | "warn") => (
@@ -70,7 +70,10 @@ export async function AtAGlance({
           {tile(
             t("managerReview"),
             managerReview.done ? `✓ ${t("done")}` : t("notYet"),
-            managerReview.by ? t("by", { name: managerReview.by }) : null,
+            <>
+              {managerReview.by && <span className="block">{t("by", { name: managerReview.by })}</span>}
+              {managerReview.potential && <span className="block font-bold text-ink-2">{t("potential", { level: tp(`${managerReview.potential}.name`) })}</span>}
+            </>,
             managerReview.done ? "good" : "warn",
           )}
       </div>

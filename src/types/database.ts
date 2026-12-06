@@ -122,8 +122,8 @@ export type Database = {
         Relationships: Rel;
       };
       reviews: {
-        Row: { cycle_id: string; employee_id: string; id: string; kind: ReviewKind; overall_comment: string | null; reviewer_id: string; status: ReviewStatus; submitted_at: string | null; updated_at: string };
-        Insert: { cycle_id: string; employee_id: string; id?: string; kind: ReviewKind; overall_comment?: string | null; reviewer_id: string; status?: ReviewStatus; submitted_at?: string | null; updated_at?: string };
+        Row: { cycle_id: string; employee_id: string; id: string; kind: ReviewKind; overall_comment: string | null; potential: number | null; reviewer_id: string; status: ReviewStatus; submitted_at: string | null; updated_at: string };
+        Insert: { cycle_id: string; employee_id: string; id?: string; kind: ReviewKind; overall_comment?: string | null; potential?: number | null; reviewer_id: string; status?: ReviewStatus; submitted_at?: string | null; updated_at?: string };
         Update: Partial<Database["public"]["Tables"]["reviews"]["Insert"]>;
         Relationships: Rel;
       };
@@ -135,6 +135,7 @@ export type Database = {
         Args: { p_bias_threshold?: number; p_goal_weight?: number; p_min_reviews_for_flag?: number; p_min_tenure_days?: number; p_name: string; p_period_end: string; p_period_start: string; p_review_deadline: string };
         Returns: string;
       };
+      person_history: { Args: { p_employee: string }; Returns: { cycle_name: string; final_score: number; period_end: string; rating: number }[] };
       peer_summary: { Args: { p_cycle: string; p_employee: string }; Returns: { answers: number; avg_score: number; competency_id: string }[] };
       my_rating_pattern: { Args: { p_cycle: string }; Returns: { company_avg: number; company_reviews: number; my_avg: number; my_reviews: number }[] };
       publish_cycle: { Args: { p_cycle: string; p_results: Json }; Returns: number };

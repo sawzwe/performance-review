@@ -50,6 +50,7 @@ async function Dashboard({ f }: { f: Filters }) {
   };
   const boxHref = (x: { box?: Box | null; person?: string | null }) => link({ box: x.box ?? null, person: x.person ?? null });
   const unplaced = d.unplaced.missingReview + d.unplaced.needsReviewer;
+  const noPotential = d.placed.filter((p) => !p.potential).length;
 
   return (
     <div className="fade-in space-y-6">
@@ -75,7 +76,7 @@ async function Dashboard({ f }: { f: Filters }) {
             <div className="mt-4">
               <RatingScatter people={d.placed} box={f.box} person={f.person} hrefFor={boxHref} />
             </div>
-            {(unplaced > 0 || d.pendingDecisions > 0) && (
+            {(unplaced > 0 || noPotential > 0 || d.pendingDecisions > 0) && (
               <div className="mt-3">
                 <Notice
                   tone="info"
@@ -87,6 +88,7 @@ async function Dashboard({ f }: { f: Filters }) {
                 >
                   {[
                     unplaced > 0 ? t("scatter.unplaced", { n: unplaced, missing: d.unplaced.missingReview, noReviewer: d.unplaced.needsReviewer }) : null,
+                    noPotential > 0 ? t("scatter.noPotential", { n: noPotential }) : null,
                     d.pendingDecisions > 0 ? t("scatter.pending", { n: d.pendingDecisions }) : null,
                   ]
                     .filter(Boolean)

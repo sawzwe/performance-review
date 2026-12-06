@@ -6,6 +6,7 @@ import { PendingContext, SubmitButton, useFormAction } from "@/shared/ui/forms";
 import { saveReviewAction } from "../actions";
 import { SERIES_COLORS } from "../colors";
 import type { ReviewFormData } from "../service";
+import { PotentialPicker } from "./PotentialPicker";
 
 const goalTone: Record<string, Tone> = { done: "success", on_track: "info", at_risk: "warning", blocked: "danger", missed: "danger", not_started: "neutral" };
 
@@ -120,6 +121,8 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
             ))}
           </ul>
         </section>
+
+        {data.kind === "manager" && data.evidence && <PotentialPicker evidence={data.evidence} value={data.potential} disabled={ro} />}
 
         <section className="rounded-xl bg-surface p-5 shadow-card">
           <label className="block space-y-2">

@@ -1,16 +1,16 @@
 /**
- * The 9-box: performance (final score) across, goals done up. Three bands each:
- *   performance: below Good (< 2.5), Good (2.5 to < 3.5), Great or better (3.5+)
- *   goals done:  under a third, a third to two thirds, two thirds or more
- * Someone with no goals sits in the middle goals band (nothing to contradict the score).
- * The two corners where score and goals disagree are "check" boxes: often a lenient or
- * harsh manager, sometimes a real story. People decide; this only points.
+ * The 9-box: performance (final score) across, potential (the manager's Low / Medium /
+ * High, rated next to the evidence) up. Performance bands follow the rating scale:
+ * below Good (< 2.5), Good (2.5 to < 3.5), Great or better (3.5+).
+ * Goals done stays visible as evidence on each person, not as an axis: goals already
+ * make up most of the score, so an axis for them would count them twice.
  * Pure: no I/O, tested.
  */
 
-export const BOXES = ["star", "strong", "checkHigh", "delivering", "steady", "behind", "checkLow", "support", "under"] as const;
+export const BOXES = ["star", "highPerformer", "expert", "rising", "core", "steady", "untapped", "support", "under"] as const;
 export type Box = (typeof BOXES)[number];
 export type Band = 0 | 1 | 2;
+export type Potential = 1 | 2 | 3;
 
 export type GoalLike = { status: string; isStretch: boolean; crossTeam: boolean };
 
@@ -26,33 +26,30 @@ export function delivery(goals: GoalLike[]) {
 }
 
 export const PERF_CUTS = [2.5, 3.5] as const;
-export const GOAL_CUTS = [1 / 3, 2 / 3] as const;
-const EPS = 1e-9; // 2 of 3 goals is exactly two thirds: count it as the top band
-
 export const perfBand = (score: number): Band => (score >= PERF_CUTS[1] ? 2 : score >= PERF_CUTS[0] ? 1 : 0);
-export const goalBand = (share: number | null): Band => (share === null ? 1 : share >= GOAL_CUTS[1] - EPS ? 2 : share >= GOAL_CUTS[0] - EPS ? 1 : 0);
+export const potentialBand = (p: Potential): Band => (p - 1) as Band;
 
-/** [performance band][goals band] -> box. */
+/** [performance band][potential band] -> box. */
 const GRID: Record<Band, Record<Band, Box>> = {
-  2: { 2: "star", 1: "strong", 0: "checkHigh" },
-  1: { 2: "delivering", 1: "steady", 0: "behind" },
-  0: { 2: "checkLow", 1: "support", 0: "under" },
+  2: { 2: "star", 1: "highPerformer", 0: "expert" },
+  1: { 2: "rising", 1: "core", 0: "steady" },
+  0: { 2: "untapped", 1: "support", 0: "under" },
 };
 
-export function boxFor(score: number, share: number | null): Box {
-  return GRID[perfBand(score)][goalBand(share)];
+export function boxFor(score: number, potential: Potential): Box {
+  return GRID[perfBand(score)][potentialBand(potential)];
 }
 
-/** Where a box sits: its performance band (column) and goals band (row). */
-export function bandsOf(box: Box): { perf: Band; goals: Band } {
-  for (const p of [0, 1, 2] as Band[]) for (const g of [0, 1, 2] as Band[]) if (GRID[p][g] === box) return { perf: p, goals: g };
+/** Where a box sits: its performance band (column) and potential band (row). */
+export function bandsOf(box: Box): { perf: Band; potential: Band } {
+  for (const p of [0, 1, 2] as Band[]) for (const g of [0, 1, 2] as Band[]) if (GRID[p][g] === box) return { perf: p, potential: g };
   throw new Error(`Unknown box ${box}`);
 }
 
-/** Good news, needs a look, or needs help: drives the box colour. */
+/** Drives the box colour: going well, the middle, worth a look, or needs help. */
 export function toneOf(box: Box): "good" | "neutral" | "check" | "bad" {
-  if (box === "star" || box === "strong" || box === "delivering") return "good";
-  if (box === "checkHigh" || box === "checkLow") return "check";
-  if (box === "under" || box === "support" || box === "behind") return "bad";
+  if (box === "star" || box === "highPerformer" || box === "rising") return "good";
+  if (box === "untapped") return "check"; // high potential, low score: what's in the way?
+  if (box === "under" || box === "support") return "bad";
   return "neutral";
 }

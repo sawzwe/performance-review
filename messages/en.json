@@ -271,58 +271,23 @@
       "tooltip": "{count} people, {pct}% (guide {guide}%)"
     },
     "scatter": {
-      "title": "Performance vs goals",
-      "hint": "A 9-box. Across: final score (below 2.5, 2.5 to 3.5, 3.5 and up). Up: share of goals done (under a third, a third to two thirds, two thirds and up). Click a box or a person.",
+      "title": "Performance vs potential",
+      "hint": "A 9-box. Across: final score (below 2.5, 2.5 to 3.5, 3.5 and up). Up: potential, rated by the manager next to the evidence. Click a box or a person.",
       "unplaced": "{n} people aren't on the chart yet ({missing} reviews missing, {noReviewer} without a reviewer).",
       "pending": "{n} suggested score changes still need an HR decision, so some dots may still move.",
-      "review": "Resolve on the fairness board"
+      "review": "Resolve on the fairness board",
+      "noPotential": "{n, plural, one {# person has} other {# people have}} no potential rating yet."
     },
     "box": {
-      "star": {
-        "name": "Stars",
-        "meaning": "Great score and two thirds or more of goals done. Ready for more scope or promotion."
-      },
-      "strong": {
-        "name": "Strong",
-        "meaning": "Great score, some goals still open. Check what's in the way."
-      },
-      "checkHigh": {
-        "name": "Check: rated high",
-        "meaning": "Great score but few goals done. Often a lenient manager; talk to them before results go out."
-      },
-      "delivering": {
-        "name": "Delivering",
-        "meaning": "Good score and most goals done. Could be underrated; worth a look."
-      },
-      "steady": {
-        "name": "Steady",
-        "meaning": "Good score, about half the goals done. Doing the job."
-      },
-      "behind": {
-        "name": "Behind on goals",
-        "meaning": "Good score but few goals done. Agree priorities and support."
-      },
-      "checkLow": {
-        "name": "Check: rated low",
-        "meaning": "Low score although most goals are done. Often a harsh manager; talk to them before results go out."
-      },
-      "support": {
-        "name": "Needs support",
-        "meaning": "Low score, some goals done. Agree a support plan."
-      },
-      "under": {
-        "name": "Underperforming",
-        "meaning": "Low score and few goals done. Agree a clear improvement plan."
-      },
       "all": {
         "name": "Everyone",
         "meaning": "Everyone with a final score, highest first. Click a box to see who's in it."
       },
       "showAll": "Show everyone",
       "xAxis": "Performance (final score)",
-      "yAxis": "Goals done",
-      "aria": "9-box of {n} people by final score and share of goals done",
-      "dot": "{name}: score {score}, {done} of {total} goals done",
+      "yAxis": "Potential (manager's view)",
+      "aria": "9-box of {n} people by final score and potential",
+      "dot": "{name}: score {score}, potential {potential}",
       "badge": {
         "stretch": "Stretch goal in progress",
         "stretchDone": "Stretch goal done",
@@ -332,9 +297,52 @@
       },
       "empty": "No one here.",
       "why": {
-        "default": "Score {score}, {done} of {total} goals done: {box}.",
-        "noGoals": "Rated {score}. No goals were set, so there is nothing to check it against."
-      }
+        "default": "Score {score}, potential {potential}, {done} of {total} goals done: {box}.",
+        "noGoals": "Score {score}, potential {potential}, no goals set: {box}.",
+        "noPotential": "Score {score}. Potential not rated yet (manager review not in)."
+      },
+      "star": {
+        "name": "Stars",
+        "meaning": "Great score and high potential. Ready for a bigger role; keep them stretched."
+      },
+      "highPerformer": {
+        "name": "High performers",
+        "meaning": "Great score, medium potential. Growing within the role; give them more scope."
+      },
+      "expert": {
+        "name": "Trusted experts",
+        "meaning": "Great score, low potential. Strong where they are; recognise and keep them."
+      },
+      "rising": {
+        "name": "Rising",
+        "meaning": "Good score, high potential. Invest in them: coaching, stretch goals."
+      },
+      "core": {
+        "name": "Core",
+        "meaning": "Good score, medium potential. The steady middle of the team."
+      },
+      "steady": {
+        "name": "Steady",
+        "meaning": "Good score, low potential. Doing the job; keep it that way."
+      },
+      "untapped": {
+        "name": "Held back",
+        "meaning": "Low score but high potential. Find out what's in the way: role, manager, blockers."
+      },
+      "support": {
+        "name": "Needs support",
+        "meaning": "Low score, medium potential. Agree a support plan."
+      },
+      "under": {
+        "name": "Underperforming",
+        "meaning": "Low score, low potential. Agree a clear improvement plan."
+      },
+      "potential": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High"
+      },
+      "more": "{n} more: click to see everyone in this box"
     }
   },
   "people": {
@@ -495,7 +503,8 @@
       "managerReview": "Manager review",
       "done": "Done",
       "notYet": "Not yet",
-      "by": "by {name}"
+      "by": "by {name}",
+      "potential": "Potential: {level}"
     },
     "tree": {
       "title": "Team",
@@ -745,7 +754,45 @@
     "competenciesPeer": "How they work with you",
     "overallPeer": "One thing they do well, and one thing they could do better",
     "peerTitle": "Peer review of {name}",
-    "peersView": "Peers: {avg} on average ({n} answers, anonymous)"
+    "peersView": "Peers: {avg} on average ({n} answers, anonymous)",
+    "potential": {
+      "title": "Potential",
+      "intro": "How far could they grow? This doesn't change their score. It places them on HR's 9-box and is discussed in calibration.",
+      "history": "Results over the years",
+      "up": "up {n}",
+      "down": "down {n}",
+      "flat": "about the same",
+      "noHistory": "No past results yet",
+      "goals": "Goals this year",
+      "goalsDone": "{done} of {total} done",
+      "stretchDone": "Finished a stretch goal",
+      "stretchTaken": "Took on a stretch goal",
+      "crossTeam": "{n, plural, one {# cross-team goal} other {# cross-team goals}}",
+      "learning": "Learning & growth",
+      "learningSelf": "Their own score: {n}",
+      "learningPeers": "Peers' average: {n}",
+      "noAnswers": "No answers yet",
+      "peers": "What peers see",
+      "peersAvg": "Average across all competencies: {n}",
+      "noPeers": "Not enough peer answers yet",
+      "fair": "Judge on what they've shown, not on tenure, age or how well you get on. You'll explain it in calibration.",
+      "needed": "Pick their potential (Low, Medium or High) before submitting.",
+      "level": {
+        "1": {
+          "name": "Low",
+          "meaning": "Strong where they are; best to grow within the current role."
+        },
+        "2": {
+          "name": "Medium",
+          "meaning": "Can take on more within the role in the next year."
+        },
+        "3": {
+          "name": "High",
+          "meaning": "Ready for a bigger role or much more scope within a year."
+        }
+      },
+      "mid": "Mid {year}"
+    }
   },
   "team": {
     "title": "My team",

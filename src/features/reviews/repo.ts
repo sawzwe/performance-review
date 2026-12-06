@@ -31,8 +31,9 @@ export async function createReview(db: DbClient, row: { cycle_id: string; employ
   return data.id;
 }
 
-export async function updateReviewComment(db: DbClient, id: string, overall: string | null) {
-  const { error, count } = await db.from("reviews").update({ overall_comment: overall, updated_at: new Date().toISOString() }, { count: "exact" }).eq("id", id);
+export async function updateReviewComment(db: DbClient, id: string, overall: string | null, potential?: number | null) {
+  const row = { overall_comment: overall, updated_at: new Date().toISOString(), ...(potential !== undefined ? { potential } : {}) };
+  const { error, count } = await db.from("reviews").update(row, { count: "exact" }).eq("id", id);
   if (error) throw new Error(error.message);
   if (!count) throw new Error("This review is locked");
 }

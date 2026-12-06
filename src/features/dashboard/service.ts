@@ -4,7 +4,7 @@ import { getCurrentCycle } from "@/features/cycles/repo";
 import { listCheckIns } from "@/features/check-ins/repo";
 import { computeCycleFairness } from "@/features/fairness/service";
 import { GUIDE_SHARE, RATING_LABELS } from "@/features/fairness/engine";
-import { boxFor, delivery, type Box } from "./zones";
+import { boxFor, delivery, type Box, type Potential } from "./zones";
 
 export type Placed = {
   id: string;
@@ -15,7 +15,8 @@ export type Placed = {
   rating: number;
   adjusted: boolean;
   rankable: boolean;
-  box: Box;
+  potential: Potential | null; // the manager's call; null until their review is in
+  box: Box | null;
   goals: ReturnType<typeof delivery>;
 };
 
@@ -64,6 +65,8 @@ export async function loadHrDashboard(db: DbClient, opts: { department?: string 
     if (e.status === "needs_reviewer") needsReviewer++;
     if (e.finalScore === null || e.rating === null) continue;
     const p = f.people.get(e.employeeId)!;
+    const part = f.participants.find((x) => x.employee_id === e.employeeId);
+    const pot = (f.managerReviews.find((r) => r.employee_id === e.employeeId && r.reviewer_id === part?.reviewer_id && r.status === "submitted")?.potential ?? null) as Potential | null;
     const goals = delivery(f.goals.filter((g) => g.employee_id === e.employeeId).map((g) => ({ status: g.status, isStretch: g.is_stretch, crossTeam: g.cross_team })));
     placed.push({
       id: p.id,
@@ -74,7 +77,8 @@ export async function loadHrDashboard(db: DbClient, opts: { department?: string 
       rating: e.rating,
       adjusted: e.rawScore !== null && Math.abs(e.finalScore - e.rawScore) >= 0.1,
       rankable: e.rankable,
-      box: boxFor(e.finalScore, goals.share),
+      potential: pot,
+      box: pot ? boxFor(e.finalScore, pot) : null,
       goals,
     });
   }

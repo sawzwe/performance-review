@@ -172,6 +172,28 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
   // Managers see the anonymous peer average per competency (only once 2+ peers answered).
   const peerRows = opts.kind === "manager" ? ((await db.rpc("peer_summary", { p_cycle: cycle.id, p_employee: opts.employeeId })).data ?? []) : [];
   const peers = Object.fromEntries(peerRows.map((r) => [r.competency_id, { avg: Number(r.avg_score), n: r.answers }]));
+
+  // Evidence for rating potential (manager only): past results, this year's goals,
+  // learning, and what peers see. Facts, so the call isn't made on gut feeling.
+  const evidence =
+    opts.kind === "manager"
+      ? await (async () => {
+          const history = ((await db.rpc("person_history", { p_employee: opts.employeeId })).data ?? []).map((h) => ({ cycle: h.cycle_name, score: Number(h.final_score) }));
+          const lrn = competencies.find((c) => c.code === "LRN");
+          const peerAvgs = Object.values(peers).map((p) => p.avg);
+          return {
+            history,
+            goals: {
+              done: goals.filter((g) => g.status === "done").length,
+              total: goals.length,
+              stretch: goals.some((g) => g.is_stretch && g.status === "done") ? ("done" as const) : goals.some((g) => g.is_stretch) ? ("taken" as const) : null,
+              crossTeam: goals.filter((g) => g.cross_team).length,
+            },
+            learning: { self: lrn && self ? (self.scores.find((x) => x.competency_id === lrn.id)?.score ?? null) : null, peers: lrn ? (peers[lrn.id]?.avg ?? null) : null },
+            peers: peerAvgs.length ? Math.round((peerAvgs.reduce((a, b) => a + b, 0) / peerAvgs.length) * 10) / 10 : null,
+          };
+        })()
+      : null;
   const byItem = (rv: typeof mine) => new Map((rv?.scores ?? []).map((s) => [(s.goal_id ?? s.competency_id)!, { score: s.score, comment: s.comment }]));
 
   return {
@@ -187,6 +209,8 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
     selfOverall: self?.overall_comment ?? null,
     waitForSelf,
     peers,
+    evidence,
+    potential: mine?.potential ?? null,
     // Peers rate how someone works (competencies), not their goals.
     goals: (opts.kind === "peer" ? [] : [...goals])
       .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))

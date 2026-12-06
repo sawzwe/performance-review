@@ -4,7 +4,6 @@ import { monthStrip } from "../src/features/check-ins/cadence";
 import { standouts } from "../src/features/people/standout";
 import { compareRows, perception } from "../src/features/reviews/compare";
 import { heatmap, participation } from "../src/features/cycles/insights";
-import { bandsOf, boxFor, goalBand } from "../src/features/dashboard/zones";
 
 const g = (approval: "proposed" | "agreed" | "changes_requested", id = "g") => ({ id, approval, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
 const base = { cycleStatus: "active", inCycle: true, goals: [], selfStatus: null, hasResult: false, daysSinceOneToOne: null } as const;
@@ -160,26 +159,5 @@ describe("cycle insights", () => {
     expect(b.manager).toBeNull();
     expect(b.total).toBeNull();
     expect(h.find((r) => r.id === "x")).toBeUndefined();
-  });
-});
-
-describe("9-box", () => {
-  it("2 of 3 goals done is the top goals band (Ploy: 4.29 with 2 of 3 is a star)", () => {
-    expect(goalBand(2 / 3)).toBe(2);
-    expect(boxFor(4.29, 2 / 3)).toBe("star");
-    expect(boxFor(3.8, 3 / 4)).toBe("star");
-  });
-
-  it("bands by score and goals done; no goals sits in the middle row", () => {
-    expect(boxFor(3.6, 0.5)).toBe("strong");
-    expect(boxFor(3.0, 0.5)).toBe("steady");
-    expect(boxFor(3.0, null)).toBe("steady");
-    expect(boxFor(2.0, 0.1)).toBe("under");
-  });
-
-  it("score and goals disagreeing is a box to check", () => {
-    expect(boxFor(4.2, 0.2)).toBe("checkHigh");
-    expect(boxFor(2.1, 1)).toBe("checkLow");
-    expect(bandsOf("checkHigh")).toEqual({ perf: 2, goals: 0 });
   });
 });

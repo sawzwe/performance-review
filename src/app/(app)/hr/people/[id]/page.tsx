@@ -101,7 +101,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
             person={me}
             goals={goalCounts}
             oneToOnes={{ met: strip?.met ?? 0, due: strip?.due ?? 0, last: p.checkIns[0]?.held_on ?? null }}
-            managerReview={{ done: p.review.managerStatus === "submitted", by: p.review.reviewerName }}
+            managerReview={{ done: p.review.managerStatus === "submitted", by: p.review.reviewerName, potential: p.review.potential }}
           />
           <Growth points={p.growth} firstName={first} />
           <Standouts {...stand} department={me.department} threshold={p.cycle ? { cycleId: p.cycle.id, cycleName: p.cycle.name, value: developBelow } : null} />

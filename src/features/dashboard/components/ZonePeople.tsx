@@ -11,8 +11,8 @@ export async function ZonePeople({ box, people, person, hrefFor }: { box: Box | 
   const sorted = [...people].sort((a, b) => (a.id === person ? -1 : b.id === person ? 1 : box === "under" || box === "support" ? a.score - b.score : b.score - a.score));
   const why = (p: Placed) => {
     const v = { score: p.score.toFixed(2), done: p.goals.done, total: p.goals.total };
-    if (p.goals.total === 0) return t("why.noGoals", v);
-    return t("why.default", { ...v, box: t(`${p.box}.name`) });
+    if (!p.potential || !p.box) return t("why.noPotential", v);
+    return t(p.goals.total ? "why.default" : "why.noGoals", { ...v, potential: t(`potential.${p.potential}`), box: t(`${p.box}.name`) });
   };
   return (
     <section className="flex h-full flex-col rounded-xl bg-surface p-5 shadow-card" aria-live="polite">

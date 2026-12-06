@@ -19,8 +19,8 @@ export async function saveReviewAction(_: ActionResult, form: FormData): Promise
   const user = await requireUser();
   return runAction(async () => {
     const meta = z
-      .object({ cycleId: z.uuid(), employeeId: z.uuid(), kind: z.enum(["self", "manager", "peer"]), intent: z.enum(["save", "submit"]), overall: z.string().trim().max(3000).optional() })
-      .parse({ cycleId: form.get("cycleId"), employeeId: form.get("employeeId"), kind: form.get("kind"), intent: form.get("intent"), overall: form.get("overall") ?? undefined });
+      .object({ cycleId: z.uuid(), employeeId: z.uuid(), kind: z.enum(["self", "manager", "peer"]), intent: z.enum(["save", "submit"]), overall: z.string().trim().max(3000).optional(), potential: z.coerce.number().int().min(1).max(3).optional() })
+      .parse({ cycleId: form.get("cycleId"), employeeId: form.get("employeeId"), kind: form.get("kind"), intent: form.get("intent"), overall: form.get("overall") ?? undefined, potential: form.get("potential") || undefined });
     if (meta.kind === "self" && meta.employeeId !== user.employeeId) throw new Error("You can only write your own self-review");
 
     const scores: { goal_id?: string; competency_id?: string; score: number; comment: string | null }[] = [];
@@ -37,7 +37,8 @@ export async function saveReviewAction(_: ActionResult, form: FormData): Promise
     const existing = await findReview(db, meta.cycleId, meta.employeeId, user.employeeId, meta.kind);
     if (existing?.status === "submitted") throw new Error("This review is already submitted and locked");
     const reviewId = existing?.id ?? (await createReview(db, { cycle_id: meta.cycleId, employee_id: meta.employeeId, reviewer_id: user.employeeId, kind: meta.kind }));
-    await updateReviewComment(db, reviewId, meta.overall || null);
+    // Potential is the manager's call only.
+    await updateReviewComment(db, reviewId, meta.overall || null, meta.kind === "manager" ? (meta.potential ?? null) : undefined);
     await replaceScores(db, reviewId, scores);
     if (meta.intent === "submit") {
       try {
@@ -46,6 +47,7 @@ export async function saveReviewAction(_: ActionResult, form: FormData): Promise
         // The database says the manager has to wait for the self review (until its deadline).
         const m = e instanceof Error ? /SELF_REVIEW_FIRST:(\d{4}-\d{2}-\d{2})/.exec(e.message) : null;
         if (m) throw new Error((await getTranslations("form"))("waitSelfError", { date: m[1] }));
+        if (e instanceof Error && e.message.includes("POTENTIAL_NEEDED")) throw new Error((await getTranslations("form"))("potential.needed"));
         throw e;
       }
       return "Review submitted";
