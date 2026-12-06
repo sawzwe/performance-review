@@ -4,6 +4,7 @@ import { monthStrip } from "../src/features/check-ins/cadence";
 import { standouts } from "../src/features/people/standout";
 import { compareRows, perception } from "../src/features/reviews/compare";
 import { heatmap, participation } from "../src/features/cycles/insights";
+import { nextForHr, nextForManager } from "../src/features/cycles/next";
 
 const g = (approval: "proposed" | "agreed" | "changes_requested", id = "g") => ({ id, approval, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
 const base = { cycleStatus: "active", inCycle: true, goals: [], selfStatus: null, hasResult: false, daysSinceOneToOne: null } as const;
@@ -159,5 +160,27 @@ describe("cycle insights", () => {
     expect(b.manager).toBeNull();
     expect(b.total).toBeNull();
     expect(h.find((r) => r.id === "x")).toBeUndefined();
+  });
+});
+
+describe("next step in the cycle", () => {
+  const hr = (o: Partial<Parameters<typeof nextForHr>[0]>) => nextForHr({ status: "reviewing", missing: 0, pending: 0, signed: 0, signers: 5, ...o });
+
+  it("HR: collect, then decide, then calibrate, lock and publish", () => {
+    expect(hr({ missing: 2, pending: 15 }).key).toBe("collect");
+    expect(hr({ pending: 15 }).key).toBe("decide");
+    expect(hr({}).key).toBe("startCalibration");
+    expect(hr({ status: "calibrating", signed: 3 })).toMatchObject({ key: "waitSignOff", values: { n: 2 } });
+    expect(hr({ status: "calibrating", signed: 5 }).key).toBe("lock");
+    expect(hr({ status: "locked" }).key).toBe("publish");
+    expect(hr({ status: "published" }).key).toBe("published");
+  });
+
+  it("manager: write reviews, then sign off, then wait for HR", () => {
+    const m = (o: Partial<Parameters<typeof nextForManager>[0]>) => nextForManager({ status: "reviewing", myLeft: 0, iSigned: false, goalsToAgree: 0, ...o });
+    expect(m({ myLeft: 3 }).key).toBe("write");
+    expect(m({}).key).toBe("waitCalibration");
+    expect(m({ status: "calibrating" }).key).toBe("signOff");
+    expect(m({ status: "calibrating", iSigned: true }).key).toBe("waitPublish");
   });
 });

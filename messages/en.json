@@ -85,7 +85,92 @@
       "body": "{n, plural, one {# review is still yours to write.} other {# reviews are still yours to write.}}",
       "open": "Write my reviews"
     },
-    "titleTeam": "My team"
+    "titleTeam": "My team",
+    "next": {
+      "label": "Next",
+      "stepOf": "Next · step {step} of {total}",
+      "doneLabel": "Done",
+      "youAreHere": "Next step",
+      "hr": {
+        "notYet": {
+          "title": "Reviews haven't started yet",
+          "body": "Goals and one-to-ones are under way. Reviews open later in the year.",
+          "button": "Open"
+        },
+        "collect": {
+          "title": "{n, plural, one {# person is} other {# people are}} still waiting for their manager's review",
+          "body": "Chase them (remind, extend, assign a reviewer), or stop waiting with “Close without a review”. Everyone else is ready.",
+          "button": "Go to reviews"
+        },
+        "decide": {
+          "title": "{n, plural, one {# score change} other {# score changes}} to decide",
+          "body": "Some managers rate higher or lower than the company. Accept, keep or set each suggested score, with a reason.",
+          "button": "Open the fairness check"
+        },
+        "startCalibration": {
+          "title": "Start calibration",
+          "body": "All reviews are in and every score change is decided. Managers now compare ratings across teams and sign off.",
+          "button": "Go to calibration"
+        },
+        "waitSignOff": {
+          "title": "Waiting for {n, plural, one {# manager} other {# managers}} to sign off",
+          "body": "{signed} of {total} managers have agreed the calibrated ratings. Remind the rest; then lock.",
+          "button": "Go to calibration"
+        },
+        "lock": {
+          "title": "Lock the ratings",
+          "body": "Every manager signed off. Locking makes the ratings final.",
+          "button": "Go to calibration"
+        },
+        "publish": {
+          "title": "Publish the results",
+          "body": "Ratings are locked. Publishing shows each person their own result and reasons.",
+          "button": "Go to publish"
+        },
+        "published": {
+          "title": "Results are out",
+          "body": "Everyone can see their own result. See the patterns on the dashboard.",
+          "button": "Open dashboard"
+        }
+      },
+      "manager": {
+        "notYet": {
+          "title": "Nothing to do yet",
+          "body": "Reviews open later in the year.",
+          "button": "Open"
+        },
+        "write": {
+          "title": "{n, plural, one {# review} other {# reviews}} to write",
+          "body": "Score each goal and competency, rate potential, and submit before the deadline.",
+          "button": "Write reviews"
+        },
+        "agreeGoals": {
+          "title": "{n, plural, one {# goal} other {# goals}} to agree",
+          "body": "Your team proposed goals. Agree them or ask for a change; only agreed goals count.",
+          "button": "Review goals"
+        },
+        "signOff": {
+          "title": "Sign off the calibrated ratings",
+          "body": "Compare ratings across teams. When the standard looks the same, sign off.",
+          "button": "Go to calibration"
+        },
+        "waitCalibration": {
+          "title": "All your reviews are in",
+          "body": "Nothing to do until HR starts calibration.",
+          "button": "Open"
+        },
+        "waitPublish": {
+          "title": "Waiting for HR to publish",
+          "body": "You've signed off. HR locks the ratings and publishes the results.",
+          "button": "Open"
+        },
+        "published": {
+          "title": "Results are out",
+          "body": "Your team can see their results. Plan next year's goals together.",
+          "button": "Open"
+        }
+      }
+    }
   },
   "rating": {
     "1": "Poor",
@@ -687,8 +772,6 @@
     "close": {
       "one": "Close",
       "all": "Close {n} without a review",
-      "bannerTitle": "{n, plural, one {# person is} other {# people are}} waiting for their manager's review.",
-      "bannerBody": "Everyone else is ready. Chase them, or close them without a review (no rating this cycle) and go on to the fairness check.",
       "titleOne": "Close {name} without a review?",
       "titleAll": "Close {n} people without a review?",
       "hint": "They get no rating this cycle: no score, not ranked, nothing published. The reason is saved and they see it. You can undo this until calibration starts.",
@@ -699,10 +782,7 @@
       "done": "{n, plural, one {Closed without review.} other {# people closed without review.}}",
       "badge": "Closed without review",
       "undo": "Undo",
-      "reopened": "Back in the review.",
-      "allInTitle": "Step 1 is done.",
-      "allInBody": "Everyone has a manager review or was closed. Next: check the scores are fair across managers.",
-      "next": "Go to the fairness check"
+      "reopened": "Back in the review."
     },
     "help": {
       "waiting": "No manager review yet (late, or no reviewer). Only these hold up calibration: remind, extend, assign a reviewer, or close.",

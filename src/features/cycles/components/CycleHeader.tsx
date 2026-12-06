@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { cx } from "@/shared/ui";
 import { getCycleProgress, getPendingDecisions } from "../progress.service";
+import { nextForHr, nextForManager, type Next } from "../next";
+import { NextBar } from "./NextBar";
 
 type HrStep = "collect" | "fairness" | "calibrate";
 type ManagerStep = "write" | "calibrate";
@@ -23,8 +25,10 @@ export async function CycleHeader(
   const after = (s: string[]) => s.includes(status);
 
   let steps: Step[];
+  let next: Next;
   if (props.variant === "hr") {
     const pending = await getPendingDecisions();
+    next = nextForHr({ status, missing: p.missing, pending, signed: p.signed, signers: p.signers });
     steps = [
       { key: "collect", label: t("hr.collect"), href: "/hr/reviews", done: after(["calibrating", "locked", "published"]) || p.missing === 0,
         meta: p.missing > 0 ? t("meta.missing", { n: p.missing }) : t("meta.allIn") },
@@ -37,6 +41,7 @@ export async function CycleHeader(
           : t("meta.notYet") },
     ];
   } else {
+    next = nextForManager({ status, myLeft: p.myLeft, iSigned: p.iSigned, goalsToAgree: p.goalsToAgree });
     steps = [
       { key: "write", label: t("mgr.write"), href: "/team", done: p.myLeft === 0,
         meta: p.myLeft > 0 ? t("meta.left", { n: p.myLeft }) : t("meta.allSubmitted") },
@@ -59,6 +64,7 @@ export async function CycleHeader(
         <ol className={cx("grid gap-2", steps.length === 3 && "sm:grid-cols-3")}>
           {steps.map((s, i) => {
             const here = s.key === props.active;
+            const isNext = next.step === i + 1;
             const body = (
               <>
                 <span
@@ -73,6 +79,7 @@ export async function CycleHeader(
                 <span className="min-w-0">
                   <span className={cx("block text-[14px] font-extrabold", here ? "text-brand-ink" : "text-ink")}>{s.label}</span>
                   <span className="t-small block text-ink-3">{s.meta}</span>
+                  {isNext && <span className="t-small mt-1 inline-block rounded-full bg-ink px-2 py-0.5 font-extrabold text-white">{t("next.youAreHere")}</span>}
                 </span>
               </>
             );
@@ -94,6 +101,8 @@ export async function CycleHeader(
           })}
         </ol>
       </nav>
+      {/* Always one clear next thing to do. On the page where it happens, no button needed. */}
+      <NextBar next={next} who={props.variant} here={next.href !== null && next.href === steps.find((s) => s.key === props.active)?.href} />
     </header>
   );
 }

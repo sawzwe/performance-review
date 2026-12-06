@@ -5,6 +5,9 @@ import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
 import { buttonClass, EmptyState, InfoTip, Notice } from "@/shared/ui";
 import { loadHrDashboard } from "@/features/dashboard/service";
+import { getCycleProgress, getPendingDecisions } from "@/features/cycles/progress.service";
+import { nextForHr } from "@/features/cycles/next";
+import { NextBar } from "@/features/cycles/components/NextBar";
 import { BOXES, type Box } from "@/features/dashboard/zones";
 import { RatingScatter } from "@/features/dashboard/components/RatingScatter";
 import { ZonePeople } from "@/features/dashboard/components/ZonePeople";
@@ -18,7 +21,7 @@ const getDashboard = cache(async (dept: string | null) => loadHrDashboard(await 
 type Filters = { dept: string | null; box: Box | null; person: string | null };
 
 export default async function HrDashboardPage({ searchParams }: PageProps<"/hr">) {
-  await requireRole("hr");
+  const user = await requireRole("hr");
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" && sp[k] ? (sp[k] as string) : null);
   const filters: Filters = {
@@ -29,14 +32,14 @@ export default async function HrDashboardPage({ searchParams }: PageProps<"/hr">
   // Keyed by department: changing it shows the skeleton while it reloads.
   return (
     <Suspense key={filters.dept ?? "all"} fallback={<DashboardSkeleton />}>
-      <Dashboard f={filters} />
+      <Dashboard f={filters} viewerId={user.employeeId} />
     </Suspense>
   );
 }
 
-async function Dashboard({ f }: { f: Filters }) {
+async function Dashboard({ f, viewerId }: { f: Filters; viewerId: string }) {
   const t = await getTranslations("dash");
-  const d = await getDashboard(f.dept);
+  const [d, p, pending] = await Promise.all([getDashboard(f.dept), getCycleProgress(viewerId), getPendingDecisions()]);
   if (!d) return <EmptyState title={t("noCycle")} />;
 
   // Every link keeps the other filters.
@@ -54,6 +57,11 @@ async function Dashboard({ f }: { f: Filters }) {
 
   return (
     <div className="fade-in space-y-6">
+      {/* From HR's home, the review cycle's one next thing to do. */}
+      {p && (() => {
+        const next = nextForHr({ status: p.cycle.status, missing: p.missing, pending, signed: p.signed, signers: p.signers });
+        return <NextBar who="hr" next={next} here={next.href === "/hr"} />;
+      })()}
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1 className="t-h1">{d.cycle.name}</h1>
         <div className="flex flex-wrap items-center gap-2">

@@ -4,8 +4,7 @@ import { navStart } from "@/shared/ui/NavProgress";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import { ActionDialog, Avatar, Badge, buttonClass, Field, InfoTip, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
+import { ActionDialog, Avatar, Badge, Field, InfoTip, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
 import { assignReviewerAction, closeWithoutReviewAction, extendDeadlineAction, reopenParticipantAction } from "@/features/cycles/actions";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import type { BoardRow, BoardStatus } from "../service";
@@ -59,25 +58,6 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
 
   return (
     <div className="space-y-4">
-      {/* HR doesn't have to wait forever: close the step for everyone still waiting. */}
-      {open && waiting.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-info-soft px-4 py-3">
-          <p className="t-body max-w-[70ch] text-ink">
-            <span className="font-extrabold">{t("close.bannerTitle", { n: waiting.length })}</span> {t("close.bannerBody")}
-          </p>
-          {closeDialog(waiting.map((r) => r.participantId), t("close.all", { n: waiting.length }), "primary", t("close.titleAll", { n: waiting.length }))}
-        </div>
-      )}
-
-      {open && waiting.length === 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-success-soft px-4 py-3">
-          <p className="t-body text-ink">
-            <span className="font-extrabold">{t("close.allInTitle")}</span> {t("close.allInBody")}
-          </p>
-          <Link href="/hr/fairness" className={buttonClass({ variant: "primary", size: "sm" })}>{t("close.next")}</Link>
-        </div>
-      )}
-
       {/* Status chips: count + filter, like the review tools HR already knows */}
       <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-6" role="group" aria-label={t("statusFilter")}>
         {(["all", ...STATUSES] as const).map((s) => (
@@ -104,6 +84,8 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
           {departments.map((d) => <option key={d} value={d}>{d}</option>)}
         </Select>
         <p className="t-small ml-auto text-ink-3">{t("cycle", { name: cycleName })}</p>
+        {/* HR doesn't have to wait forever: close everyone still waiting in one go. */}
+        {open && waiting.length > 0 && closeDialog(waiting.map((r) => r.participantId), t("close.all", { n: waiting.length }), "primary", t("close.titleAll", { n: waiting.length }))}
       </div>
 
       {shown.length === 0 ? (
