@@ -11,9 +11,15 @@ export const SERIES = SERIES_COLORS;
 
 const SIZE = 340;
 const C = SIZE / 2;
-const R = 112;
 
-export async function RadarChart({ axes }: { axes: Axis[] }) {
+/**
+ * `compact`: for a narrow side column (~300px). Same picture, drawn with a smaller web
+ * and bigger type (in viewBox units) so labels stay ~11px once scaled down; long
+ * competency names wrap onto two lines.
+ */
+export async function RadarChart({ axes, compact }: { axes: Axis[]; compact?: boolean }) {
+  const R = compact ? 118 : 112;
+  const font = compact ? 22 : 14;
   const t = await getTranslations("report");
   const tc = await getTranslations("competency");
   const n = axes.length;
@@ -27,7 +33,7 @@ export async function RadarChart({ axes }: { axes: Axis[] }) {
 
   return (
     <figure className="m-0">
-      <svg viewBox={`-100 -14 ${SIZE + 200} ${SIZE + 28}`} className="mx-auto w-full max-w-[520px]" role="img" aria-label={t("radarAria")}>
+      <svg viewBox={compact ? "-100 -6 575 336" : `-100 -14 ${SIZE + 200} ${SIZE + 28}`} className="mx-auto w-full max-w-[520px]" role="img" aria-label={t("radarAria")}>
         {/* Rings at 1-5 */}
         {[1, 2, 3, 4, 5].map((v) => (
           <polygon key={v} points={axes.map((_, i) => pt(i, v).join(",")).join(" ")} fill="none" stroke="var(--color-line)" strokeWidth={v === 5 ? 1.5 : 1} />
@@ -37,7 +43,7 @@ export async function RadarChart({ axes }: { axes: Axis[] }) {
           return <line key={i} x1={C} y1={C} x2={x} y2={y} stroke="var(--color-line)" />;
         })}
         {[1, 3, 5].map((v) => (
-          <text key={v} x={C + 4} y={C - (R * v) / 5 + 4} fontSize="10" fontWeight="700" fill="var(--color-ink-3)">{v}</text>
+          <text key={v} x={C + 4} y={C - (R * v) / 5 + 4} fontSize={compact ? 17 : 10} fontWeight="700" fill="var(--color-ink-3)">{v}</text>
         ))}
         {/* Series */}
         {series.map(({ k, points }) => (
@@ -47,8 +53,8 @@ export async function RadarChart({ axes }: { axes: Axis[] }) {
             fill={k === "team" ? "none" : SERIES[k]}
             fillOpacity={k === "team" ? 0 : 0.12}
             stroke={SERIES[k]}
-            strokeWidth={2}
-            strokeDasharray={k === "team" ? "5 4" : undefined}
+            strokeWidth={compact ? 3 : 2}
+            strokeDasharray={k === "team" ? (compact ? "8 6" : "5 4") : undefined}
             strokeLinejoin="round"
           />
         ))}
@@ -56,18 +62,26 @@ export async function RadarChart({ axes }: { axes: Axis[] }) {
           axes.map((a, i) => {
             const [x, y] = pt(i, a[k]!);
             return (
-              <circle key={`${k}${i}`} cx={x} cy={y} r={4.5} fill={SERIES[k]} stroke="var(--color-surface)" strokeWidth={2}>
+              <circle key={`${k}${i}`} cx={x} cy={y} r={compact ? 7 : 4.5} fill={SERIES[k]} stroke="var(--color-surface)" strokeWidth={compact ? 3 : 2}>
                 <title>{`${tc(a.code)}: ${t(`series.${k}`)} ${a[k]}`}</title>
               </circle>
             );
           }),
         )}
-        {/* Axis labels */}
+        {/* Axis labels (compact: wrap two-word names onto two lines) */}
         {axes.map((a, i) => {
-          const [x, y] = pt(i, 6.1);
+          const [x, y] = pt(i, compact ? 6.3 : 6.1);
           const anchor = Math.abs(x - C) < 8 ? "middle" : x > C ? "start" : "end";
+          const name = tc(a.code);
+          const words = name.split(" ");
+          const lines = compact && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [name];
+          const top = y + font * 0.3 - (y < C - 8 ? (lines.length - 1) * font : 0);
           return (
-            <text key={a.code} x={x} y={y + 4} textAnchor={anchor} fontSize="14" fontWeight="800" fill="var(--color-ink-2)">{tc(a.code)}</text>
+            <text key={a.code} x={x} y={top} textAnchor={anchor} fontSize={font} fontWeight="800" fill="var(--color-ink-2)">
+              {lines.map((l, j) => (
+                <tspan key={j} x={x} dy={j === 0 ? 0 : font * 1.1}>{l}</tspan>
+              ))}
+            </text>
           );
         })}
       </svg>

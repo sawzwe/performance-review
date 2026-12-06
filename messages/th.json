@@ -500,7 +500,8 @@
         "changes_requested": "ขอให้แก้ไข"
       },
       "priority": "ความสำคัญ: {p}",
-      "theManager": "หัวหน้า"
+      "theManager": "หัวหน้า",
+      "level": "ระดับ"
     },
     "lastResult": "ครั้งก่อน: {score} / 5",
     "scaleNote": "คะแนนเต็ม 5 ลูกศรแสดงการเปลี่ยนแปลงจากผลครั้งก่อน",
@@ -526,11 +527,6 @@
       "done": "เสร็จแล้ว",
       "notYet": "ยังไม่เสร็จ",
       "by": "โดย {name}"
-    },
-    "said": {
-      "title": "หัวหน้าเขียนว่าอะไร",
-      "titleNamed": "{name} เขียนว่าอะไร",
-      "noManager": "หัวหน้ายังไม่ได้เขียนการประเมิน"
     },
     "tree": {
       "title": "ทีม",
@@ -561,19 +557,18 @@
     },
     "standout": {
       "title": "จุดเด่นและสิ่งที่ควรพัฒนา",
-      "intro": "จากคะแนนของหัวหน้าในสมรรถนะหลักห้าด้านของบริษัท",
       "waiting": "จะแสดงเมื่อหัวหน้าประเมินแล้ว",
       "strengths": "จุดแข็ง",
       "improve": "สิ่งที่ควรพัฒนา",
       "nextStep": "ก้าวต่อไป",
       "noStrengths": "ยังไม่มีด้านที่ได้ 4 ขึ้นไป",
       "noImprove": "ทุกด้านได้คะแนนสูงสุดแล้ว",
-      "above": "สูงกว่าค่าเฉลี่ย{dept} {diff}",
-      "below": "ต่ำกว่าค่าเฉลี่ย{dept} {diff}",
-      "level": "เท่ากับค่าเฉลี่ย{dept}",
       "theTeam": "ทีม",
       "learn": "แนะนำให้เรียน",
-      "format": "({format, select, course {คอร์ส} guide {คู่มือ} workshop {เวิร์กช็อป} other {{format}}}, {minutes} นาที)"
+      "format": "({format, select, course {คอร์ส} guide {คู่มือ} workshop {เวิร์กช็อป} other {{format}}}, {minutes} นาที)",
+      "legend": "คะแนนจากหัวหน้า (เต็ม 5) และส่วนต่างจากค่าเฉลี่ย{dept}",
+      "vsTeam": "ส่วนต่างจากค่าเฉลี่ย{dept}",
+      "minutes": "{minutes} นาที"
     }
   },
   "competency": {
@@ -597,7 +592,8 @@
       "manager": "หัวหน้า (นับคะแนน)",
       "team": "เฉลี่ยทีม",
       "teamOf": "ค่าเฉลี่ย{dept}",
-      "managerHr": "คะแนนจากหัวหน้า"
+      "managerHr": "คะแนนจากหัวหน้า",
+      "managerShort": "หัวหน้า"
     },
     "self": {
       "submitted": "ส่งการประเมินตนเองแล้ว",

@@ -500,7 +500,8 @@
         "changes_requested": "Change asked"
       },
       "priority": "Priority: {p}",
-      "theManager": "their manager"
+      "theManager": "their manager",
+      "level": "Level"
     },
     "lastResult": "Last: {score} / 5",
     "scaleNote": "Scores are out of 5. Arrows show the change since the last result.",
@@ -526,11 +527,6 @@
       "done": "Done",
       "notYet": "Not yet",
       "by": "by {name}"
-    },
-    "said": {
-      "title": "What the manager said",
-      "titleNamed": "What {name} said",
-      "noManager": "The manager hasn't written their review yet."
     },
     "tree": {
       "title": "Team",
@@ -561,19 +557,18 @@
     },
     "standout": {
       "title": "What stands out",
-      "intro": "From the manager's scores on the company's five competencies.",
       "waiting": "Shows once the manager review is in.",
       "strengths": "Strengths",
       "improve": "To work on",
       "nextStep": "Next to grow",
       "noStrengths": "Nothing scored 4 or above yet.",
       "noImprove": "Everything is at the top of the scale.",
-      "above": "{diff} above the {dept} average",
-      "below": "{diff} below the {dept} average",
-      "level": "Level with the {dept} average",
       "theTeam": "team",
       "learn": "Suggested learning",
-      "format": "({format, select, course {course} guide {guide} workshop {workshop} other {{format}}}, {minutes} min)"
+      "format": "({format, select, course {course} guide {guide} workshop {workshop} other {{format}}}, {minutes} min)",
+      "legend": "Manager's score out of 5, and the gap to the {dept} average",
+      "vsTeam": "Gap to the {dept} average",
+      "minutes": "{minutes} min"
     }
   },
   "competency": {
@@ -597,7 +592,8 @@
       "manager": "Manager (counts)",
       "team": "Team avg.",
       "teamOf": "{dept} average",
-      "managerHr": "Manager's score"
+      "managerHr": "Manager's score",
+      "managerShort": "Manager"
     },
     "self": {
       "submitted": "Self review in",

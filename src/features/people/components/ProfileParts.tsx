@@ -4,6 +4,8 @@ import { fmtDate } from "@/shared/format";
 import { Avatar, Badge, cx, type Tone } from "@/shared/ui";
 import type { DirectoryRow } from "../service";
 import type { Standout } from "../standout";
+import type { Axis } from "@/features/reviews/report";
+import { RadarChart, SERIES, SeriesKey } from "@/features/reviews/components/RadarChart";
 
 const statusTone: Record<string, Tone> = { reviewed: "success", missing: "warning", no_reviewer: "danger", excluded: "neutral", not_in_cycle: "neutral" };
 
@@ -76,25 +78,11 @@ export async function AtAGlance({
   );
 }
 
-/** The manager's words behind the number. Only the manager's review counts, so only it is shown. */
-export async function ManagerSaid({ comment, managerName }: { comment: string | null; managerName: string | null }) {
-  const t = await getTranslations("people.said");
-  return (
-    <section aria-labelledby="said" className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 id="said" className="t-h3">{managerName ? t("titleNamed", { name: managerName }) : t("title")}</h2>
-      {comment ? (
-        <blockquote className="t-body mt-3 border-l-4 border-brand pl-4 text-[17px] leading-relaxed text-ink">“{comment}”</blockquote>
-      ) : (
-        <p className="t-body mt-3 text-ink-3">{t("noManager")}</p>
-      )}
-    </section>
-  );
-}
-
 /**
- * What stands out, over the company's fixed competencies: strengths on one side and what
- * to work on on the other, each with the manager's note and the department average.
- * Things to work on carry learning suggestions from the company's catalogue.
+ * What stands out, over the company's fixed competencies: strengths on one side, what to
+ * work on on the other. One compact row each (name, score, gap to the department), the
+ * manager's note, and for things to work on, short learning suggestions from the
+ * company's catalogue (the learning_items table, linked to each competency).
  */
 export async function Standouts({
   reviewed,
@@ -110,62 +98,96 @@ export async function Standouts({
   department: string | null;
 }) {
   const [t, tc] = await Promise.all([getTranslations("people.standout"), getTranslations("competency")]);
-  const vs = (s: Standout) =>
-    s.vsTeam === null ? null : (
-      <span className={cx("num font-extrabold", s.vsTeam >= 0.5 ? "text-success" : s.vsTeam <= -0.5 ? "text-warning" : "text-ink-3")}>
-        {t(s.vsTeam > 0 ? "above" : s.vsTeam < 0 ? "below" : "level", { diff: Math.abs(s.vsTeam).toFixed(1), dept: department ?? t("theTeam") })}
-      </span>
-    );
   const item = (s: Standout, learn: boolean) => (
-    <li key={s.code} className="rounded-lg bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+    <li key={s.code} className="py-3 first:pt-0 last:pb-0">
+      <div className="flex items-baseline justify-between gap-3">
         <p className="text-[15px] font-extrabold text-ink">{tc(s.code)}</p>
-        <p className="t-small text-ink-2">
+        <p className="t-small shrink-0 text-ink-3">
           <span className="num text-[15px] font-black text-ink">{s.manager}</span> / 5
+          {s.vsTeam !== null && (
+            <span className={cx("num ml-2 font-extrabold", s.vsTeam >= 0.5 ? "text-success" : s.vsTeam <= -0.5 ? "text-warning" : "text-ink-3")} title={t("vsTeam", { dept: department ?? t("theTeam") })}>
+              {s.vsTeam > 0 ? "+" : s.vsTeam < 0 ? "−" : "±"}
+              {Math.abs(s.vsTeam).toFixed(1)}
+            </span>
+          )}
         </p>
       </div>
-      <p className="t-small mt-0.5">{vs(s)}</p>
-      {s.note && <p className="t-body mt-2 text-ink-2">“{s.note}”</p>}
+      {s.note && <p className="t-small mt-0.5 text-ink-2">“{s.note}”</p>}
       {learn && s.learning.length > 0 && (
-        <div className="mt-3">
-          <p className="t-small font-bold text-ink-3">{t("learn")}</p>
-          <ul className="mt-1 space-y-1">
-            {s.learning.map((l) => (
-              <li key={l.title} className="t-small flex items-baseline gap-2 text-ink-2">
-                <span aria-hidden className="text-brand-ink">▸</span>
-                <span>
-                  <span className="font-bold text-ink">{l.title}</span> {t("format", { format: l.format, minutes: l.minutes })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t("learn")}>
+          {s.learning.map((l) => (
+            <li key={l.title} className="t-small rounded-full bg-brand-soft px-2.5 py-0.5 font-bold text-brand-ink" title={t("format", { format: l.format, minutes: l.minutes })}>
+              {l.title} <span className="font-semibold opacity-75">{t("minutes", { minutes: l.minutes })}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </li>
   );
+  const column = (title: string, tone: string, list: Standout[], learn: boolean, empty: string) => (
+    <div className="rounded-lg p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
+      <h3 className={cx("t-small mb-2 font-extrabold", tone)}>{title}</h3>
+      {list.length ? <ul className="divide-y-2 divide-line">{list.map((s) => item(s, learn))}</ul> : <p className="t-small text-ink-3">{empty}</p>}
+    </div>
+  );
   return (
     <section aria-labelledby="standout" className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 id="standout" className="t-h3">{t("title")}</h2>
-      <p className="t-small mt-1 text-ink-3">{t("intro")}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="standout" className="t-h3">{t("title")}</h2>
+        {reviewed && <p className="t-small text-ink-3">{t("legend", { dept: department ?? t("theTeam") })}</p>}
+      </div>
       {!reviewed ? (
-        <p className="t-body mt-4 text-ink-3">{t("waiting")}</p>
+        <p className="t-body mt-3 text-ink-3">{t("waiting")}</p>
       ) : (
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
-          <div>
-            <h3 className="t-small mb-2 flex items-center gap-2 font-extrabold text-success">
-              <span aria-hidden>↑</span>
-              {t("strengths")}
-            </h3>
-            {strengths.length ? <ul className="space-y-2">{strengths.map((s) => item(s, false))}</ul> : <p className="t-body text-ink-3">{t("noStrengths")}</p>}
-          </div>
-          <div>
-            <h3 className="t-small mb-2 flex items-center gap-2 font-extrabold text-warning">
-              <span aria-hidden>→</span>
-              {nextStep ? t("nextStep") : t("improve")}
-            </h3>
-            {improve.length ? <ul className="space-y-2">{improve.map((s) => item(s, true))}</ul> : <p className="t-body text-ink-3">{t("noImprove")}</p>}
-          </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          {column(t("strengths"), "text-success", strengths, false, t("noStrengths"))}
+          {column(nextStep ? t("nextStep") : t("improve"), "text-warning", improve, true, t("noImprove"))}
         </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The competency picture for the side column: the radar (manager's score vs the
+ * department average) and the five scores underneath.
+ */
+export async function CompetencyCard({ axes, department }: { axes: Axis[]; department: string | null }) {
+  const [t, tc] = await Promise.all([getTranslations("report"), getTranslations("competency")]);
+  const shown = axes.map((a) => ({ ...a, self: null }));
+  const any = shown.some((a) => a.manager !== null);
+  return (
+    <section aria-labelledby="comp" className="rounded-xl bg-surface p-5 shadow-card">
+      <h2 id="comp" className="t-h3">{t("titleHr")}</h2>
+      {!any ? (
+        <p className="t-body mt-3 text-ink-3">{t("nothingYet")}</p>
+      ) : (
+        <>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            <SeriesKey k="manager" label={t("series.managerHr")} />
+            <SeriesKey k="team" label={t("series.teamOf", { dept: department ?? "" })} />
+          </div>
+          <RadarChart axes={shown} compact />
+          <table className="w-full text-left">
+            <caption className="sr-only">{t("tableCaption")}</caption>
+            <thead>
+              <tr className="t-small text-ink-3">
+                <th className="py-1 font-bold">{t("competency")}</th>
+                <th className="py-1 text-right font-bold" style={{ color: SERIES.manager }}>{t("series.managerShort")}</th>
+                <th className="py-1 text-right font-bold">{t("series.team")}</th>
+              </tr>
+            </thead>
+            <tbody className="num">
+              {axes.map((a) => (
+                <tr key={a.code} className="border-t-2 border-line">
+                  <td className="py-1.5 text-[13px] font-extrabold">{tc(a.code)}</td>
+                  <td className="py-1.5 text-right text-[14px] font-black">{a.manager ?? "–"}</td>
+                  <td className="py-1.5 text-right text-[13px] font-bold text-ink-3">{a.team?.toFixed(1) ?? "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </section>
   );
