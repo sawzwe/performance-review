@@ -95,6 +95,29 @@ export async function setExcludedAction(_: ActionResult, form: FormData): Promis
   });
 }
 
+/** HR: stop waiting for these people's reviews. They get no rating this cycle. */
+export async function closeWithoutReviewAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("hr");
+  const t = await getTranslations("reviews.close");
+  return runAction(async () => {
+    const ids = z.array(z.uuid()).min(1).parse(form.getAll("participantId"));
+    const { note } = z.object({ note: z.string().trim().min(3, t("needReason")).max(300) }).parse(fd(form));
+    const n = await service.closeWithoutReview(await createClient(), user.employeeId, ids, note);
+    return t("done", { n });
+  });
+}
+
+/** HR: undo "closed without review" while reviews are still open. */
+export async function reopenParticipantAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("hr");
+  const t = await getTranslations("reviews.close");
+  return runAction(async () => {
+    const { participantId } = z.object({ participantId: z.uuid() }).parse(fd(form));
+    await service.reopenParticipant(await createClient(), user.employeeId, participantId);
+    return t("reopened");
+  });
+}
+
 export async function setRankableAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   const user = await requireRole("hr");
   return runAction(async () => {

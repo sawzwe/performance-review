@@ -16,6 +16,8 @@ type Ctx = {
   defaultDue: string;
   fixGoal?: { id: string; title: string; metric: string | null; priority: string; due: string | null };
   reminder?: { by: string | null; at: string } | null;
+  /** HR closed the review step without this person's review. */
+  closedWithoutReview?: boolean;
 };
 
 /**
@@ -75,8 +77,8 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
       action = <a href="#result" className={buttonClass({ variant: "primary", ...big })}>{t("next.seeResult.open")}</a>;
       break;
     case "notInCycle":
-      title = t("next.notInCycle.title");
-      body = t("next.notInCycle.body");
+      title = t(ctx.closedWithoutReview ? "next.notReviewed.title" : "next.notInCycle.title");
+      body = t(ctx.closedWithoutReview ? "next.notReviewed.body" : "next.notInCycle.body");
       break;
   }
 

@@ -33,6 +33,7 @@ export type BoardRow = {
   overdueDays: number;
   remindedAt: string | null;
   note: string | null;
+  closedWithoutReview: boolean;
 };
 
 /**
@@ -87,6 +88,7 @@ export async function loadReviewsBoard(db: DbClient, today = new Date()) {
         overdueDays: status === "awaiting" && deadline < todayStr ? Math.round((new Date(todayStr).getTime() - new Date(deadline).getTime()) / 86_400_000) : 0,
         remindedAt: revWho ? (lastReminded.get(revWho.id) ?? null) : null,
         note: p.note,
+        closedWithoutReview: p.excluded && p.reason_code === "not_reviewed",
       };
     })
     .sort((a, b) => b.overdueDays - a.overdueDays || Number(b.needsReviewer) - Number(a.needsReviewer) || a.person.name.localeCompare(b.person.name));

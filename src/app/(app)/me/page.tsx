@@ -83,6 +83,7 @@ export default async function MyPerformancePage() {
               today: now,
               defaultDue: inDays(30),
               reminder: h.reminder,
+              closedWithoutReview: h.closedWithoutReview,
               fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, priority: fix.priority, due: fix.due_date } : undefined,
             }}
           />

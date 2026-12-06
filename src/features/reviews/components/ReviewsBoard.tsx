@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionDialog, Avatar, Badge, Field, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
-import { assignReviewerAction, extendDeadlineAction } from "@/features/cycles/actions";
+import { assignReviewerAction, closeWithoutReviewAction, extendDeadlineAction, reopenParticipantAction } from "@/features/cycles/actions";
+import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import type { BoardRow, BoardStatus } from "../service";
 import { RemindButton } from "./RemindButton";
 
@@ -30,7 +31,7 @@ function Faces({ people, label }: { people: { id: string; name: string; role: st
  * HR's review board: status chips with counts (they filter), search and department,
  * who has responded and who is pending, and the fixes HR can make on each row.
  */
-export function ReviewsBoard({ cycleId, cycleName, rows, managers, today }: { cycleId: string; cycleName: string; rows: BoardRow[]; managers: { id: string; name: string; title: string }[]; today: string }) {
+export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }: { cycleId: string; cycleName: string; rows: BoardRow[]; managers: { id: string; name: string; title: string }[]; today: string; /** Reviews are open: HR can still close people without a review. */ open: boolean }) {
   const t = useTranslations("reviews");
   const locale = useLocale();
   const router = useRouter();
@@ -42,10 +43,31 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today }: { cy
   const scoped = rows.filter((r) => (!dept || r.person.department === dept) && (!q.trim() || [r.person.name, r.reviewer?.name ?? ""].some((v) => v.toLowerCase().includes(q.trim().toLowerCase()))));
   const shown = scoped.filter((r) => status === "all" || r.status === status);
   const count = (s: BoardStatus | "all") => scoped.filter((r) => s === "all" || r.status === s).length;
+  // Only the manager's review gives a rating, so "waiting" means no manager review yet
+  // (late, or no reviewer). A missing self review doesn't hold anyone up.
+  const noRating = (r: BoardRow) => r.status === "awaiting" && (r.needsReviewer || r.pending.some((p) => p.role === "manager"));
+  const waiting = rows.filter(noRating);
+  // The dialog to stop waiting: one person (from a row) or everyone still waiting (banner).
+  const closeDialog = (ids: string[], trigger: string, variant: "ghost" | "primary", title: string) => (
+    <ActionDialog trigger={trigger} triggerVariant={variant} title={title} description={t("close.hint")} action={closeWithoutReviewAction} submitLabel={t("close.submit", { n: ids.length })} cancelLabel={t("cancel")}>
+      {ids.map((id) => <input key={id} type="hidden" name="participantId" value={id} />)}
+      <Field label={t("close.reason")}>{(p) => <Textarea {...p} name="note" rows={2} required className="min-h-[72px]" defaultValue={t("close.defaultReason")} />}</Field>
+    </ActionDialog>
+  );
   const fmt = (d: string) => new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
   return (
     <div className="space-y-4">
+      {/* HR doesn't have to wait forever: close the step for everyone still waiting. */}
+      {open && waiting.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-info-soft px-4 py-3">
+          <p className="t-body max-w-[70ch] text-ink">
+            <span className="font-extrabold">{t("close.bannerTitle", { n: waiting.length })}</span> {t("close.bannerBody")}
+          </p>
+          {closeDialog(waiting.map((r) => r.participantId), t("close.all", { n: waiting.length }), "primary", t("close.titleAll", { n: waiting.length }))}
+        </div>
+      )}
+
       {/* Status chips: count + filter, like the review tools HR already knows */}
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5" role="group" aria-label={t("statusFilter")}>
         {(["all", ...STATUSES] as const).map((s) => (
@@ -117,7 +139,10 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today }: { cy
                     {r.drafts.length > 0 && r.status === "awaiting" && <span className="t-small text-ink-3">{t("drafts", { n: r.drafts.length })}</span>}
                   </span>
                 </Td>
-                <Td className="whitespace-nowrap"><Badge tone={statusTone[r.status]} dot>{t(`status.${r.status}`)}</Badge></Td>
+                <Td className="whitespace-nowrap">
+                  <Badge tone={statusTone[r.status]} dot>{r.closedWithoutReview ? t("close.badge") : t(`status.${r.status}`)}</Badge>
+                  {r.closedWithoutReview && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}
+                </Td>
                 <Td className="whitespace-nowrap">
                   {r.status === "awaiting" ? (
                     r.overdueDays > 0 ? <Badge tone="danger">{t("overdue", { days: r.overdueDays })}</Badge> : <span className="text-ink-2">{fmt(r.deadline)}{r.extended && <span className="t-small block text-info">{t("extended")}</span>}</span>
@@ -149,6 +174,13 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today }: { cy
                         doneLabel={t("reminded")}
                         alreadyLabel={r.remindedAt && r.remindedAt.slice(0, 10) === today ? t("remindedToday") : undefined}
                       />
+                    )}
+                    {open && noRating(r) && closeDialog([r.participantId], t("close.one"), "ghost", t("close.titleOne", { name: r.person.name }))}
+                    {open && r.closedWithoutReview && (
+                      <ActionForm action={reopenParticipantAction}>
+                        <input type="hidden" name="participantId" value={r.participantId} />
+                        <SubmitButton variant="soft" size="sm">{t("close.undo")}</SubmitButton>
+                      </ActionForm>
                     )}
                     {r.status === "awaiting" && (
                       <ActionDialog trigger={t("extend.open")} triggerVariant="ghost" title={t("extend.title", { name: r.person.name })} description={t("extend.hint")} action={extendDeadlineAction} submitLabel={t("extend.submit")} cancelLabel={t("cancel")}>

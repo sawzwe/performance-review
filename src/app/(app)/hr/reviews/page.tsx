@@ -45,7 +45,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/hr/revie
         current={view}
         items={VIEWS.map((v) => ({ key: v, label: t(`views.${v}`), href: v === "board" ? "/hr/reviews" : `/hr/reviews?view=${v}` }))}
       />
-      {view === "board" && b && <ReviewsBoard cycleId={b.cycle.id} cycleName={b.cycle.name} rows={b.rows} managers={b.managers} today={b.today} />}
+      {view === "board" && b && <ReviewsBoard cycleId={b.cycle.id} cycleName={b.cycle.name} rows={b.rows} managers={b.managers} today={b.today} open={b.cycle.status === "reviewing"} />}
       {view === "participation" && ins && <Participation cycleId={ins.cycle.id} open={ins.open} rows={ins.participation.rows} totals={ins.participation.totals} />}
       {view === "heatmap" && ins && <Heatmap rows={ins.heatmap} departments={ins.departments} />}
     </div>

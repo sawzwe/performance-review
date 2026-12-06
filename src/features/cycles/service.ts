@@ -93,6 +93,24 @@ export async function setExcluded(db: DbClient, actor: string, participantId: st
   await audit(db, actor, excluded ? "participant.excluded" : "participant.included", "participant", participantId, { note });
 }
 
+/**
+ * Close the review step for people whose review isn't in: they're excluded with the reason
+ * "not reviewed", so they get no rating this cycle. Recorded in the audit log.
+ */
+export async function closeWithoutReview(db: DbClient, actor: string, participantIds: string[], note: string) {
+  for (const id of participantIds) {
+    await updateParticipant(db, id, { excluded: true, reason_code: "not_reviewed", note });
+    await audit(db, actor, "participant.closed_without_review", "participant", id, { note });
+  }
+  return participantIds.length;
+}
+
+/** Undo "closed without review" (only while reviews are still open). */
+export async function reopenParticipant(db: DbClient, actor: string, participantId: string) {
+  await updateParticipant(db, participantId, { excluded: false, reason_code: null, note: null });
+  await audit(db, actor, "participant.reopened", "participant", participantId, {});
+}
+
 export async function setRankable(db: DbClient, actor: string, participantId: string, rankable: boolean) {
   await updateParticipant(db, participantId, { rankable });
   await audit(db, actor, "participant.rankable", "participant", participantId, { rankable });

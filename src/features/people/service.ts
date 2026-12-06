@@ -306,7 +306,7 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
     ? await Promise.all([
         listGoals(db, cycle.id, employeeId),
         listReviews(db, cycle.id, { employeeId, kind: "self" }),
-        db.from("participants").select("excluded, deadline_override, secondary_reviewer_id").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
+        db.from("participants").select("excluded, reason_code, deadline_override, secondary_reviewer_id").eq("cycle_id", cycle.id).eq("employee_id", employeeId).maybeSingle().then((r) => r.data),
         db.from("results").select("cycle_id, final_score, rating, details, published_at, cycles(name, status, period_start, period_end)").eq("employee_id", employeeId).order("published_at", { ascending: false }).then((r) => r.data ?? []),
         listCheckIns(db, cycle.id, employeeId),
         db.from("reminders").select("sent_by, sent_at").eq("cycle_id", cycle.id).eq("to_employee_id", employeeId).order("sent_at", { ascending: false }).limit(1).maybeSingle().then((r) => r.data),
@@ -338,6 +338,7 @@ export async function loadMyHome(db: DbClient, employeeId: string) {
       role: (c.author_id === employeeId ? "me" : c.author_id === me?.managerId ? "manager" : c.author_id === participant?.secondary_reviewer_id ? "previousManager" : "other") as "me" | "manager" | "previousManager" | "other",
     })),
     inCycle: !!participant && !participant.excluded,
+    closedWithoutReview: !!participant?.excluded && participant.reason_code === "not_reviewed",
     deadline: participant?.deadline_override ?? cycle?.review_deadline ?? null,
     selfStatus: (reviews[0]?.status ?? null) as "draft" | "submitted" | null,
     goals: [...goals].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")),

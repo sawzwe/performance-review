@@ -682,6 +682,23 @@
       "board": "Reviews",
       "participation": "Participation",
       "heatmap": "Heatmap"
+    },
+    "close": {
+      "one": "Close",
+      "all": "Close {n} without a review",
+      "bannerTitle": "{n, plural, one {# person still has} other {# people still have}} no manager review.",
+      "bannerBody": "You don't have to wait: close them without a review and they get no rating this cycle. Missing self reviews don't hold anything up.",
+      "titleOne": "Close {name} without a review?",
+      "titleAll": "Close {n} people without a review?",
+      "hint": "They get no rating this cycle: no score, not ranked, nothing published. The reason is saved and they see it. You can undo this until calibration starts.",
+      "reason": "Reason, saved with the decision",
+      "defaultReason": "Review not submitted by the deadline, after reminders.",
+      "submit": "{n, plural, one {Close without review} other {Close # without review}}",
+      "needReason": "Say why, in a few words.",
+      "done": "{n, plural, one {Closed without review.} other {# people closed without review.}}",
+      "badge": "Closed without review",
+      "undo": "Undo",
+      "reopened": "Back in the review."
     }
   },
   "competencyHint": {
@@ -905,6 +922,10 @@
       "notInCycle": {
         "title": "You're not in this review",
         "body": "You'll join the next one."
+      },
+      "notReviewed": {
+        "title": "No rating this cycle",
+        "body": "Your review wasn't completed by the deadline, so HR closed it without a rating. Talk to your manager or HR if you think this is wrong."
       }
     },
     "team": {
