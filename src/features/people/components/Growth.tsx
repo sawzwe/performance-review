@@ -9,7 +9,7 @@ import type { GrowthPoint } from "../service";
  * How one person's result has moved over the years: a line of their published results
  * (time on x, so a mid-year sits between two annual reviews), the company average as a
  * dashed neutral line for context, and this cycle's score so far as a hollow point.
- * Rating bands (Meets / Exceeds / Outstanding) are faint reference lines so a move from
+ * Rating bands (Good / Great / Excellent) are faint reference lines so a move from
  * one band to the next is visible. The table below holds the same numbers.
  * Colours: the person in #3b6fd8 (4.6:1 on white), the average in ink-3, dashed.
  */

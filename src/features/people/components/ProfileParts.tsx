@@ -6,7 +6,7 @@ import type { DirectoryRow } from "../service";
 import type { Standout } from "../standout";
 import { ThresholdDialog } from "./ThresholdDialog";
 import type { Axis } from "@/features/reviews/report";
-import { RadarChart, SERIES, SeriesKey } from "@/features/reviews/components/RadarChart";
+import { RadarChart, SeriesKey } from "@/features/reviews/components/RadarChart";
 
 const statusTone: Record<string, Tone> = { reviewed: "success", missing: "warning", no_reviewer: "danger", excluded: "neutral", not_in_cycle: "neutral" };
 
@@ -152,44 +152,26 @@ export async function Standouts({
 }
 
 /**
- * The competency picture for the side column: the radar (manager's score vs the
- * department average) and the five scores underneath.
+ * The competency picture for the side column: one radar with the reviewee, the manager
+ * and the peers. The exact numbers are in the scores comparison table.
  */
-export async function CompetencyCard({ axes, department }: { axes: Axis[]; department: string | null }) {
-  const [t, tc] = await Promise.all([getTranslations("report"), getTranslations("competency")]);
-  const shown = axes.map((a) => ({ ...a, self: null }));
-  const any = shown.some((a) => a.manager !== null);
+export async function CompetencyCard({ axes }: { axes: Axis[] }) {
+  const t = await getTranslations("report");
+  const has = (k: "self" | "manager" | "peer") => axes.length > 0 && axes.every((a) => a[k] !== null && a[k] !== undefined);
+  const keys = (["self", "manager", "peer"] as const).filter(has);
   return (
     <section aria-labelledby="comp" className="rounded-xl bg-surface p-5 shadow-card">
       <h2 id="comp" className="t-h3">{t("titleHr")}</h2>
-      {!any ? (
+      {!keys.length ? (
         <p className="t-body mt-3 text-ink-3">{t("nothingYet")}</p>
       ) : (
         <>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-            <SeriesKey k="manager" label={t("series.managerHr")} />
-            <SeriesKey k="team" label={t("series.teamOf", { dept: department ?? "" })} />
+            {keys.map((k) => (
+              <SeriesKey key={k} k={k} label={t(`series.${k}`)} />
+            ))}
           </div>
-          <RadarChart axes={shown} compact />
-          <table className="w-full text-left">
-            <caption className="sr-only">{t("tableCaption")}</caption>
-            <thead>
-              <tr className="t-small text-ink-3">
-                <th className="py-1 font-bold">{t("competency")}</th>
-                <th className="py-1 text-right font-bold" style={{ color: SERIES.manager }}>{t("series.managerShort")}</th>
-                <th className="py-1 text-right font-bold">{t("series.team")}</th>
-              </tr>
-            </thead>
-            <tbody className="num">
-              {axes.map((a) => (
-                <tr key={a.code} className="border-t-2 border-line">
-                  <td className="py-1.5 text-[13px] font-extrabold">{tc(a.code)}</td>
-                  <td className="py-1.5 text-right text-[14px] font-black">{a.manager ?? "–"}</td>
-                  <td className="py-1.5 text-right text-[13px] font-bold text-ink-3">{a.team?.toFixed(1) ?? "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <RadarChart axes={axes.map((a) => ({ ...a, team: null }))} compact />
         </>
       )}
     </section>

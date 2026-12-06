@@ -5,7 +5,7 @@
  * Returns message keys + values so the UI can translate them. Pure: no I/O.
  */
 
-export type Axis = { code: string; self: number | null; manager: number | null; team: number | null };
+export type Axis = { code: string; self: number | null; manager: number | null; team: number | null; peer?: number | null };
 export type ReportLine = { key: string; values?: Record<string, string | number> };
 
 export type ReportInput = {

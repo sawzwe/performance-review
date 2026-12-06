@@ -113,6 +113,19 @@ export async function remindAction(_: ActionResult, form: FormData): Promise<Act
   });
 }
 
+/** HR: remind everyone selected (one or many) to finish the reviews they still owe. */
+export async function remindReviewsAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("hr");
+  const t = await getTranslations("participation");
+  return runAction(async () => {
+    const { cycleId } = z.object({ cycleId: z.uuid() }).parse(fd(form));
+    const ids = z.array(z.uuid()).min(1, t("pickSomeone")).parse(form.getAll("employeeId"));
+    const db = await createClient();
+    for (const id of ids) await service.remindReviewer(db, user.employeeId, cycleId, id, t("message", { name: user.fullName }));
+    return t("sent", { n: ids.length });
+  });
+}
+
 /** Demo only: put the fictional company back to its starting story. */
 export async function resetDemoAction(_prev: ActionResult, _form?: FormData): Promise<ActionResult> {
   await requireRole("hr");

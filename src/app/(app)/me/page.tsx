@@ -12,6 +12,8 @@ import { LogOneToOne } from "@/features/check-ins/components/LogOneToOne";
 import { NextStep } from "@/features/me/components/NextStep";
 import { MyProfile } from "@/features/me/components/MyProfile";
 import { GoalRows } from "@/features/me/components/GoalRows";
+import { PeerReviews } from "@/features/me/components/PeerReviews";
+import { loadMyPeerReviews } from "@/features/reviews/service";
 
 /**
  * My performance (everyone): where I am in the year and the one thing to do next,
@@ -20,7 +22,8 @@ import { GoalRows } from "@/features/me/components/GoalRows";
 export default async function MyPerformancePage() {
   const user = await requireUser();
   const t = await getTranslations("me");
-  const h = await loadMyHome(await createClient(), user.employeeId);
+  const db = await createClient();
+  const [h, peers] = await Promise.all([loadMyHome(db, user.employeeId), loadMyPeerReviews(db, user.employeeId)]);
   if (!h.cycle) return <EmptyState title={t("noCycle")} />;
 
   const now = today();
@@ -83,6 +86,8 @@ export default async function MyPerformancePage() {
               fixGoal: fix ? { id: fix.id, title: fix.title, metric: fix.metric, priority: fix.priority, due: fix.due_date } : undefined,
             }}
           />
+
+          {peers && peers.open && <PeerReviews items={peers.items} open={peers.open} deadline={peers.deadline} />}
 
           {current && (
             <div id="result" className="scroll-mt-4">

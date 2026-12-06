@@ -11,6 +11,7 @@ import { OneToOnes } from "@/features/check-ins/components/OneToOnes";
 import { GoalRows } from "@/features/me/components/GoalRows";
 import { AtAGlance, CompetencyCard, Standouts, TeamTree } from "@/features/people/components/ProfileParts";
 import { Growth } from "@/features/people/components/Growth";
+import { ScoresComparison } from "@/features/reviews/components/ScoresComparison";
 import { standouts } from "@/features/people/standout";
 
 function months(from: string, to: string) {
@@ -104,6 +105,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
           />
           <Growth points={p.growth} firstName={first} />
           <Standouts {...stand} department={me.department} threshold={p.cycle ? { cycleId: p.cycle.id, cycleName: p.cycle.name, value: developBelow } : null} />
+          <ScoresComparison rows={p.compare} peers={p.peers} showNames />
           {/* Supporting detail */}
           <GoalRows title={t("glance.goals")} goals={p.goals} manager={managerFirst} canEdit={false} add={null} today={now} />
           {strip && <OneToOnes strip={strip} items={p.oneToOnes} today={now} manager={managerFirst} idSuffix="-hr" />}
@@ -115,7 +117,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
             person={{ id: me.id, name: me.name, title: me.title }}
             reports={p.reports.map((r) => ({ id: r.id, name: r.name, title: r.title }))}
           />
-          <CompetencyCard axes={p.review.axes} department={me.department} />
+          <CompetencyCard axes={p.review.axes} />
         </aside>
       </div>
     </div>

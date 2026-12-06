@@ -11,6 +11,7 @@ import { listCheckIns } from "@/features/check-ins/repo";
 import { listCompetencies, listReviews } from "@/features/reviews/repo";
 import { summarize } from "./summary";
 import { buildReport } from "@/features/reviews/report";
+import { compareRows, type Answer } from "@/features/reviews/compare";
 
 export { listPeople, isActive } from "./repo";
 import { listPeople, isActive } from "./repo";
@@ -231,10 +232,28 @@ export async function loadProfile(db: DbClient, id: string) {
     };
   });
 
+  // Scores comparison: reviewee, manager and peers on each competency (HR sees every answer).
+  const nameOf = (eid: string) => dir.rows.find((r) => r.id === eid)?.name ?? "–";
+  const submittedOf = (kind: "self" | "manager" | "peer") =>
+    reviews.filter((r) => r.kind === kind && r.status === "submitted" && (kind !== "manager" || r.id === managerReview?.id));
+  const answers: (Answer & { code: string })[] = (["self", "manager", "peer"] as const).flatMap((kind) =>
+    submittedOf(kind).flatMap((r) =>
+      r.scores
+        .filter((x) => x.competency_id)
+        .map((x) => ({ code: competencies.find((c) => c.id === x.competency_id)?.code ?? "", source: kind, score: x.score, name: nameOf(r.reviewer_id) })),
+    ),
+  );
+  const compare = compareRows(competencies.map((c) => c.code), answers);
+  const peerCount = submittedOf("peer").length;
+  const peerAssigned = cycle ? await db.from("peer_assignments").select("peer_id", { count: "exact", head: true }).eq("cycle_id", cycle.id).eq("employee_id", id).then((r) => r.count ?? 0) : 0;
+  const axes = report.axes.map((a) => ({ ...a, peer: compare.find((r) => r.code === a.code)?.peer ?? null }));
+
   return {
     cycle,
     person: me,
     growth,
+    compare,
+    peers: { answered: peerCount, assigned: peerAssigned },
     competencies: competencyView,
     manager: dir.rows.find((r) => r.id === me.managerId) ?? null,
     reports: dir.rows.filter((r) => r.managerId === id && r.active),
@@ -262,6 +281,7 @@ export async function loadProfile(db: DbClient, id: string) {
       selfComment: self?.status === "submitted" ? self.overall_comment : null,
       managerComment: managerReview?.status === "submitted" ? managerReview.overall_comment : null,
       ...report,
+      axes,
     },
   };
 }

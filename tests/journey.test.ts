@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { journey } from "../src/features/goals/journey";
 import { monthStrip } from "../src/features/check-ins/cadence";
 import { standouts } from "../src/features/people/standout";
+import { compareRows, perception } from "../src/features/reviews/compare";
+import { heatmap, participation } from "../src/features/cycles/insights";
 
 const g = (approval: "proposed" | "agreed" | "changes_requested", id = "g") => ({ id, approval, approvalNote: approval === "changes_requested" ? "Make it measurable" : null });
 const base = { cycleStatus: "active", inCycle: true, goals: [], selfStatus: null, hasResult: false, daysSinceOneToOne: null } as const;
@@ -97,5 +99,65 @@ describe("standouts", () => {
 
   it("shows nothing before the manager review is in", () => {
     expect(standouts([c("OWN", null), c("COL", null)], 3.5)).toEqual({ reviewed: false, strengths: [], improve: [] });
+  });
+});
+
+describe("scores comparison", () => {
+  const a = (code: string, source: "self" | "manager" | "peer", score: number, name = source) => ({ code, source, score, name });
+
+  it("averages peers, then averages the sources that answered", () => {
+    const [row] = compareRows(["COM"], [a("COM", "self", 3), a("COM", "manager", 4), a("COM", "peer", 4), a("COM", "peer", 5)]);
+    expect(row.peer).toBe(4.5);
+    expect(row.peers).toBe(2);
+    expect(row.average).toBe(3.83);
+  });
+
+  it("a missing source is left out, never counted as 0", () => {
+    const [row] = compareRows(["COM"], [a("COM", "manager", 4)]);
+    expect(row.self).toBeNull();
+    expect(row.average).toBe(4);
+  });
+
+  it("calls out someone who rates themself lower than others do", () => {
+    const rows = compareRows(["OWN", "COM"], [a("OWN", "self", 3), a("OWN", "manager", 4), a("OWN", "peer", 4), a("COM", "self", 3.5), a("COM", "manager", 4), a("COM", "peer", 4)]);
+    expect(perception(rows)?.kind).toBe("lower");
+  });
+
+  it("small differences count as a match; no self review means nothing to say", () => {
+    expect(perception(compareRows(["OWN"], [a("OWN", "self", 4), a("OWN", "manager", 4), a("OWN", "peer", 4.2)]))?.kind).toBe("match");
+    expect(perception(compareRows(["OWN"], [a("OWN", "manager", 4)]))).toBeNull();
+  });
+});
+
+describe("cycle insights", () => {
+  const parts = [
+    { employeeId: "a", reviewerId: "m", excluded: false },
+    { employeeId: "b", reviewerId: "m", excluded: false },
+    { employeeId: "x", reviewerId: "m", excluded: true },
+  ];
+  const pairs = [{ employeeId: "a", peerId: "b" }, { employeeId: "b", peerId: "a" }, { employeeId: "x", peerId: "a" }];
+  const rv = (employeeId: string, reviewerId: string, kind: "self" | "manager" | "peer", scores: number[], status = "submitted") => ({ employeeId, reviewerId, kind, status, scores });
+
+  it("counts what each reviewer owes and has sent; excluded people owe and are owed nothing", () => {
+    const p = participation(parts, pairs, [rv("a", "a", "self", [3]), rv("a", "m", "manager", [4]), rv("b", "a", "peer", [4])]);
+    const a = p.rows.find((r) => r.id === "a")!;
+    expect(a.self).toEqual({ done: 1, total: 1 });
+    expect(a.peer).toEqual({ done: 1, total: 1 }); // x is excluded, so a doesn't owe x
+    expect(a.pct).toBe(100);
+    const m = p.rows.find((r) => r.id === "m")!;
+    expect(m.self).toBeNull(); // m isn't in the cycle themself
+    expect(m.manager).toEqual({ done: 1, total: 2 });
+    expect(p.totals.total).toBe(6);
+    expect(p.totals.done).toBe(3);
+  });
+
+  it("heatmap averages each source; missing stays empty", () => {
+    const h = heatmap(parts, [rv("a", "a", "self", [5, 5]), rv("a", "m", "manager", [3, 4]), rv("a", "b", "peer", [4, 4]), rv("b", "m", "manager", [2, 2], "draft")]);
+    const a = h.find((r) => r.id === "a")!;
+    expect(a).toMatchObject({ self: 5, manager: 3.5, peer: 4, peers: 1, total: 4.17 });
+    const b = h.find((r) => r.id === "b")!;
+    expect(b.manager).toBeNull();
+    expect(b.total).toBeNull();
+    expect(h.find((r) => r.id === "x")).toBeUndefined();
   });
 });

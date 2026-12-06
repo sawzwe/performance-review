@@ -25,11 +25,11 @@ export async function RadarChart({ axes, compact }: { axes: Axis[]; compact?: bo
   const n = axes.length;
   const angle = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
   const pt = (i: number, v: number) => [C + Math.cos(angle(i)) * (R * v) / 5, C + Math.sin(angle(i)) * (R * v) / 5] as const;
-  const poly = (key: "self" | "manager" | "team") => {
-    if (axes.some((a) => a[key] === null)) return null;
+  const poly = (key: "self" | "manager" | "team" | "peer") => {
+    if (axes.some((a) => a[key] === null || a[key] === undefined)) return null;
     return axes.map((a, i) => pt(i, a[key]!).join(",")).join(" ");
   };
-  const series = (["team", "self", "manager"] as const).map((k) => ({ k, points: poly(k) })).filter((s) => s.points);
+  const series = (["team", "peer", "self", "manager"] as const).map((k) => ({ k, points: poly(k) })).filter((s) => s.points);
 
   return (
     <figure className="m-0">
@@ -90,7 +90,7 @@ export async function RadarChart({ axes, compact }: { axes: Axis[]; compact?: bo
 }
 
 /** Legend swatch: the dashed team line is drawn as a dashed line, not a colour block. */
-export function SeriesKey({ k, label }: { k: "self" | "manager" | "team"; label: string }) {
+export function SeriesKey({ k, label }: { k: "self" | "manager" | "team" | "peer"; label: string }) {
   return (
     <span className="t-small inline-flex items-center gap-1.5 text-ink-2">
       {k === "team" ? (

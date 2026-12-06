@@ -143,11 +143,11 @@ export interface EngineOutput {
 
 export const RATING_LABELS = [
   "",
-  "Unsatisfactory",
-  "Needs improvement",
-  "Meets expectations",
-  "Exceeds expectations",
-  "Outstanding",
+  "Poor",
+  "Fair",
+  "Good",
+  "Great",
+  "Excellent",
 ];
 
 /** Guide distribution (bell curve). Shown for reference, never enforced. */

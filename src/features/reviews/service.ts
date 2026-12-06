@@ -5,6 +5,14 @@ import { listPeople, isActive } from "@/features/people/repo";
 import { listCompetencies, listReviews } from "./repo";
 import { listGoals } from "@/features/goals/repo";
 import type { ReviewKind } from "@/types/database";
+import { today } from "@/shared/format";
+import { heatmap, participation } from "@/features/cycles/insights";
+
+const addDays = (d: string, n: number) => {
+  const x = new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + n);
+  return x.toISOString().slice(0, 10);
+};
 
 export { listReviews } from "./repo";
 
@@ -148,11 +156,22 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
   const person = people.get(opts.employeeId);
   const part = participants.find((p) => p.employee_id === opts.employeeId);
   if (!person || !part) return null;
-  const allowed = opts.kind === "self" ? opts.employeeId === opts.viewerId : part.reviewer_id === opts.viewerId || part.secondary_reviewer_id === opts.viewerId;
+  // Peers: only the people assigned to review this person (RLS shows you only your own pairs).
+  const isPeer =
+    opts.kind === "peer" &&
+    (await db.from("peer_assignments").select("peer_id").eq("cycle_id", cycle.id).eq("employee_id", opts.employeeId).eq("peer_id", opts.viewerId).maybeSingle()).data !== null;
+  const allowed =
+    opts.kind === "self" ? opts.employeeId === opts.viewerId : opts.kind === "peer" ? isPeer : part.reviewer_id === opts.viewerId || part.secondary_reviewer_id === opts.viewerId;
   if (!allowed) return null;
 
   const mine = reviews.find((r) => r.kind === opts.kind && r.reviewer_id === opts.viewerId) ?? null;
   const self = opts.kind === "manager" ? (reviews.find((r) => r.kind === "self" && r.status === "submitted") ?? null) : null;
+  // Managers wait for the self review until the self-review deadline (then they can go ahead).
+  const selfDeadline = cycle.self_deadline ?? addDays(cycle.review_deadline, -7);
+  const waitForSelf = opts.kind === "manager" && !self && today() <= selfDeadline ? selfDeadline : null;
+  // Managers see the anonymous peer average per competency (only once 2+ peers answered).
+  const peerRows = opts.kind === "manager" ? ((await db.rpc("peer_summary", { p_cycle: cycle.id, p_employee: opts.employeeId })).data ?? []) : [];
+  const peers = Object.fromEntries(peerRows.map((r) => [r.competency_id, { avg: Number(r.avg_score), n: r.answers }]));
   const byItem = (rv: typeof mine) => new Map((rv?.scores ?? []).map((s) => [(s.goal_id ?? s.competency_id)!, { score: s.score, comment: s.comment }]));
 
   return {
@@ -166,7 +185,10 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
     mine: Object.fromEntries(byItem(mine)),
     self: self ? Object.fromEntries(byItem(self)) : null,
     selfOverall: self?.overall_comment ?? null,
-    goals: [...goals]
+    waitForSelf,
+    peers,
+    // Peers rate how someone works (competencies), not their goals.
+    goals: (opts.kind === "peer" ? [] : [...goals])
       .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
       .map((g) => ({ id: g.id, title: g.title, metric: g.metric, status: g.status, due: g.due_date, done: g.completed_at, priority: g.priority, stretch: g.is_stretch, crossTeam: g.cross_team, lateReason: g.late_reason, progress: g.progress })),
     competencies: competencies.map((c) => ({ id: c.id, code: c.code, description: c.description })),
@@ -185,4 +207,75 @@ export async function remindTeam(db: DbClient, managerId: string, cycleId: strin
     await audit(db, managerId, "reminder.sent", "employee", id, { message, kind: "self_review" });
   }
   return employeeIds.length;
+}
+
+/**
+ * The peer reviews I've been asked to write this cycle: who, and how far I am with each.
+ * Teammates are picked automatically when reviews start (up to 3 per person).
+ */
+export async function loadMyPeerReviews(db: DbClient, viewerId: string) {
+  const cycle = await getCurrentCycle(db);
+  if (!cycle) return null;
+  const [pairs, people, mine] = await Promise.all([
+    db.from("peer_assignments").select("employee_id").eq("cycle_id", cycle.id).eq("peer_id", viewerId).then((r) => r.data ?? []),
+    listPeople(db),
+    listReviews(db, cycle.id, { kind: "peer", reviewerId: viewerId }),
+  ]);
+  const items = pairs
+    .map((p) => {
+      const person = people.get(p.employee_id);
+      const r = mine.find((x) => x.employee_id === p.employee_id);
+      return person ? { id: person.id, name: person.fullName, title: person.title, status: (r?.status ?? "none") as "none" | "draft" | "submitted" } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null)
+    .sort((a, b) => (a.status === "submitted" ? 1 : 0) - (b.status === "submitted" ? 1 : 0) || a.name.localeCompare(b.name));
+  return { cycle, open: cycle.status === "reviewing", deadline: cycle.review_deadline, items };
+}
+
+/**
+ * HR's view of the cycle as a whole: who still owes reviews (participation, per reviewer)
+ * and how each person was scored by each source (heatmap, per reviewee).
+ */
+export async function loadCycleInsights(db: DbClient) {
+  const cycle = await getCurrentCycle(db);
+  if (!cycle) return null;
+  const [people, participants, reviews, pairs, reminders, competencies] = await Promise.all([
+    listPeople(db),
+    listParticipants(db, cycle.id),
+    listReviews(db, cycle.id),
+    db.from("peer_assignments").select("employee_id, peer_id").eq("cycle_id", cycle.id).then((r) => r.data ?? []),
+    listReminders(db, cycle.id),
+    listCompetencies(db),
+  ]);
+  const compIds = new Set(competencies.map((c) => c.id));
+  const parts = participants.map((p) => ({ employeeId: p.employee_id, reviewerId: p.reviewer_id, excluded: p.excluded }));
+  const revs = reviews.map((r) => ({
+    employeeId: r.employee_id,
+    reviewerId: r.reviewer_id,
+    kind: r.kind,
+    status: r.status,
+    // Competencies only, so every source is compared on the same questions.
+    scores: r.scores.filter((s) => s.competency_id && compIds.has(s.competency_id)).map((s) => s.score),
+  }));
+  const who = (id: string) => {
+    const p = people.get(id);
+    return { id, name: p?.fullName ?? "–", title: p?.title ?? "", department: p?.department ?? null };
+  };
+  const reminded = new Map<string, string>();
+  for (const r of reminders) if (!reminded.has(r.to_employee_id)) reminded.set(r.to_employee_id, r.sent_at);
+
+  const part = participation(parts, pairs.map((x) => ({ employeeId: x.employee_id, peerId: x.peer_id })), revs);
+  const heat = heatmap(parts, revs);
+  return {
+    cycle,
+    open: cycle.status === "reviewing",
+    participation: {
+      rows: part.rows
+        .map((r) => ({ ...r, person: who(r.id), remindedAt: reminded.get(r.id) ?? null }))
+        .sort((a, b) => a.pct - b.pct || b.total - a.total || a.person.name.localeCompare(b.person.name)),
+      totals: part.totals,
+    },
+    heatmap: heat.map((r) => ({ ...r, person: who(r.id) })).sort((a, b) => (b.total ?? -1) - (a.total ?? -1) || a.person.name.localeCompare(b.person.name)),
+    departments: [...new Set([...people.values()].map((p) => p.department).filter(Boolean) as string[])].sort(),
+  };
 }

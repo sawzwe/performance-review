@@ -19,7 +19,7 @@ export default async function PeoplePage() {
           <AddPersonDialog departments={d.departments} managers={managers} today={today()} />
         </div>
       </header>
-      <PeopleTable rows={d.rows} today={today()} cycleName={d.cycle?.name ?? null} />
+      <PeopleTable rows={d.rows} today={today()} />
     </div>
   );
 }

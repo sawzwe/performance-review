@@ -88,11 +88,11 @@
     "titleTeam": "My team"
   },
   "rating": {
-    "1": "Unsatisfactory",
-    "2": "Needs improvement",
-    "3": "Meets expectations",
-    "4": "Exceeds expectations",
-    "5": "Outstanding"
+    "1": "Poor",
+    "2": "Fair",
+    "3": "Good",
+    "4": "Great",
+    "5": "Excellent"
   },
   "soon": {
     "title": "Coming next",
@@ -313,7 +313,7 @@
     "now": "now",
     "scatter": {
       "title": "Rating vs delivery",
-      "hint": "Each dot is a person: final score after calibration across, share of their goals actually done up. Click a dot or a zone to see who and why.",
+      "hint": "Each circle is a person (their initials): final score after calibration across, share of their goals actually done up. Click a person or a zone to see who and why.",
       "zones": "Zones",
       "xAxis": "Final score",
       "yAxis": "Goals done",
@@ -337,15 +337,15 @@
       },
       "over": {
         "name": "Overachievers",
-        "meaning": "Exceeds expectations and delivered 75% or more of their goals. Candidates for more scope or promotion."
+        "meaning": "Rated Great or better and delivered 75% or more of their goals. Candidates for more scope or promotion."
       },
       "well": {
         "name": "Doing well",
-        "meaning": "Meets or exceeds expectations, and the goals don't contradict it."
+        "meaning": "Rated Good or better, and the goals don't contradict it."
       },
       "under": {
         "name": "Underachieving",
-        "meaning": "Below expectations, or behind on more than half their goals. Agree a support plan."
+        "meaning": "Rated below Good, or behind on more than half their goals. Agree a support plan."
       },
       "check": {
         "name": "Check rating",
@@ -400,7 +400,7 @@
       "thisYear": "This year",
       "past": "Last result",
       "roleLevel": "Role and level",
-      "result": "Result (out of 5)"
+      "result": "Last result"
     },
     "level": {
       "junior": "Junior",
@@ -504,7 +504,7 @@
       "level": "Level"
     },
     "lastResult": "Last: {score} / 5",
-    "scaleNote": "Scores are out of 5. Arrows show the change since the last result.",
+    "scaleNote": "Results are out of 5. This cycle's progress is on Review cycle.",
     "glance": {
       "noCycle": "No review cycle",
       "newJoiner": "New joiner, not ranked",
@@ -574,7 +574,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "saved": "Now showing scores below {value} as to work on"
-    }
+    },
+    "noResult": "No result yet"
   },
   "competency": {
     "OWN": "Ownership",
@@ -593,12 +594,13 @@
     "theManager": "Manager",
     "takeaways": "What stands out",
     "series": {
-      "self": "Self (for context)",
-      "manager": "Manager (counts)",
+      "self": "Reviewee",
+      "manager": "Manager",
       "team": "Team avg.",
       "teamOf": "{dept} average",
       "managerHr": "Manager's score",
-      "managerShort": "Manager"
+      "managerShort": "Manager",
+      "peer": "Peers"
     },
     "self": {
       "submitted": "Self review in",
@@ -689,6 +691,12 @@
       "note": "Reason",
       "noteHint": "e.g. Manager on leave 24–27 Nov",
       "submit": "Extend deadline"
+    },
+    "views": {
+      "label": "Views",
+      "board": "Reviews",
+      "participation": "Participation",
+      "heatmap": "Heatmap"
     }
   },
   "competencyHint": {
@@ -715,7 +723,7 @@
     "stretch": "Stretch goal",
     "crossTeam": "Cross-team",
     "lateReason": "Late reason",
-    "theirView": "Their own score: {score}",
+    "theirView": "Reviewee's own score: {score}",
     "theyWrote": "They wrote",
     "scoreFor": "Score",
     "comment": "Comment",
@@ -723,11 +731,11 @@
     "overallSelf": "Overall, how did your year go?",
     "overallManager": "Overall comment",
     "scale": {
-      "1": "1, well below",
-      "2": "2, below",
-      "3": "3, meets",
-      "4": "4, above",
-      "5": "5, well above"
+      "1": "1, poor",
+      "2": "2, fair",
+      "3": "3, good",
+      "4": "4, great",
+      "5": "5, excellent"
     },
     "rule": "Every item needs a score. A 1 or a 5 needs a comment.",
     "saveDraft": "Save draft",
@@ -743,11 +751,11 @@
       "askGoal": "How did this goal go?",
       "askSkill": "How did you do at this?",
       "scale": {
-        "5": "Well above what was expected",
-        "4": "Above what was expected",
-        "3": "What was expected",
-        "2": "Below what was expected",
-        "1": "Well below what was expected"
+        "5": "Excellent",
+        "4": "Great",
+        "3": "Good",
+        "2": "Fair",
+        "1": "Poor"
       },
       "noteOptional": "Anything to add? (optional)",
       "noteNeeded": "Say why in a sentence (needed for a 1 or a 5)",
@@ -761,7 +769,14 @@
       "submit": "Send to my manager",
       "saveLater": "Save and finish later"
     },
-    "priority": "Priority: {p}"
+    "priority": "Priority: {p}",
+    "howPeer": "Rate how {name} works with you on each competency, 1 to 5. It's anonymous: {name} and their manager only see the average of all peers, never who said what. It doesn't change their score.",
+    "waitSelf": "{name} hasn't sent their self review yet. You can submit once they do, or from {date}. You can still save a draft.",
+    "waitSelfError": "Wait for their self review first. You can submit from {date}.",
+    "competenciesPeer": "How they work with you",
+    "overallPeer": "One thing they do well, and one thing they could do better",
+    "peerTitle": "Peer review of {name}",
+    "peersView": "Peers: {avg} on average ({n} answers, anonymous)"
   },
   "team": {
     "title": "My team",
@@ -907,7 +922,17 @@
       "result": "HR publishes the results. You see your rating, the reasons, and what to work on next.",
       "close": "Got it"
     },
-    "reminded": "{name} reminded you on {date}"
+    "reminded": "{name} reminded you on {date}",
+    "peers": {
+      "title": "Peer reviews to do",
+      "left": "{n} of {total} left",
+      "allDone": "All sent, thank you",
+      "why": "Your teammates, picked for you. Anonymous, and it doesn't change their score. Due {date}.",
+      "start": "Start",
+      "continue": "Continue",
+      "sent": "Sent",
+      "closed": "Closed"
+    }
   },
   "goalForm": {
     "update": "Update",
@@ -1126,5 +1151,66 @@
     "byYou": "logged by you",
     "withName": "with {name}",
     "withPrevious": "with {name}, your previous manager"
+  },
+  "compare": {
+    "title": "Scores comparison",
+    "hideNames": "Hide reviewer names",
+    "note": "Only the manager's scores count in the result. Reviewee and peers are for comparison. Peers answered: {answered} of {assigned}.",
+    "none": "No answers yet.",
+    "col": {
+      "topic": "Competency",
+      "average": "Average",
+      "self": "Reviewee",
+      "manager": "Manager",
+      "peer": "Peers"
+    },
+    "responses": "Responses",
+    "who": {
+      "self": "Reviewee",
+      "manager": "Manager",
+      "peer": "Peer"
+    },
+    "perception": {
+      "lower": "Rates themself lower than others do ({self} vs {others}). Encourage them to own their wins.",
+      "higher": "Rates themself higher than others do ({self} vs {others}). Worth a conversation about expectations.",
+      "match": "Sees themself much as others do ({self} vs {others})."
+    }
+  },
+  "participation": {
+    "title": "Participation",
+    "intro": "Every review each person owes this cycle: their self review, the people they manage, and the teammates they peer-review.",
+    "onlyOpen": "Not done only ({n})",
+    "pickAll": "Select everyone not done ({n})",
+    "remind": "{n, plural, =0 {Send reminders} one {Remind # person} other {Remind # people}}",
+    "pick": "Select",
+    "pickOne": "Select {name}",
+    "pickSomeone": "Select at least one person",
+    "message": "{name} reminded you to finish your reviews.",
+    "sent": "{n, plural, one {Reminder sent} other {# reminders sent}}",
+    "reminded": "Reminded {date}",
+    "of": "{done} of {total}",
+    "allDone": "Everyone has sent all their reviews.",
+    "total": "Total",
+    "col": {
+      "reviewer": "Reviewer",
+      "self": "Self review",
+      "manager": "Manager reviews",
+      "peer": "Peer reviews",
+      "total": "Total"
+    }
+  },
+  "heatmap": {
+    "title": "Heatmap",
+    "intro": "Average competency score each person got from each source. Look for gaps: a high self score next to a low manager score is a conversation to have. Only the manager's review counts in the result.",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "legend": "Score:",
+    "col": {
+      "reviewee": "Reviewee",
+      "self": "Self review",
+      "manager": "Manager review",
+      "peer": "Peer review",
+      "total": "Total"
+    }
   }
 }

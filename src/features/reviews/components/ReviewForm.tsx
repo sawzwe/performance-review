@@ -18,21 +18,28 @@ type ItemProps = {
   ro: boolean;
   mine: ReviewFormData["mine"];
   self: ReviewFormData["self"];
-  text: { theirView: (n: number) => string; scoreFor: string; comment: string; commentHint: string };
+  peers?: ReviewFormData["peers"];
+  text: { theirView: (n: number) => string; peersView: (avg: string, n: number) => string; scoreFor: string; comment: string; commentHint: string };
 };
 
 /** One scored item: what is being rated, the employee's own view (manager only), score and comment. */
-function Item({ kind, id, title, children, labels, ro, mine: mineAll, self: selfAll, text }: ItemProps) {
+function Item({ kind, id, title, children, labels, ro, mine: mineAll, self: selfAll, peers: peersAll, text }: ItemProps) {
   const mine = mineAll[id];
   const self = selfAll?.[id];
+  const peer = peersAll?.[id];
   return (
     <li className="rounded-xl bg-surface p-5 shadow-card">
       <div className="min-w-0">{title}</div>
       {children}
-      {self && (
-        <div className="mt-3 rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
-          <p className="t-small" style={{ color: SERIES_COLORS.self }}>{text.theirView(self.score)}</p>
-          {self.comment && <p className="t-small mt-0.5 text-ink-2">“{self.comment}”</p>}
+      {(self || peer) && (
+        <div className="mt-3 space-y-1 rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
+          {self && (
+            <>
+              <p className="t-small font-bold" style={{ color: SERIES_COLORS.self }}>{text.theirView(self.score)}</p>
+              {self.comment && <p className="t-small text-ink-2">“{self.comment}”</p>}
+            </>
+          )}
+          {peer && <p className="t-small font-bold" style={{ color: SERIES_COLORS.peer }}>{text.peersView(peer.avg.toFixed(1), peer.n)}</p>}
         </div>
       )}
       <div className="mt-4 flex flex-wrap items-start gap-4">
@@ -62,7 +69,7 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
   const labels = [1, 2, 3, 4, 5].map((n) => t(`scale.${n}`));
   const fmt = (d: string | null) => (d ? new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)) : "–");
 
-  const item = { labels, ro, mine: data.mine, self: data.self, text: { theirView: (n: number) => t("theirView", { score: n }), scoreFor: t("scoreFor"), comment: t("comment"), commentHint: t("commentHint") } };
+  const item = { labels, ro, mine: data.mine, self: data.self, text: { theirView: (n: number) => t("theirView", { score: n }), peersView: (avg: string, n: number) => t("peersView", { avg, n }), scoreFor: t("scoreFor"), comment: t("comment"), commentHint: t("commentHint") } };
 
   return (
     <PendingContext.Provider value={pending}>
@@ -73,9 +80,10 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
 
         {data.status === "submitted" && <Notice tone="success" title={t("submittedTitle")}>{t("submittedBody")}</Notice>}
         {!data.editable && data.status !== "submitted" && <Notice tone="info">{t("closed")}</Notice>}
-        {data.editable && <Notice tone="info">{t(data.kind === "self" ? "howSelf" : "howManager")}</Notice>}
+        {data.editable && <Notice tone="info">{data.kind === "peer" ? t("howPeer", { name: data.person.name.split(" ")[0] }) : t(data.kind === "self" ? "howSelf" : "howManager")}</Notice>}
+        {data.editable && data.waitForSelf && <Notice tone="warning">{t("waitSelf", { name: data.person.name.split(" ")[0], date: fmt(data.waitForSelf) })}</Notice>}
 
-        <section className="space-y-3">
+        {data.kind !== "peer" && <section className="space-y-3">
           <h2 className="t-h2">{t("goals", { n: data.goals.length })}</h2>
           <ul className="space-y-3">
             {data.goals.map((g) => (
@@ -102,20 +110,20 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
               </Item>
             ))}
           </ul>
-        </section>
+        </section>}
 
         <section className="space-y-3">
-          <h2 className="t-h2">{t("competencies")}</h2>
+          <h2 className="t-h2">{t(data.kind === "peer" ? "competenciesPeer" : "competencies")}</h2>
           <ul className="space-y-3">
             {data.competencies.map((c) => (
-              <Item {...item} key={c.id} kind="competency" id={c.id} title={<><p className="t-h3">{tc(c.code)}</p><p className="t-small mt-0.5 text-ink-3">{th(c.code)}</p></>} />
+              <Item {...item} peers={data.peers} key={c.id} kind="competency" id={c.id} title={<><p className="t-h3">{tc(c.code)}</p><p className="t-small mt-0.5 text-ink-3">{th(c.code)}</p></>} />
             ))}
           </ul>
         </section>
 
         <section className="rounded-xl bg-surface p-5 shadow-card">
           <label className="block space-y-2">
-            <span className="t-h3 block">{t(data.kind === "self" ? "overallSelf" : "overallManager")}</span>
+            <span className="t-h3 block">{t(data.kind === "self" ? "overallSelf" : data.kind === "peer" ? "overallPeer" : "overallManager")}</span>
             {data.selfOverall && <span className="t-small block" style={{ color: SERIES_COLORS.self }}>{t("theyWrote")}: “{data.selfOverall}”</span>}
             <Textarea name="overall" defaultValue={data.overall} disabled={ro} rows={4} />
           </label>

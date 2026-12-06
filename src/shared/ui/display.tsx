@@ -117,8 +117,8 @@ export function Progress({ value, label, tone = "brand", marker }: { value: numb
 
 const avatarColours = ["#ffd9bf", "#d6e6ff", "#ffecb3", "#cdeedf", "#f3d9f7", "#ffe0dc"];
 
-/** Round initials avatar with a soft clay shading. Colour is stable per name. */
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+/** Initials and a colour that stays the same for a name (also used by charts that draw avatars). */
+export function avatarOf(name: string) {
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -127,6 +127,12 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
     .toUpperCase();
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { initials, colour: avatarColours[h % avatarColours.length] };
+}
+
+/** Round initials avatar with a soft clay shading. Colour is stable per name. */
+export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+  const { initials, colour } = avatarOf(name);
   return (
     <span
       aria-hidden
@@ -135,7 +141,7 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
         width: size,
         height: size,
         fontSize: Math.round(size * 0.36),
-        background: avatarColours[h % avatarColours.length],
+        background: colour,
         boxShadow: "inset -2px -3px 0 rgb(0 0 0 / 0.07), inset 2px 2px 0 rgb(255 255 255 / 0.6)",
       }}
     >

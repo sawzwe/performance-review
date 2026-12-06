@@ -38,8 +38,8 @@ export type Database = {
         Relationships: Rel;
       };
       cycles: {
-        Row: { bias_threshold: number; competency_weight: number | null; created_at: string; develop_below: number; goal_weight: number; id: string; min_reviews_for_flag: number; min_tenure_days: number; name: string; period_end: string; period_start: string; published_at: string | null; review_deadline: string; shrink_k: number; status: CycleStatus };
-        Insert: { bias_threshold?: number; created_at?: string; develop_below?: number; goal_weight?: number; id?: string; min_reviews_for_flag?: number; min_tenure_days?: number; name: string; period_end: string; period_start: string; published_at?: string | null; review_deadline: string; shrink_k?: number; status?: CycleStatus };
+        Row: { bias_threshold: number; competency_weight: number | null; created_at: string; develop_below: number; self_deadline: string | null; goal_weight: number; id: string; min_reviews_for_flag: number; min_tenure_days: number; name: string; period_end: string; period_start: string; published_at: string | null; review_deadline: string; shrink_k: number; status: CycleStatus };
+        Insert: { bias_threshold?: number; created_at?: string; develop_below?: number; self_deadline?: string | null; goal_weight?: number; id?: string; min_reviews_for_flag?: number; min_tenure_days?: number; name: string; period_end: string; period_start: string; published_at?: string | null; review_deadline: string; shrink_k?: number; status?: CycleStatus };
         Update: Partial<Database["public"]["Tables"]["cycles"]["Insert"]>;
         Relationships: Rel;
       };
@@ -97,6 +97,12 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
         Relationships: Rel;
       };
+      peer_assignments: {
+        Row: { cycle_id: string; created_at: string; employee_id: string; peer_id: string };
+        Insert: { cycle_id: string; created_at?: string; employee_id: string; peer_id: string };
+        Update: Partial<Database["public"]["Tables"]["peer_assignments"]["Insert"]>;
+        Relationships: Rel;
+      };
       reminders: {
         Row: { cycle_id: string; id: string; message: string; sent_at: string; sent_by: string | null; to_employee_id: string };
         Insert: { cycle_id: string; id?: string; message: string; sent_at?: string; sent_by?: string | null; to_employee_id: string };
@@ -129,6 +135,7 @@ export type Database = {
         Args: { p_bias_threshold?: number; p_goal_weight?: number; p_min_reviews_for_flag?: number; p_min_tenure_days?: number; p_name: string; p_period_end: string; p_period_start: string; p_review_deadline: string };
         Returns: string;
       };
+      peer_summary: { Args: { p_cycle: string; p_employee: string }; Returns: { answers: number; avg_score: number; competency_id: string }[] };
       my_rating_pattern: { Args: { p_cycle: string }; Returns: { company_avg: number; company_reviews: number; my_avg: number; my_reviews: number }[] };
       publish_cycle: { Args: { p_cycle: string; p_results: Json }; Returns: number };
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -153,7 +160,7 @@ export type CycleStatus = "draft" | "active" | "reviewing" | "calibrating" | "lo
 export type GoalApproval = "proposed" | "agreed" | "changes_requested";
 export type GoalStatus = "not_started" | "on_track" | "at_risk" | "blocked" | "done" | "missed";
 export type ParticipantReason = "resigned" | "new_joiner" | "no_reviewer" | "reviewer_left" | "transfer";
-export type ReviewKind = "self" | "manager";
+export type ReviewKind = "self" | "manager" | "peer";
 export type Seniority = "junior" | "mid" | "senior" | "lead" | "manager" | "head";
 export const SENIORITIES: Seniority[] = ["junior", "mid", "senior", "lead", "manager", "head"];
 export type ReviewStatus = "draft" | "submitted";

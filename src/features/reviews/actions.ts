@@ -13,12 +13,13 @@ import { createReview, findReview, replaceScores, submitReview, updateReviewComm
  * Save a review draft, and optionally submit it.
  * Form fields: score:goal:<id>, comment:goal:<id>, score:competency:<id>, comment:competency:<id>.
  * The database re-checks completeness and "1s and 5s need a comment" on submit.
+ * Kinds: self, manager, peer (peers rate competencies only).
  */
 export async function saveReviewAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(async () => {
     const meta = z
-      .object({ cycleId: z.uuid(), employeeId: z.uuid(), kind: z.enum(["self", "manager"]), intent: z.enum(["save", "submit"]), overall: z.string().trim().max(3000).optional() })
+      .object({ cycleId: z.uuid(), employeeId: z.uuid(), kind: z.enum(["self", "manager", "peer"]), intent: z.enum(["save", "submit"]), overall: z.string().trim().max(3000).optional() })
       .parse({ cycleId: form.get("cycleId"), employeeId: form.get("employeeId"), kind: form.get("kind"), intent: form.get("intent"), overall: form.get("overall") ?? undefined });
     if (meta.kind === "self" && meta.employeeId !== user.employeeId) throw new Error("You can only write your own self-review");
 
@@ -39,7 +40,14 @@ export async function saveReviewAction(_: ActionResult, form: FormData): Promise
     await updateReviewComment(db, reviewId, meta.overall || null);
     await replaceScores(db, reviewId, scores);
     if (meta.intent === "submit") {
-      await submitReview(db, reviewId);
+      try {
+        await submitReview(db, reviewId);
+      } catch (e) {
+        // The database says the manager has to wait for the self review (until its deadline).
+        const m = e instanceof Error ? /SELF_REVIEW_FIRST:(\d{4}-\d{2}-\d{2})/.exec(e.message) : null;
+        if (m) throw new Error((await getTranslations("form"))("waitSelfError", { date: m[1] }));
+        throw e;
+      }
       return "Review submitted";
     }
     return "Draft saved";

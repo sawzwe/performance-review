@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { avatarOf } from "@/shared/ui";
 import type { Zone } from "../zones";
 import type { Placed } from "../service";
 
 /*
- * Rating vs delivery scatter. One dot per person; the shaded zones carry the meaning,
- * the dots stay one colour. Picking a zone dims the others; a picked person gets a ring.
+ * Rating vs delivery grid. One avatar (initials) per person; the shaded zones carry the
+ * meaning. Picking a zone dims the others; a picked person gets a brand ring. Someone
+ * with no goals yet has a dashed outline.
  */
 
 // The plot area runs a little past 1–5 and 0–100% so dots on the edges stay inside the frame.
@@ -18,7 +20,7 @@ const y = (d: number) => pad.t + ((Y1 - d) / (Y1 - Y0)) * (H - pad.t - pad.b);
 /** Zone edges at 1/5 and 0%/100% extend to the frame. */
 const sx = (v: number) => (v <= 1 ? X0 : v >= 5 ? X1 : v);
 const sy = (v: number) => (v <= 0 ? Y0 : v >= 1 ? Y1 : v);
-const R = 7; // dot radius incl. ring
+const R = 12; // avatar radius incl. ring
 const clampX = (v: number) => Math.min(x(X1) - R, Math.max(x(X0) + R, v));
 const clampY = (v: number) => Math.min(y(Y0) - R, Math.max(y(Y1) + R, v));
 
@@ -35,7 +37,7 @@ const REGIONS: { zone: Zone; s: [number, number]; d: [number, number]; fill: str
 function jitter(id: string) {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return { dx: ((h % 9) - 4) * 1.6, dy: (((h >> 4) % 9) - 4) * 1.6 };
+  return { dx: ((h % 9) - 4) * 2.4, dy: (((h >> 4) % 9) - 4) * 2.4 };
 }
 
 export async function RatingScatter({ people, zone, person, hrefFor }: { people: Placed[]; zone: Zone | null; person: string | null; hrefFor: (p: { zone?: Zone | null; person?: string | null }) => string }) {
@@ -72,19 +74,14 @@ export async function RatingScatter({ people, zone, person, hrefFor }: { people:
         const cy = clampY(y(p.goals.share ?? 0) + j.dy);
         const dim = zone !== null && p.zone !== zone;
         const picked = person === p.id;
+        const av = avatarOf(p.name);
         return (
           <Link key={p.id} href={hrefFor({ zone: zone ?? null, person: picked ? null : p.id })} scroll={false}>
             <title>{t("dot", { name: p.name, score: p.score.toFixed(2), done: p.goals.done, total: p.goals.total })}</title>
-            <circle cx={cx} cy={cy} r={12} fill="transparent" />
-            <circle
-              cx={cx}
-              cy={cy}
-              r={picked ? 8 : 6}
-              fill={p.goals.share === null ? "var(--color-surface)" : "var(--color-ink)"}
-              stroke={picked ? "var(--color-brand)" : p.goals.share === null ? "var(--color-ink)" : "var(--color-surface)"}
-              strokeWidth={picked ? 4 : 2}
-              opacity={dim ? 0.2 : 1}
-            />
+            <g opacity={dim ? 0.18 : 1}>
+              <circle cx={cx} cy={cy} r={picked ? 13 : 11} fill={av.colour} stroke={picked ? "var(--color-brand)" : p.goals.share === null ? "var(--color-ink-3)" : "var(--color-surface)"} strokeWidth={picked ? 3.5 : 2} strokeDasharray={p.goals.share === null && !picked ? "3 2" : undefined} />
+              <text x={cx} y={cy + 3.5} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="var(--color-ink)">{av.initials}</text>
+            </g>
           </Link>
         );
       })}
