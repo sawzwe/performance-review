@@ -2,7 +2,7 @@ import "server-only";
 import type { DbClient } from "@/shared/supabase/server";
 import { audit, getCurrentCycle, insertReminder, listParticipants, listReminders } from "@/features/cycles/repo";
 import { listPeople, isActive } from "@/features/people/repo";
-import { listCompetencies, listReviews } from "./repo";
+import { createReview, listCompetencies, listReviews, submitReview, updateReviewComment } from "./repo";
 import { listGoals } from "@/features/goals/repo";
 import type { ReviewKind } from "@/types/database";
 import { today } from "@/shared/format";
@@ -41,6 +41,8 @@ export type BoardRow = {
   overdueDays: number;
   remindedAt: string | null;
   note: string | null;
+  /** Reviewed, but kept out of rankings (new joiner, long leave...). */
+  rankable: boolean;
 };
 
 /**
@@ -96,6 +98,7 @@ export async function loadReviewsBoard(db: DbClient, today = new Date()) {
         overdueDays: status === "waiting" && deadline < todayStr ? Math.round((new Date(todayStr).getTime() - new Date(deadline).getTime()) / 86_400_000) : 0,
         remindedAt: revWho ? (lastReminded.get(revWho.id) ?? null) : null,
         note: p.note,
+        rankable: p.rankable,
       };
     })
     .sort((a, b) => b.overdueDays - a.overdueDays || Number(b.needsReviewer) - Number(a.needsReviewer) || a.person.name.localeCompare(b.person.name));
@@ -272,13 +275,14 @@ export async function loadMyPeerReviews(db: DbClient, viewerId: string) {
 export async function loadCycleInsights(db: DbClient) {
   const cycle = await getCurrentCycle(db);
   if (!cycle) return null;
-  const [people, participants, reviews, pairs, reminders, competencies] = await Promise.all([
+  const [people, participants, reviews, pairs, reminders, competencies, upward] = await Promise.all([
     listPeople(db),
     listParticipants(db, cycle.id),
     listReviews(db, cycle.id),
     db.from("peer_assignments").select("employee_id, peer_id").eq("cycle_id", cycle.id).then((r) => r.data ?? []),
     listReminders(db, cycle.id),
     listCompetencies(db),
+    db.rpc("upward_progress", { p_cycle: cycle.id }).then((r) => r.data ?? []),
   ]);
   const compIds = new Set(competencies.map((c) => c.id));
   const parts = participants.map((p) => ({ employeeId: p.employee_id, reviewerId: p.reviewer_id, excluded: p.excluded }));
@@ -297,7 +301,7 @@ export async function loadCycleInsights(db: DbClient) {
   const reminded = new Map<string, string>();
   for (const r of reminders) if (!reminded.has(r.to_employee_id)) reminded.set(r.to_employee_id, r.sent_at);
 
-  const part = participation(parts, pairs.map((x) => ({ employeeId: x.employee_id, peerId: x.peer_id })), revs);
+  const part = participation(parts, pairs.map((x) => ({ employeeId: x.employee_id, peerId: x.peer_id })), revs, upward.map((u) => ({ reviewerId: u.reviewer_id, done: u.done })));
   const heat = heatmap(parts, revs);
   return {
     cycle,
@@ -311,4 +315,52 @@ export async function loadCycleInsights(db: DbClient) {
     heatmap: heat.map((r) => ({ ...r, person: who(r.id) })).sort((a, b) => (b.total ?? -1) - (a.total ?? -1) || a.person.name.localeCompare(b.person.name)),
     departments: [...new Set([...people.values()].map((p) => p.department).filter(Boolean) as string[])].sort(),
   };
+}
+
+/**
+ * Upward review: me reviewing my own manager. Returns who that is, how far I am, and my
+ * answers so far (only I can read them). Null when I have no manager or reviews aren't open.
+ */
+export async function loadMyUpward(db: DbClient, viewerId: string) {
+  const cycle = await getCurrentCycle(db);
+  if (!cycle || cycle.status !== "reviewing") return null;
+  const people = await listPeople(db);
+  const me = people.get(viewerId);
+  const manager = me?.managerId ? people.get(me.managerId) : null;
+  if (!manager || !isActive(manager)) return null;
+  const mine = (await listReviews(db, cycle.id, { kind: "upward", reviewerId: viewerId })).find((r) => r.employee_id === manager.id) ?? null;
+  const answers = mine ? ((await db.from("upward_answers").select("item, score, comment").eq("review_id", mine.id)).data ?? []) : [];
+  return {
+    cycle,
+    manager: { id: manager.id, name: manager.fullName, title: manager.title },
+    status: (mine?.status ?? "none") as "none" | "draft" | "submitted",
+    overall: mine?.overall_comment ?? "",
+    answers: Object.fromEntries(answers.map((a) => [a.item, { score: a.score, comment: a.comment }])) as Record<string, { score: number; comment: string | null }>,
+    deadline: cycle.review_deadline,
+  };
+}
+
+/** Save (and optionally submit) my upward review. The database keeps it anonymous. */
+export async function saveUpward(db: DbClient, viewerId: string, input: { cycleId: string; managerId: string; overall: string | null; answers: { item: string; score: number; comment: string | null }[]; submit: boolean }) {
+  const existing = (await listReviews(db, input.cycleId, { kind: "upward", reviewerId: viewerId })).find((r) => r.employee_id === input.managerId);
+  if (existing?.status === "submitted") throw new Error("This review is already submitted and locked");
+  const reviewId = existing?.id ?? (await createReview(db, { cycle_id: input.cycleId, employee_id: input.managerId, reviewer_id: viewerId, kind: "upward" }));
+  await updateReviewComment(db, reviewId, input.overall);
+  const del = await db.from("upward_answers").delete().eq("review_id", reviewId);
+  if (del.error) throw new Error(del.error.message);
+  if (input.answers.length) {
+    const { error } = await db.from("upward_answers").insert(input.answers.map((a) => ({ review_id: reviewId, ...a })));
+    if (error) throw new Error(error.message);
+  }
+  if (input.submit) await submitReview(db, reviewId);
+}
+
+/** A manager's leadership averages from their reports (HR any time; the manager after publish). */
+export async function loadLeadership(db: DbClient, cycleId: string, managerId: string) {
+  const rows = (await db.rpc("upward_summary", { p_cycle: cycleId, p_manager: managerId })).data ?? [];
+  if (!rows.length) return null; // not allowed to see it
+  const answers = rows[0].answers;
+  const total = rows[0].total;
+  const items = rows.filter((r) => r.item).map((r) => ({ item: r.item!, avg: Number(r.avg_score) }));
+  return { answers, total, items, enough: items.length > 0 };
 }

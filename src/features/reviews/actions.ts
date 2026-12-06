@@ -5,7 +5,8 @@ import { createClient } from "@/shared/supabase/server";
 import { requireRole, requireUser } from "@/shared/auth/session";
 import { getTranslations } from "next-intl/server";
 import { fd, runAction } from "@/shared/action";
-import { remindTeam } from "./service";
+import { remindTeam, saveUpward } from "./service";
+import { UPWARD_ITEMS } from "./upward";
 import type { ActionResult } from "@/shared/ui/forms";
 import { createReview, findReview, replaceScores, submitReview, updateReviewComment } from "./repo";
 
@@ -65,5 +66,23 @@ export async function remindSelfReviewAction(_: ActionResult, form: FormData): P
     const ids = z.array(z.uuid()).min(1).parse(form.getAll("employeeId"));
     const n = await remindTeam(await createClient(), user.employeeId, cycleId, ids, `${user.fullName} reminded you to do your self review.`);
     return t("sent", { n });
+  });
+}
+
+/** Save (or submit) my upward review of my manager. Fields: score:<item>, comment:<item>, overall. */
+export async function saveUpwardAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const t = await getTranslations("upward");
+  return runAction(async () => {
+    const meta = z
+      .object({ cycleId: z.uuid(), managerId: z.uuid(), intent: z.enum(["save", "submit"]), overall: z.string().trim().max(2000).optional() })
+      .parse({ cycleId: form.get("cycleId"), managerId: form.get("managerId"), intent: form.get("intent"), overall: form.get("overall") ?? undefined });
+    const answers = UPWARD_ITEMS.flatMap((item) => {
+      const score = Number(form.get(`score:${item}`));
+      if (!(score >= 1 && score <= 5)) return [];
+      return [{ item, score, comment: String(form.get(`comment:${item}`) ?? "").trim() || null }];
+    });
+    await saveUpward(await createClient(), user.employeeId, { cycleId: meta.cycleId, managerId: meta.managerId, overall: meta.overall || null, answers, submit: meta.intent === "submit" });
+    return meta.intent === "submit" ? t("sentToast") : t("savedToast");
   });
 }

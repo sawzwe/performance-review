@@ -15,26 +15,39 @@ import { CYCLE_STATUSES } from "@/types/database";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date");
 
+/** HR: start a new review cycle (a draft). Then open goal setting, then start reviews. */
 export async function createCycleAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   await requireRole("hr");
-  let id = "";
+  const t = await getTranslations("newCycle.err");
+  let ok = false;
   const res = await runAction(async () => {
     const input = z
       .object({
-        name: z.string().trim().min(3, "Give the cycle a name"),
+        name: z.string().trim().min(3, t("name")),
         periodStart: date,
         periodEnd: date,
         reviewDeadline: date,
-        goalWeight: z.coerce.number().min(0).max(100).transform((n) => n / 100),
+        selfDeadline: date,
+        goalWeight: z.coerce.number().min(10, t("goalWeight")).max(90, t("goalWeight")).transform((n) => n / 100),
         minTenureDays: z.coerce.number().int().min(0).max(365),
         biasThreshold: z.coerce.number().min(0.1).max(2),
-        minReviewsForFlag: z.coerce.number().int().min(1).max(20),
+        minReviewsForFlag: z.coerce.number().int().min(2).max(20),
+        developBelow: z.coerce.number().min(1).max(5),
       })
-      .refine((v) => v.periodEnd > v.periodStart, { message: "The period must end after it starts" })
+      .refine((v) => v.periodEnd > v.periodStart, { message: t("period") })
+      .refine((v) => v.reviewDeadline > v.periodStart, { message: t("deadline") })
+      .refine((v) => v.selfDeadline <= v.reviewDeadline, { message: t("selfDeadline") })
       .parse(fd(form));
-    id = await service.createCycle(await createClient(), input);
+    try {
+      await service.createCycle(await createClient(), input);
+    } catch (e) {
+      const m = e instanceof Error ? /OPEN_CYCLE:(.*)/.exec(e.message) : null;
+      if (m) throw new Error(t("open", { name: m[1] }));
+      throw e;
+    }
+    ok = true;
   });
-  if (res?.ok && id) redirect(`/hr/cycles/${id}`);
+  if (ok) redirect("/hr/reviews");
   return res;
 }
 
@@ -92,6 +105,20 @@ export async function setExcludedAction(_: ActionResult, form: FormData): Promis
     if (excluded === "true" && !note) throw new Error("Say why this person is excluded");
     await service.setExcluded(await createClient(), user.employeeId, participantId, excluded === "true", note || null);
     return excluded === "true" ? "Excluded from this cycle" : "Included again";
+  });
+}
+
+/** HR: review and rank / review but don't rank / leave out of this cycle, with a reason. */
+export async function setScopeAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("hr");
+  const t = await getTranslations("reviews.scope");
+  return runAction(async () => {
+    const { participantId, scope, note } = z
+      .object({ participantId: z.uuid(), scope: z.enum(["rank", "norank", "exclude"]), note: z.string().trim().max(300).optional() })
+      .parse(fd(form));
+    if (scope !== "rank" && (note ?? "").length < 3) throw new Error(t("needReason"));
+    await service.setScope(await createClient(), user.employeeId, participantId, scope, note || null);
+    return t(`done.${scope}`);
   });
 }
 

@@ -10,6 +10,7 @@ import { getCycleProgress } from "@/features/cycles/progress.service";
 import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 import { Participation } from "@/features/cycles/components/Participation";
 import { Heatmap } from "@/features/cycles/components/Heatmap";
+import { StagePanel } from "@/features/cycles/components/StagePanel";
 
 const VIEWS = ["board", "participation", "heatmap"] as const;
 type View = (typeof VIEWS)[number];
@@ -40,12 +41,20 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/hr/revie
           {tc("own.body", { n: p.myLeft })}
         </Notice>
       )}
+      {["draft", "active"].includes(p.cycle.status) && (
+        <StagePanel
+          cycleId={p.cycle.id}
+          status={p.cycle.status}
+          people={p.included}
+          goals={await db.from("goals").select("approval").eq("cycle_id", p.cycle.id).then((r) => ({ agreed: (r.data ?? []).filter((g) => g.approval === "agreed").length, proposed: (r.data ?? []).filter((g) => g.approval === "proposed").length }))}
+        />
+      )}
       <Tabs
         label={t("views.label")}
         current={view}
         items={VIEWS.map((v) => ({ key: v, label: t(`views.${v}`), href: v === "board" ? "/hr/reviews" : `/hr/reviews?view=${v}` }))}
       />
-      {view === "board" && b && <ReviewsBoard cycleId={b.cycle.id} cycleName={b.cycle.name} rows={b.rows} managers={b.managers} today={b.today} open={b.cycle.status === "reviewing"} />}
+      {view === "board" && b && <ReviewsBoard cycleId={b.cycle.id} cycleName={b.cycle.name} rows={b.rows} managers={b.managers} today={b.today} open={b.cycle.status === "reviewing"} editable={["draft", "active", "reviewing"].includes(b.cycle.status)} />}
       {view === "participation" && ins && <Participation cycleId={ins.cycle.id} open={ins.open} rows={ins.participation.rows} totals={ins.participation.totals} />}
       {view === "heatmap" && ins && <Heatmap rows={ins.heatmap} departments={ins.departments} />}
     </div>

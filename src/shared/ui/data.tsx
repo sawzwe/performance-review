@@ -45,11 +45,11 @@ export function Checkbox({ label, hint, ...rest }: React.InputHTMLAttributes<HTM
 }
 
 /** Radio options as pressable cards, for choices that need a sentence of explanation. */
-export function RadioCards({ name, legend, options, defaultValue }: { name: string; legend: string; options: { value: string; label: ReactNode; description?: ReactNode; disabled?: boolean }[]; defaultValue?: string }) {
+export function RadioCards({ name, legend, options, defaultValue, oneColumn }: { name: string; legend: string; options: { value: string; label: ReactNode; description?: ReactNode; disabled?: boolean }[]; defaultValue?: string; oneColumn?: boolean }) {
   return (
     <fieldset>
       <legend className="t-small mb-2 text-ink">{legend}</legend>
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className={cx("grid gap-2.5", !oneColumn && "sm:grid-cols-2")}>
         {options.map((o) => (
           <label key={o.value} className={cx("block", o.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer")}>
             <input type="radio" name={name} value={o.value} defaultChecked={o.value === defaultValue} disabled={o.disabled} className="peer sr-only" />

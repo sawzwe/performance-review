@@ -1,12 +1,35 @@
 import "server-only";
 import type { DbClient } from "@/shared/supabase/server";
 import type { CycleStatus, Json } from "@/types/database";
-import { audit, getCycle, insertReminder, rpcError, updateParticipant } from "./repo";
+import { audit, getCycle, insertReminder, listCycles, rpcError, updateParticipant } from "./repo";
+
+/** Every cycle, newest period first. */
+export const allCycles = listCycles;
 import { computeCycleFairness } from "@/features/fairness/service";
 import { RATING_LABELS } from "@/features/fairness/engine";
 import { listCompetencies, listLearning } from "@/features/reviews/repo";
 
-export async function createCycle(db: DbClient, input: { name: string; periodStart: string; periodEnd: string; reviewDeadline: string; goalWeight: number; minTenureDays: number; biasThreshold: number; minReviewsForFlag: number }) {
+export type NewCycle = {
+  name: string;
+  periodStart: string;
+  periodEnd: string;
+  reviewDeadline: string;
+  selfDeadline: string;
+  goalWeight: number;
+  minTenureDays: number;
+  biasThreshold: number;
+  minReviewsForFlag: number;
+  developBelow: number;
+};
+
+/**
+ * Start a new review cycle (as a draft). One cycle runs at a time, so this is refused
+ * while another is still open. The database adds everyone to it, marks new joiners as
+ * "not ranked" and people who left as excluded, and records it in the audit log.
+ */
+export async function createCycle(db: DbClient, input: NewCycle) {
+  const { data: open } = await db.from("cycles").select("name").neq("status", "published").limit(1);
+  if (open?.length) throw new Error(`OPEN_CYCLE:${open[0].name}`);
   const { data, error } = await db.rpc("create_cycle", {
     p_name: input.name,
     p_period_start: input.periodStart,
@@ -18,7 +41,10 @@ export async function createCycle(db: DbClient, input: { name: string; periodSta
     p_min_reviews_for_flag: input.minReviewsForFlag,
   });
   if (error) throw new Error(error.message);
-  return data as string;
+  const id = data as string;
+  const { error: e2 } = await db.from("cycles").update({ self_deadline: input.selfDeadline, develop_below: input.developBelow }).eq("id", id);
+  if (e2) throw new Error(e2.message);
+  return id;
 }
 
 /** HR's "to work on" line for a cycle: competencies scored below it show as things to work on. */
@@ -109,6 +135,21 @@ export async function closeWithoutReview(db: DbClient, actor: string, participan
 export async function reopenParticipant(db: DbClient, actor: string, participantId: string) {
   await updateParticipant(db, participantId, { excluded: false, reason_code: null, note: null });
   await audit(db, actor, "participant.reopened", "participant", participantId, {});
+}
+
+export type Scope = "rank" | "norank" | "exclude";
+
+/**
+ * How someone counts in this cycle: reviewed and ranked (normal), reviewed but not ranked
+ * (e.g. new joiner, long leave), or left out entirely (e.g. resigned). Saved with a reason.
+ */
+export async function setScope(db: DbClient, actor: string, participantId: string, scope: Scope, note: string | null) {
+  const patch =
+    scope === "rank" ? { excluded: false, rankable: true, reason_code: null, note: null }
+    : scope === "norank" ? { excluded: false, rankable: false, note }
+    : { excluded: true, note };
+  await updateParticipant(db, participantId, patch);
+  await audit(db, actor, `participant.${scope}`, "participant", participantId, { note });
 }
 
 export async function setRankable(db: DbClient, actor: string, participantId: string, rankable: boolean) {

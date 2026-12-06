@@ -4,8 +4,8 @@ import { navStart } from "@/shared/ui/NavProgress";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ActionDialog, Avatar, Badge, Field, InfoTip, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
-import { assignReviewerAction, closeWithoutReviewAction, extendDeadlineAction, reopenParticipantAction } from "@/features/cycles/actions";
+import { ActionDialog, Avatar, Badge, Field, InfoTip, Input, RadioCards, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
+import { assignReviewerAction, closeWithoutReviewAction, extendDeadlineAction, reopenParticipantAction, setScopeAction } from "@/features/cycles/actions";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import type { BoardRow, BoardStatus } from "../service";
 import { RemindButton } from "./RemindButton";
@@ -31,7 +31,7 @@ function Faces({ people, label }: { people: { id: string; name: string; role: st
  * HR's review board: status chips with counts (they filter), search and department,
  * who has responded and who is pending, and the fixes HR can make on each row.
  */
-export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }: { cycleId: string; cycleName: string; rows: BoardRow[]; managers: { id: string; name: string; title: string }[]; today: string; /** Reviews are open: HR can still close people without a review. */ open: boolean }) {
+export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, editable }: { cycleId: string; cycleName: string; rows: BoardRow[]; managers: { id: string; name: string; title: string }[]; today: string; /** Reviews are open: HR can still close people without a review. */ open: boolean; /** Before calibration: HR can still change who is ranked or left out. */ editable: boolean }) {
   const t = useTranslations("reviews");
   const locale = useLocale();
   const router = useRouter();
@@ -54,6 +54,23 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
       <Field label={t("close.reason")}>{(p) => <Textarea {...p} name="note" rows={2} required className="min-h-[72px]" defaultValue={t("close.defaultReason")} />}</Field>
     </ActionDialog>
   );
+  // Who counts, and how: ranked (normal), reviewed but not ranked, or left out of the cycle.
+  const scopeDialog = (r: BoardRow) => {
+    const current = r.status === "excluded" ? "exclude" : r.rankable ? "rank" : "norank";
+    return (
+      <ActionDialog trigger={t("scope.open")} triggerVariant="ghost" title={t("scope.title", { name: r.person.name })} description={t("scope.hint")} action={setScopeAction} submitLabel={t("scope.submit")} cancelLabel={t("cancel")}>
+        <input type="hidden" name="participantId" value={r.participantId} />
+        <RadioCards
+          name="scope"
+          legend={t("scope.legend")}
+          defaultValue={current}
+          oneColumn
+          options={(["rank", "norank", "exclude"] as const).map((k) => ({ value: k, label: t(`scope.${k}`), description: t(`scope.${k}Hint`) }))}
+        />
+        <Field label={t("scope.reason")}>{(p) => <Textarea {...p} name="note" rows={2} className="min-h-[72px]" defaultValue={current === "rank" ? "" : (r.note ?? "")} placeholder={t("scope.reasonHint")} />}</Field>
+      </ActionDialog>
+    );
+  };
   const fmt = (d: string) => new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
   return (
@@ -142,7 +159,11 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
                   </span>
                 </Td>
                 <Td className="whitespace-nowrap">
-                  <Badge tone={statusTone[r.status]} dot>{t(`status.${r.status}`)}</Badge>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone={statusTone[r.status]} dot>{t(`status.${r.status}`)}</Badge>
+                    {!r.rankable && (r.status === "waiting" || r.status === "ready" || r.status === "completed") && <Badge>{t("notRanked")}</Badge>}
+                  </span>
+                  {!r.rankable && r.status !== "excluded" && r.status !== "closed" && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}
                   {(r.status === "closed" || r.status === "excluded") && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}
                 </Td>
                 <Td className="whitespace-nowrap">
@@ -184,6 +205,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
                         <SubmitButton variant="soft" size="sm">{t("close.undo")}</SubmitButton>
                       </ActionForm>
                     )}
+                    {editable && r.status !== "closed" && scopeDialog(r)}
                     {r.status === "waiting" && (
                       <ActionDialog trigger={t("extend.open")} triggerVariant="ghost" title={t("extend.title", { name: r.person.name })} description={t("extend.hint")} action={extendDeadlineAction} submitLabel={t("extend.submit")} cancelLabel={t("cancel")}>
                         <input type="hidden" name="participantIds" value={r.participantId} />

@@ -120,7 +120,24 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
   - **Check-in mood** per quarter (from the mood picked when a one-to-one is logged) and **Rating spread** as a bell against the guide curve 10/20/40/20/10 (shown, never enforced). Explanations sit behind each (i).
 - **Say:** "Goals done isn't an axis because goals already make up 70% of the score. It stays on each person as evidence."
 
-### H10. Reset the demo
+### H10. Start the next cycle
+- **Where:** after publishing, the Next bar says *Start the next cycle* (or go to `/hr/cycles/new`).
+- **Do:** check the dates (they follow last year's), open *Rules* if you want to change the 70/30 split, the "to work on" line, the 90-day rule or the fairness thresholds → *Create cycle*.
+- **Then:** Review cycle shows the stage panel: *Open goal setting* (people add goals) → *Start reviews* (self, manager, peer and upward reviews open; peers are picked automatically).
+- **Say:** "Only one open cycle at a time, so there's never a question of which cycle a goal belongs to."
+
+### H11. Rank or leave someone out
+- **Where:** Review cycle → Reviews → *Ranking* on a row (before calibration).
+- **Do:** pick *Review and rank*, *Review, but don't rank* (new joiner, long leave) or *Leave out of this cycle* (resigned), with a reason.
+- **Show:** the row gets a *Not ranked* badge or moves to *Excluded*; the change is in the audit log.
+- **Say:** "Nobody is silently counted as zero: they're either rated, or out with a reason."
+
+### H12. How a manager's team sees them
+- **Where:** People → Krit (anyone with reports) → *How their team sees them* on the right.
+- **Show:** the average for each of the 5 questions and "N of M reports answered". Fewer than 3 answers: no averages.
+- **Say:** "HR sees it during the cycle; the manager only after results are out, never who said what."
+
+### H13. Reset the demo
 - **Where:** Review cycle → Calibrate and publish → *Reset demo data*.
 
 ---
@@ -174,7 +191,12 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
 - **Show:** teammates picked automatically (up to 3 people review each person); competencies only.
 - **Say:** "It's anonymous: they and their manager only see the average, and only once 2 or more peers answered. It doesn't change their score."
 
-### E4. See my result (after H8 publish; View as → Thanakorn)
+### E4. Review my manager (View as → Chanin)
+- **Where:** My performance → *Review your manager*.
+- **Show:** 5 questions (clear goals, support, feedback, fairness, openness), 1–5 with an optional example; a 1 or a 5 needs one. Save a draft or send.
+- **Say:** "Anonymous and averages only, with at least 3 answers. It doesn't change anyone's score."
+
+### E5. See my result (after H8 publish; View as → Thanakorn)
 - **Where:** My performance → result card.
 - **Show:** my rating and reasons; no ranking against colleagues.
 
@@ -191,14 +213,15 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
 | What if a manager leaves? | Their people show "No reviewer"; HR assigns the manager's manager. Calibration can't start until it's fixed. |
 | What about someone who just joined? | Under 90 days: reviewed, not ranked, so they're not compared with a full year. |
 | Can an employee see someone else's result? | No. Enforced in the database (row-level security), not just hidden in the screen. |
+| Can a manager find out who rated them low? | No. Upward answers are only shown as averages, only with 3 or more answers, and only after results are out. HR can't open individual upward reviews either. |
 | Is anything decided by AI? | No. Summaries and suggestions come from fixed rules, and every number shows how it was worked out. |
 
 ---
 
 ## 5. Not in the app yet (be ready to say so)
 
-- **Creating a new review cycle** from the screen: the logic exists in the database, but there's no form yet. The demo cycle is set up by the seed.
-- **Excluding someone or marking them "not ranked"** by hand: the database actions exist; the demo has these cases seeded, but there's no button yet.
-- **Upward reviews** (reports reviewing their manager): designed in `docs/roadmap.md`, not built.
+- **Peers chosen by hand:** peers are teammates, picked automatically. Choosing or approving peers is in `docs/roadmap.md`.
+- **Email or chat notifications:** reminders show inside the app only.
+- **Real AI summaries:** summaries come from fixed rules, behind one function so a model could replace it later.
 
 Rules reference: `docs/roadmap.md`, section 3.

@@ -9,7 +9,9 @@ export type CycleState = { status: string; missing: number; pending: number; sig
 export type Next = { step: 1 | 2 | 3 | null; key: string; values?: Record<string, number>; href: string | null };
 
 export function nextForHr(s: CycleState): Next {
-  if (s.status === "draft" || s.status === "active") return { step: null, key: "notYet", href: null };
+  // Before reviews: set the cycle going (the buttons are on the Review cycle page).
+  if (s.status === "draft") return { step: null, key: "openGoals", href: "/hr/reviews" };
+  if (s.status === "active") return { step: null, key: "startReviews", href: "/hr/reviews" };
   if (s.status === "reviewing") {
     if (s.missing > 0) return { step: 1, key: "collect", values: { n: s.missing }, href: "/hr/reviews" };
     if (s.pending > 0) return { step: 2, key: "decide", values: { n: s.pending }, href: "/hr/fairness" };
@@ -21,7 +23,8 @@ export function nextForHr(s: CycleState): Next {
     return { step: 3, key: "lock", href: "/hr/calibration" };
   }
   if (s.status === "locked") return { step: 3, key: "publish", href: "/hr/calibration" };
-  return { step: null, key: "published", href: "/hr" };
+  // The year is done: start the next one.
+  return { step: null, key: "published", href: "/hr/cycles/new" };
 }
 
 export type ManagerState = { status: string; myLeft: number; iSigned: boolean; goalsToAgree: number };

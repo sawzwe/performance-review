@@ -13,7 +13,9 @@ import { NextStep } from "@/features/me/components/NextStep";
 import { MyProfile } from "@/features/me/components/MyProfile";
 import { GoalRows } from "@/features/me/components/GoalRows";
 import { PeerReviews } from "@/features/me/components/PeerReviews";
-import { loadMyPeerReviews } from "@/features/reviews/service";
+import { loadLeadership, loadMyPeerReviews, loadMyUpward } from "@/features/reviews/service";
+import { UpwardCard } from "@/features/me/components/UpwardCard";
+import { LeadershipCard } from "@/features/people/components/LeadershipCard";
 
 /**
  * My performance (everyone): where I am in the year and the one thing to do next,
@@ -23,8 +25,10 @@ export default async function MyPerformancePage() {
   const user = await requireUser();
   const t = await getTranslations("me");
   const db = await createClient();
-  const [h, peers] = await Promise.all([loadMyHome(db, user.employeeId), loadMyPeerReviews(db, user.employeeId)]);
+  const [h, peers, upward] = await Promise.all([loadMyHome(db, user.employeeId), loadMyPeerReviews(db, user.employeeId), loadMyUpward(db, user.employeeId)]);
   if (!h.cycle) return <EmptyState title={t("noCycle")} />;
+  // Managers see how their team rated them once results are out (averages only).
+  const leadership = h.cycle.status === "published" ? await loadLeadership(db, h.cycle.id, user.employeeId) : null;
 
   const now = today();
   const strip = monthStrip({ start: h.cycle.period_start, end: h.cycle.period_end, today: now, dates: h.checkIns.map((c) => c.heldOn) });
@@ -90,6 +94,8 @@ export default async function MyPerformancePage() {
 
           {peers && peers.open && <PeerReviews items={peers.items} open={peers.open} deadline={peers.deadline} />}
 
+          {upward && <UpwardCard manager={upward.manager} status={upward.status} />}
+
           {current && (
             <div id="result" className="scroll-mt-4">
               <MyResult r={current} />
@@ -100,6 +106,12 @@ export default async function MyPerformancePage() {
           <div className="lg:hidden">
             <MyProfile {...profile} idSuffix="-phone" />
           </div>
+
+          {leadership && leadership.total > 0 && (
+            <div className="lg:hidden">
+              <LeadershipCard data={leadership} mine />
+            </div>
+          )}
 
           <GoalRows goals={h.goals} manager={manager} canEdit={goalsOpen} add={j.next.kind === "addGoal" ? null : add} today={now} />
 
@@ -114,6 +126,7 @@ export default async function MyPerformancePage() {
 
         <aside className="hidden space-y-5 lg:block">
           <MyProfile {...profile} past={past} idSuffix="-pc" />
+          {leadership && leadership.total > 0 && <LeadershipCard data={leadership} mine />}
           {oneToOnes("-pc")}
         </aside>
       </div>

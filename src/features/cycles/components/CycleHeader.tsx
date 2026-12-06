@@ -30,8 +30,8 @@ export async function CycleHeader(
     const pending = await getPendingDecisions();
     next = nextForHr({ status, missing: p.missing, pending, signed: p.signed, signers: p.signers });
     steps = [
-      { key: "collect", label: t("hr.collect"), href: "/hr/reviews", done: after(["calibrating", "locked", "published"]) || p.missing === 0,
-        meta: p.missing > 0 ? t("meta.missing", { n: p.missing }) : t("meta.allIn") },
+      { key: "collect", label: t("hr.collect"), href: "/hr/reviews", done: after(["calibrating", "locked", "published"]) || (status === "reviewing" && p.missing === 0),
+        meta: after(["draft", "active"]) ? t("meta.notStarted") : p.missing > 0 ? t("meta.missing", { n: p.missing }) : t("meta.allIn") },
       { key: "fairness", label: t("hr.fairness"), href: "/hr/fairness", done: after(["locked", "published"]) || (pending === 0 && p.missing === 0),
         meta: pending > 0 ? t("meta.decide", { n: pending }) : t("meta.nothingToDecide") },
       { key: "calibrate", label: t("hr.calibrate"), href: "/hr/calibration", done: status === "published",

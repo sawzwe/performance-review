@@ -103,6 +103,12 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["peer_assignments"]["Insert"]>;
         Relationships: Rel;
       };
+      upward_answers: {
+        Row: { comment: string | null; item: string; review_id: string; score: number };
+        Insert: { comment?: string | null; item: string; review_id: string; score: number };
+        Update: Partial<Database["public"]["Tables"]["upward_answers"]["Insert"]>;
+        Relationships: Rel;
+      };
       reminders: {
         Row: { cycle_id: string; id: string; message: string; sent_at: string; sent_by: string | null; to_employee_id: string };
         Insert: { cycle_id: string; id?: string; message: string; sent_at?: string; sent_by?: string | null; to_employee_id: string };
@@ -136,6 +142,8 @@ export type Database = {
         Returns: string;
       };
       person_history: { Args: { p_employee: string }; Returns: { cycle_name: string; final_score: number; period_end: string; rating: number }[] };
+      upward_summary: { Args: { p_cycle: string; p_manager: string }; Returns: { answers: number; avg_score: number | null; item: string | null; total: number }[] };
+      upward_progress: { Args: { p_cycle: string }; Returns: { done: boolean; manager_id: string; reviewer_id: string }[] };
       peer_summary: { Args: { p_cycle: string; p_employee: string }; Returns: { answers: number; avg_score: number; competency_id: string }[] };
       my_rating_pattern: { Args: { p_cycle: string }; Returns: { company_avg: number; company_reviews: number; my_avg: number; my_reviews: number }[] };
       publish_cycle: { Args: { p_cycle: string; p_results: Json }; Returns: number };
@@ -161,7 +169,7 @@ export type CycleStatus = "draft" | "active" | "reviewing" | "calibrating" | "lo
 export type GoalApproval = "proposed" | "agreed" | "changes_requested";
 export type GoalStatus = "not_started" | "on_track" | "at_risk" | "blocked" | "done" | "missed";
 export type ParticipantReason = "resigned" | "new_joiner" | "no_reviewer" | "reviewer_left" | "transfer" | "not_reviewed";
-export type ReviewKind = "self" | "manager" | "peer";
+export type ReviewKind = "self" | "manager" | "peer" | "upward";
 export type Seniority = "junior" | "mid" | "senior" | "lead" | "manager" | "head";
 export const SENIORITIES: Seniority[] = ["junior", "mid", "senior", "lead", "manager", "head"];
 export type ReviewStatus = "draft" | "submitted";

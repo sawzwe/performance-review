@@ -38,6 +38,7 @@ export async function loadCycleProgress(db: DbClient, viewerId: string, today = 
   return {
     cycle,
     missing,
+    included: included.length,
     myReviews: mine.length,
     myLeft,
     goalsToAgree,

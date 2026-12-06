@@ -14,6 +14,7 @@ type Row = {
   self: Count | null;
   manager: Count | null;
   peer: Count | null;
+  upward: Count | null;
   done: number;
   total: number;
   pct: number;
@@ -38,7 +39,7 @@ function Ring({ pct }: { pct: number }) {
  * people they manage, the teammates they peer-review), how many are sent. HR ticks
  * people and sends one reminder; "everyone not done" is one tick away.
  */
-export function Participation({ cycleId, open, rows, totals }: { cycleId: string; open: boolean; rows: Row[]; totals: Count & { self: Count; manager: Count; peer: Count; pct: number } }) {
+export function Participation({ cycleId, open, rows, totals }: { cycleId: string; open: boolean; rows: Row[]; totals: Count & { self: Count; manager: Count; peer: Count; upward: Count; pct: number } }) {
   const t = useTranslations("participation");
   const locale = useLocale();
   const { state, onSubmit, pending } = useFormAction(remindReviewsAction);
@@ -89,7 +90,7 @@ export function Participation({ cycleId, open, rows, totals }: { cycleId: string
           {state?.ok && <p role="status" className="t-small mt-3 rounded-lg bg-success-soft px-4 py-2 text-success">{state.message}</p>}
 
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left">
+            <table className="w-full min-w-[720px] text-left">
               <caption className="sr-only">{t("title")}</caption>
               <thead>
                 <tr className="t-small text-ink-3">
@@ -98,6 +99,7 @@ export function Participation({ cycleId, open, rows, totals }: { cycleId: string
                   <th className="py-1.5 font-bold">{t("col.self")}</th>
                   <th className="py-1.5 font-bold">{t("col.manager")}</th>
                   <th className="py-1.5 font-bold">{t("col.peer")}</th>
+                  <th className="py-1.5 font-bold">{t("col.upward")}</th>
                   <th className="py-1.5 font-bold">{t("col.total")}</th>
                 </tr>
               </thead>
@@ -123,6 +125,7 @@ export function Participation({ cycleId, open, rows, totals }: { cycleId: string
                     <td className="t-small py-2">{cell(r.self)}</td>
                     <td className="t-small py-2">{cell(r.manager)}</td>
                     <td className="t-small py-2">{cell(r.peer)}</td>
+                    <td className="t-small py-2">{cell(r.upward)}</td>
                     <td className="py-2">
                       <span className="flex items-center gap-2">
                         <Ring pct={r.pct} />
@@ -134,7 +137,7 @@ export function Participation({ cycleId, open, rows, totals }: { cycleId: string
                 ))}
                 {!shown.length && (
                   <tr className="border-t-2 border-line">
-                    <td colSpan={6} className="t-body py-6 text-center text-ink-3">{t("allDone")}</td>
+                    <td colSpan={7} className="t-body py-6 text-center text-ink-3">{t("allDone")}</td>
                   </tr>
                 )}
               </tbody>
@@ -145,6 +148,7 @@ export function Participation({ cycleId, open, rows, totals }: { cycleId: string
                   <td className="t-small py-2">{cell(totals.self)}</td>
                   <td className="t-small py-2">{cell(totals.manager)}</td>
                   <td className="t-small py-2">{cell(totals.peer)}</td>
+                  <td className="t-small py-2">{cell(totals.upward)}</td>
                   <td className="py-2">
                     <span className="flex items-center gap-2">
                       <Ring pct={totals.pct} />

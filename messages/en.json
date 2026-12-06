@@ -78,7 +78,8 @@
       "signNeeded": "Your sign-off is needed",
       "signedOff": "You signed off",
       "done": "Done",
-      "afterPublish": "When HR publishes"
+      "afterPublish": "When HR publishes",
+      "notStarted": "Opens when reviews start"
     },
     "own": {
       "title": "{n, plural, one {You review # person yourself} other {You review # people yourself}}",
@@ -92,11 +93,6 @@
       "doneLabel": "Done",
       "youAreHere": "Next step",
       "hr": {
-        "notYet": {
-          "title": "Reviews haven't started yet",
-          "body": "Goals and one-to-ones are under way. Reviews open later in the year.",
-          "button": "Open"
-        },
         "collect": {
           "title": "{n, plural, one {# person is} other {# people are}} still waiting for their manager's review",
           "body": "Chase them (remind, extend, assign a reviewer), or stop waiting with “Close without a review”. Everyone else is ready.",
@@ -129,8 +125,18 @@
         },
         "published": {
           "title": "Results are out",
-          "body": "Everyone can see their own result. See the patterns on the dashboard.",
-          "button": "Open dashboard"
+          "body": "Everyone can see their own result. When you're ready, start next year's cycle.",
+          "button": "Start the next cycle"
+        },
+        "openGoals": {
+          "title": "Open goal setting",
+          "body": "The new cycle is ready. Open it so people can set goals with their manager and log one-to-ones.",
+          "button": "Go to the review cycle"
+        },
+        "startReviews": {
+          "title": "Start reviews when the year's work is done",
+          "body": "Goal setting is open. Starting reviews opens self, peer, upward and manager reviews.",
+          "button": "Go to the review cycle"
         }
       },
       "manager": {
@@ -788,11 +794,33 @@
       "waiting": "No manager review yet (late, or no reviewer). Only these hold up calibration: remind, extend, assign a reviewer, or close.",
       "ready": "The manager's review is in, so they'll get a rating. A missing self review doesn't matter here.",
       "closed": "HR stopped waiting: no rating this cycle. Undo while reviews are open.",
-      "excluded": "Not reviewed in this cycle at all, e.g. they resigned.",
+      "excluded": "Left out of this cycle, e.g. they resigned. Change it under Ranking.",
       "completed": "Results are out.",
       "pending": "Who still has to send a review for this person: the person themself (self review) and/or their manager.",
-      "actions": "Assign reviewer: when their manager has left. Remind: the manager is late. Extend: a new deadline, with a reason. Close: stop waiting, no rating. Undo: bring a closed person back."
-    }
+      "actions": "Assign reviewer: when their manager has left. Remind: the manager is late. Extend: a new deadline, with a reason. Close: stop waiting, no rating. Undo: bring a closed person back. Ranking: rank as normal, review without ranking, or leave someone out."
+    },
+    "scope": {
+      "open": "Ranking",
+      "title": "How should {name} count this cycle?",
+      "hint": "Saved with a reason and shown in the audit log. You can change it until calibration starts.",
+      "legend": "Choose one",
+      "rank": "Review and rank",
+      "rankHint": "The normal case: a rating, and included in the spread and the top and bottom lists.",
+      "norank": "Review, but don't rank",
+      "norankHint": "They still get a rating and feedback, but stay out of rankings. For new joiners or long leave.",
+      "exclude": "Leave out of this cycle",
+      "excludeHint": "No review and no rating. For people who resigned or are leaving.",
+      "reason": "Reason",
+      "reasonHint": "e.g. Joined in October, too new to compare",
+      "submit": "Save",
+      "needReason": "Say why, in a few words.",
+      "done": {
+        "rank": "Back in the rankings.",
+        "norank": "Reviewed, not ranked.",
+        "exclude": "Left out of this cycle."
+      }
+    },
+    "notRanked": "Not ranked"
   },
   "competencyHint": {
     "OWN": "Takes responsibility for outcomes end to end and follows through without being chased.",
@@ -1333,7 +1361,8 @@
       "self": "Self review",
       "manager": "Manager reviews",
       "peer": "Peer reviews",
-      "total": "Total"
+      "total": "Total",
+      "upward": "Manager review"
     }
   },
   "heatmap": {
@@ -1348,6 +1377,108 @@
       "manager": "Manager review",
       "peer": "Peer review",
       "total": "Total"
+    }
+  },
+  "stage": {
+    "draft": {
+      "title": "This cycle is a draft",
+      "body": "{people} people are in it. Open goal setting so they can propose goals, agree them with their manager, and log one-to-ones through the year.",
+      "button": "Open goal setting"
+    },
+    "active": {
+      "title": "Goal setting is open",
+      "body": "{people} people in the cycle: {agreed} goals agreed, {proposed} waiting for a manager. When the year's work is done, start reviews: self, peer, upward and manager reviews open, and peers are picked automatically.",
+      "button": "Start reviews"
+    }
+  },
+  "newCycle": {
+    "back": "Review cycle",
+    "title": "Start a new review cycle",
+    "intro": "Everyone who works here during the period is added. People who left are excluded and new joiners are reviewed but not ranked, automatically.",
+    "defaultName": "Annual Review {year}",
+    "openTitle": "{name} is still open",
+    "openBody": "One cycle runs at a time. Publish its results first, then start the next one.",
+    "basics": "Dates",
+    "rules": "Rules",
+    "rulesHint": "The same rules as last cycle. Change them only if the company agreed to.",
+    "after": "It starts as a draft. Next you open goal setting, then start reviews when the year's work is done.",
+    "submit": "Create cycle",
+    "f": {
+      "name": "Name",
+      "periodStart": "Period starts",
+      "periodEnd": "Period ends",
+      "selfDeadline": "Self reviews due",
+      "reviewDeadline": "Manager reviews due",
+      "goalWeight": "Goals weight (%)",
+      "developBelow": "“To work on” below",
+      "minTenureDays": "New joiner if under (days)",
+      "biasThreshold": "Flag a manager when the gap is over",
+      "minReviewsForFlag": "Only flag managers with at least (reviews)"
+    },
+    "tip": {
+      "selfDeadline": "Managers can submit once the self review is in, or after this date.",
+      "reviewDeadline": "Manager reviews due. Late ones show as late and can be reminded, extended or closed.",
+      "goalWeight": "Final score = goals × this % + competencies × the rest.",
+      "developBelow": "Competencies the manager scores below this show as “to work on” on the profile.",
+      "minTenureDays": "People who joined less than this many days before the period ends are reviewed but not ranked.",
+      "biasThreshold": "The fairness check flags a manager whose average is this far from the company average.",
+      "minReviewsForFlag": "Small teams aren't flagged: there's too little to judge."
+    },
+    "err": {
+      "name": "Give the cycle a name.",
+      "goalWeight": "Goals weight must be between 10% and 90%.",
+      "period": "The period must end after it starts.",
+      "deadline": "The review deadline must be after the period starts.",
+      "selfDeadline": "Self reviews must be due on or before the manager review deadline.",
+      "open": "{name} is still open. Publish its results first."
+    }
+  },
+  "upward": {
+    "title": "Review {name}",
+    "how": "Five quick questions about how {name} leads. Your answers are anonymous: {name} only sees averages from the whole team, after results are out, and only when at least 3 people answered. It doesn't change anyone's score.",
+    "commentHint": "Optional: an example helps (needed for a 1 or a 5)",
+    "overall": "Anything else {name} should keep doing or change?",
+    "submit": "Send review",
+    "savedToast": "Draft saved",
+    "sentToast": "Review sent. Thank you.",
+    "sentTitle": "Sent",
+    "sentBody": "Thanks. {name} will see the team's averages after results are out, never your name.",
+    "cardTitle": "Review your manager",
+    "cardHint": "Anonymous, 5 questions, about 3 minutes.",
+    "start": "Start",
+    "continue": "Continue",
+    "sent": "Sent",
+    "leadership": "How their team sees them",
+    "leadershipMine": "How your team sees you",
+    "leadershipTip": "Upward reviews: each direct report rates their manager on 5 questions, anonymously. Averages only, shown when at least {min} people answered. Not part of any score.",
+    "answered": "{n} of {total} reports answered",
+    "notEnough": "Not enough answers yet. Averages show once {min} people answer, so no one can be identified.",
+    "q": {
+      "goals": {
+        "title": "{name} makes goals and priorities clear",
+        "hint": "I know what matters most and what good looks like.",
+        "short": "Clear goals"
+      },
+      "support": {
+        "title": "{name} helps me when I'm stuck",
+        "hint": "Removes blockers, gets me tools, people or time.",
+        "short": "Support"
+      },
+      "feedback": {
+        "title": "{name} gives me useful feedback",
+        "hint": "Regular, specific, and helps me improve.",
+        "short": "Feedback"
+      },
+      "fair": {
+        "title": "{name} treats people fairly",
+        "hint": "Credit, work and chances are shared fairly.",
+        "short": "Fairness"
+      },
+      "open": {
+        "title": "I can raise problems with {name}",
+        "hint": "I can disagree or bring bad news without worry.",
+        "short": "Openness"
+      }
     }
   }
 }

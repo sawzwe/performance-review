@@ -1,7 +1,8 @@
 # Roadmap: page split, feature ideas, and rules
 
-Written 6 Dec 2026, before any of this is built. Deadline: 8 Dec 2026.
-Nothing here is coded yet. Decisions still open are marked **Decide**.
+Written 6 Dec 2026, before any of this was built. Deadline: 8 Dec 2026.
+
+**Status (end of 6 Dec):** built. Page split, scores comparison, simple words, participation with reminders, heatmap, self-review rule (block until the self deadline), 9-box with manager-rated potential, peer reviews (teammates picked automatically, anonymous, context only), upward reviews (5 questions, averages only, 3+ answers, never in a score), creating a new cycle with its stage buttons, and Rank / Don't rank / Leave out per person. Still later: peers nominated by the person and approved by the manager, notifications outside the app.
 
 ---
 
@@ -84,7 +85,7 @@ We have **self + manager** today. Upward and peer reviews don't exist yet (see 2
 - **Have:** manager vs department average (HR), self vs manager vs team (manager/employee).
 - **Later:** add Reports and Peers series once 2.7 exists. Max 4 series, fixed colours.
 
-### 2.7 Upward and peer reviews — Priority: later (after the deadline)
+### 2.7 Upward and peer reviews — Built 6 Dec (peers automatic, no nominations yet)
 
 - **What:** two new review kinds. Peers: 2–3 colleagues nominated by the person, approved by the manager. Upward: direct reports review their manager.
 - **Rules it needs:** anonymous to the reviewee (shown only as averages, and only when 3+ answers so no one can be identified); never counts in the final score at first (context only, like self); deadline same as manager review.

@@ -13,6 +13,8 @@ import { AtAGlance, CompetencyCard, Standouts, TeamTree } from "@/features/peopl
 import { Growth } from "@/features/people/components/Growth";
 import { ScoresComparison } from "@/features/reviews/components/ScoresComparison";
 import { standouts } from "@/features/people/standout";
+import { loadLeadership } from "@/features/reviews/service";
+import { LeadershipCard } from "@/features/people/components/LeadershipCard";
 
 function months(from: string, to: string) {
   const a = new Date(`${from}T00:00:00Z`);
@@ -31,8 +33,11 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
   await requireRole("hr");
   const { id } = await params;
   const [t, locale] = await Promise.all([getTranslations("people"), getLocale()]);
-  const p = await loadProfile(await createClient(), id);
+  const db = await createClient();
+  const p = await loadProfile(db, id);
   if (!p) notFound();
+  // How their own team sees them as a manager (upward reviews), only for people with reports.
+  const leadership = p.cycle && p.reports.length ? await loadLeadership(db, p.cycle.id, id) : null;
   const me = p.person;
   const now = today();
   const m = months(me.hireDate, me.active ? now : (me.endDate ?? now));
@@ -117,6 +122,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
             person={{ id: me.id, name: me.name, title: me.title }}
             reports={p.reports.map((r) => ({ id: r.id, name: r.name, title: r.title }))}
           />
+          {leadership && leadership.total > 0 && <LeadershipCard data={leadership} />}
           <CompetencyCard axes={p.review.axes} />
         </aside>
       </div>

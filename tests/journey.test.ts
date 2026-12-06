@@ -152,6 +152,14 @@ describe("cycle insights", () => {
     expect(p.totals.done).toBe(3);
   });
 
+  it("counts the manager review (upward) only for people in the cycle", () => {
+    const p = participation(parts, pairs, [], [{ reviewerId: "a", done: true }, { reviewerId: "b", done: false }, { reviewerId: "x", done: false }]);
+    expect(p.rows.find((r) => r.id === "a")!.upward).toEqual({ done: 1, total: 1 });
+    expect(p.rows.find((r) => r.id === "b")!.upward).toEqual({ done: 0, total: 1 });
+    expect(p.rows.find((r) => r.id === "x")?.upward ?? null).toBeNull(); // excluded: owes nothing
+    expect(p.totals.upward).toEqual({ done: 1, total: 2 });
+  });
+
   it("heatmap averages each source; missing stays empty", () => {
     const h = heatmap(parts, [rv("a", "a", "self", [5, 5]), rv("a", "m", "manager", [3, 4]), rv("a", "b", "peer", [4, 4]), rv("b", "m", "manager", [2, 2], "draft")]);
     const a = h.find((r) => r.id === "a")!;
@@ -173,7 +181,9 @@ describe("next step in the cycle", () => {
     expect(hr({ status: "calibrating", signed: 3 })).toMatchObject({ key: "waitSignOff", values: { n: 2 } });
     expect(hr({ status: "calibrating", signed: 5 }).key).toBe("lock");
     expect(hr({ status: "locked" }).key).toBe("publish");
-    expect(hr({ status: "published" }).key).toBe("published");
+    expect(hr({ status: "published" })).toMatchObject({ key: "published", href: "/hr/cycles/new" });
+    expect(hr({ status: "draft" }).key).toBe("openGoals");
+    expect(hr({ status: "active" }).key).toBe("startReviews");
   });
 
   it("manager: write reviews, then sign off, then wait for HR", () => {
