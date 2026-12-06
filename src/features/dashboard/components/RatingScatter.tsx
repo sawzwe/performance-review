@@ -1,37 +1,28 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { avatarOf } from "@/shared/ui";
-import type { Zone } from "../zones";
+import { BOXES, GOAL_CUTS, PERF_CUTS, bandsOf, goalBand, perfBand, toneOf, type Box } from "../zones";
 import type { Placed } from "../service";
 
 /*
- * Rating vs delivery grid. One avatar (initials) per person; the shaded zones carry the
- * meaning. Picking a zone dims the others; a picked person gets a brand ring. Someone
- * with no goals yet has a dashed outline.
+ * The 9-box: performance (final score) across, goals done up. Each box is a link that
+ * filters the list beside it; each person is an initials circle placed by their actual
+ * score and share of goals done. Box colour: green where score and goals agree it's
+ * going well, red where both say it isn't, amber where they disagree (check), and
+ * neutral in the middle. A picked person gets a brand ring; someone with no goals yet
+ * has a dashed outline.
  */
 
-// The plot area runs a little past 1–5 and 0–100% so dots on the edges stay inside the frame.
-const X0 = 0.85, X1 = 5.15;
-const Y0 = -0.07, Y1 = 1.07;
-const W = 640, H = 380;
-const pad = { l: 48, r: 16, t: 12, b: 40 };
+const W = 640, H = 420;
+const pad = { l: 52, r: 12, t: 12, b: 46 };
+const X0 = 1, X1 = 5; // score
 const x = (s: number) => pad.l + ((s - X0) / (X1 - X0)) * (W - pad.l - pad.r);
-const y = (d: number) => pad.t + ((Y1 - d) / (Y1 - Y0)) * (H - pad.t - pad.b);
-/** Zone edges at 1/5 and 0%/100% extend to the frame. */
-const sx = (v: number) => (v <= 1 ? X0 : v >= 5 ? X1 : v);
-const sy = (v: number) => (v <= 0 ? Y0 : v >= 1 ? Y1 : v);
-const R = 12; // avatar radius incl. ring
-const clampX = (v: number) => Math.min(x(X1) - R, Math.max(x(X0) + R, v));
-const clampY = (v: number) => Math.min(y(Y0) - R, Math.max(y(Y1) + R, v));
-
-// Shaded regions (score from-to, delivery from-to) for each zone.
-const REGIONS: { zone: Zone; s: [number, number]; d: [number, number]; fill: string }[] = [
-  { zone: "over", s: [3.5, 5], d: [0.75, 1], fill: "var(--color-success-soft)" },
-  { zone: "check", s: [3.5, 5], d: [0, 0.5], fill: "var(--color-warning-soft)" },
-  { zone: "check", s: [1, 2.5], d: [0.75, 1], fill: "var(--color-warning-soft)" },
-  { zone: "under", s: [1, 2.5], d: [0, 0.75], fill: "var(--color-danger-soft)" },
-  { zone: "under", s: [2.5, 3.5], d: [0, 0.5], fill: "var(--color-danger-soft)" },
-];
+const y = (d: number) => pad.t + (1 - d) * (H - pad.t - pad.b);
+const PERF_EDGES = [X0, PERF_CUTS[0], PERF_CUTS[1], X1];
+const GOAL_EDGES = [0, GOAL_CUTS[0], GOAL_CUTS[1], 1];
+const R = 12;
+const FILL = { good: "var(--color-success-soft)", neutral: "var(--color-sunken)", check: "var(--color-warning-soft)", bad: "var(--color-danger-soft)" } as const;
+const INK = { good: "var(--color-success)", neutral: "var(--color-ink-2)", check: "var(--color-warning)", bad: "var(--color-danger)" } as const;
 
 /** Small deterministic offset so people with the same numbers don't hide each other. */
 function jitter(id: string) {
@@ -40,43 +31,56 @@ function jitter(id: string) {
   return { dx: ((h % 9) - 4) * 2.4, dy: (((h >> 4) % 9) - 4) * 2.4 };
 }
 
-export async function RatingScatter({ people, zone, person, hrefFor }: { people: Placed[]; zone: Zone | null; person: string | null; hrefFor: (p: { zone?: Zone | null; person?: string | null }) => string }) {
-  const t = await getTranslations("dash.scatter");
+export async function RatingScatter({ people, box, person, hrefFor }: { people: Placed[]; box: Box | null; person: string | null; hrefFor: (p: { box?: Box | null; person?: string | null }) => string }) {
+  const t = await getTranslations("dash.box");
+  const count = (b: Box) => people.filter((p) => p.box === b).length;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t("aria", { n: people.length })}>
-      {/* Zones */}
-      {REGIONS.map((r, i) => (
-        <rect key={i} x={x(sx(r.s[0]))} y={y(sy(r.d[1]))} width={x(sx(r.s[1])) - x(sx(r.s[0]))} height={y(sy(r.d[0])) - y(sy(r.d[1]))} fill={r.fill} opacity={zone && zone !== r.zone ? 0.35 : 1} />
-      ))}
-      {/* Guide lines at the cut-offs */}
-      {[2.5, 3.5].map((s) => <line key={s} x1={x(s)} x2={x(s)} y1={y(Y1)} y2={y(Y0)} stroke="var(--color-line-strong)" strokeDasharray="4 4" />)}
-      {[0.5, 0.75].map((d) => <line key={d} x1={x(X0)} x2={x(X1)} y1={y(d)} y2={y(d)} stroke="var(--color-line-strong)" strokeDasharray="4 4" />)}
+      {/* The nine boxes */}
+      {BOXES.map((b) => {
+        const { perf, goals } = bandsOf(b);
+        const bx = x(PERF_EDGES[perf]), bw = x(PERF_EDGES[perf + 1]) - bx;
+        const by = y(GOAL_EDGES[goals + 1]), bh = y(GOAL_EDGES[goals]) - by;
+        const tone = toneOf(b);
+        const on = box === b;
+        return (
+          <Link key={b} href={hrefFor({ box: on ? null : b, person: null })} scroll={false}>
+            <title>{t(`${b}.meaning`)}</title>
+            <rect x={bx + 2} y={by + 2} width={bw - 4} height={bh - 4} rx={10} fill={FILL[tone]} opacity={box && !on ? 0.4 : 1} stroke={on ? "var(--color-ink)" : "none"} strokeWidth={2} />
+            <text x={bx + 12} y={by + 22} fontSize="12.5" fontWeight="900" fill={INK[tone]} opacity={box && !on ? 0.5 : 1}>
+              {t(`${b}.name`)} <tspan fill="var(--color-ink-3)" fontWeight="800">{count(b)}</tspan>
+            </text>
+          </Link>
+        );
+      })}
       {/* Axes */}
-      <line x1={x(X0)} x2={x(X1)} y1={y(Y0)} y2={y(Y0)} stroke="var(--color-line-strong)" strokeWidth={2} />
-      <line x1={x(X0)} x2={x(X0)} y1={y(Y1)} y2={y(Y0)} stroke="var(--color-line-strong)" strokeWidth={2} />
-      {[1, 2, 2.5, 3, 3.5, 4, 5].map((s) => (
-        <text key={s} x={x(s)} y={H - pad.b + 18} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-ink-3)">{s}</text>
+      {[1, 2.5, 3.5, 5].map((s) => (
+        <text key={s} x={x(s)} y={H - pad.b + 17} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-ink-3)">{s}</text>
       ))}
-      {[0, 0.5, 0.75, 1].map((d) => (
+      {[0, 1 / 3, 2 / 3, 1].map((d) => (
         <text key={d} x={pad.l - 8} y={y(d) + 4} textAnchor="end" fontSize="12" fontWeight="700" fill="var(--color-ink-3)">{Math.round(d * 100)}%</text>
       ))}
-      <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--color-ink-2)">{t("xAxis")}</text>
-      <text transform={`translate(12 ${(pad.t + H - pad.b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--color-ink-2)">{t("yAxis")}</text>
-      {/* Zone labels */}
-      <text x={x(X1) - 8} y={y(Y1) + 18} textAnchor="end" fontSize="13" fontWeight="900" fill="var(--color-success)">{t("label.over")}</text>
-      <text x={x(X1) - 8} y={y(Y0) - 10} textAnchor="end" fontSize="13" fontWeight="900" fill="var(--color-warning)">{t("label.checkHigh")}</text>
-      <text x={x(X0) + 8} y={y(Y1) + 18} fontSize="13" fontWeight="900" fill="var(--color-warning)">{t("label.checkLow")}</text>
-      <text x={x(X0) + 8} y={y(Y0) - 10} fontSize="13" fontWeight="900" fill="var(--color-danger)">{t("label.under")}</text>
+      <text x={(pad.l + W - pad.r) / 2} y={H - 6} textAnchor="middle" fontSize="12.5" fontWeight="800" fill="var(--color-ink-2)">{t("xAxis")}</text>
+      <text transform={`translate(13 ${(pad.t + H - pad.b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="12.5" fontWeight="800" fill="var(--color-ink-2)">{t("yAxis")}</text>
       {/* People */}
       {people.map((p) => {
         const j = jitter(p.id);
-        const cx = clampX(x(Math.min(5, Math.max(1, p.score))) + j.dx);
-        const cy = clampY(y(p.goals.share ?? 0) + j.dy);
-        const dim = zone !== null && p.zone !== zone;
+        // Place each person inside their box, keeping clear of the box's label at the top:
+        // across by score within the band, up by share of goals within the band.
+        const share = p.goals.share ?? 0.5; // no goals: middle row
+        const score = Math.min(5, Math.max(1, p.score));
+        const pb = perfBand(score), gb = goalBand(p.goals.share);
+        const left = x(PERF_EDGES[pb]) + R + 6, right = x(PERF_EDGES[pb + 1]) - R - 6;
+        const top = y(GOAL_EDGES[gb + 1]) + 34, bottom = y(GOAL_EDGES[gb]) - R - 6;
+        const tx = (score - PERF_EDGES[pb]) / (PERF_EDGES[pb + 1] - PERF_EDGES[pb]);
+        const ty = Math.min(1, Math.max(0, (share - GOAL_EDGES[gb]) / (GOAL_EDGES[gb + 1] - GOAL_EDGES[gb])));
+        const cx = Math.min(right, Math.max(left, left + tx * (right - left) + j.dx));
+        const cy = Math.min(bottom, Math.max(top, bottom - ty * (bottom - top) + j.dy));
+        const dim = box !== null && p.box !== box;
         const picked = person === p.id;
         const av = avatarOf(p.name);
         return (
-          <Link key={p.id} href={hrefFor({ zone: zone ?? null, person: picked ? null : p.id })} scroll={false}>
+          <Link key={p.id} href={hrefFor({ box, person: picked ? null : p.id })} scroll={false}>
             <title>{t("dot", { name: p.name, score: p.score.toFixed(2), done: p.goals.done, total: p.goals.total })}</title>
             <g opacity={dim ? 0.18 : 1}>
               <circle cx={cx} cy={cy} r={picked ? 13 : 11} fill={av.colour} stroke={picked ? "var(--color-brand)" : p.goals.share === null ? "var(--color-ink-3)" : "var(--color-surface)"} strokeWidth={picked ? 3.5 : 2} strokeDasharray={p.goals.share === null && !picked ? "3 2" : undefined} />

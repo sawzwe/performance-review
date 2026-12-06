@@ -259,15 +259,9 @@
     "department": "Department",
     "allDepartments": "All departments",
     "openFairness": "Open fairness board",
-    "goals": {
-      "title": "Goals per quarter",
-      "due": "Due",
-      "done": "Done",
-      "aria": "Q{q}: {due} goals due, {done} done"
-    },
     "mood": {
       "title": "Check-in mood",
-      "hint": "Average mood from quarterly check-ins, 1 to 5.",
+      "hint": "Average mood from check-ins in each quarter of the cycle, 1 to 5.",
       "aria": "Q{q}: average mood {v} from {n} check-ins"
     },
     "spread": {
@@ -276,95 +270,70 @@
       "legend": "Guide curve (10/20/40/20/10). Shown for reference, never enforced.",
       "tooltip": "{count} people, {pct}% (guide {guide}%)"
     },
-    "fullYear": "Full year",
-    "period": "Period",
-    "quarterOption": "Q{q}",
-    "quarter": {
-      "goalsTitle": "Goals due in Q{q}",
-      "goalsHint": "{total} goals were due this quarter. Up to 2 days late counts as on time.",
-      "part": {
-        "onTime": "On time",
-        "lateExplained": "Late, with a reason",
-        "lateUnexplained": "Late, no reason",
-        "open": "Not done yet",
-        "stuck": "Blocked or missed"
-      },
-      "unfinished": "Needs a look ({n})",
-      "allDone": "Every goal due this quarter was delivered on time.",
-      "who": "{name}, due {date}",
-      "lateNoReason": "{days} days late, no reason",
-      "status": {
-        "blocked": "Blocked",
-        "missed": "Missed",
-        "at_risk": "At risk",
-        "on_track": "On track",
-        "not_started": "Not started",
-        "done": "Done"
-      },
-      "checkInsTitle": "Check-ins in Q{q}",
-      "held": "People with a check-in",
-      "avgMood": "Average mood",
-      "lowMood": "Low mood ({n})",
-      "noLowMood": "No one reported a mood of 2 or lower.",
-      "blocker": "Blocker",
-      "mood": "Mood {v}/5",
-      "overdue": "{days} days overdue"
-    },
-    "now": "now",
     "scatter": {
-      "title": "Rating vs delivery",
-      "hint": "Each circle is a person (their initials): final score after calibration across, share of their goals actually done up. Click a person or a zone to see who and why.",
-      "zones": "Zones",
-      "xAxis": "Final score",
-      "yAxis": "Goals done",
-      "aria": "Scatter of {n} people by final score and share of goals done",
-      "dot": "{name}: score {score}, {done} of {total} goals done",
-      "label": {
-        "over": "Overachievers",
-        "checkHigh": "Rated high, little delivered",
-        "checkLow": "Rated low, but delivered",
-        "under": "Underachieving"
-      },
+      "title": "Performance vs goals",
+      "hint": "A 9-box. Across: final score (below 2.5, 2.5 to 3.5, 3.5 and up). Up: share of goals done (under a third, a third to two thirds, two thirds and up). Click a box or a person.",
       "unplaced": "{n} people aren't on the chart yet ({missing} reviews missing, {noReviewer} without a reviewer).",
       "pending": "{n} suggested score changes still need an HR decision, so some dots may still move.",
       "review": "Resolve on the fairness board"
     },
-    "zone": {
-      "empty": "No one here.",
-      "all": {
-        "name": "Everyone",
-        "meaning": "Everyone with a final score, highest first."
+    "box": {
+      "star": {
+        "name": "Stars",
+        "meaning": "Great score and two thirds or more of goals done. Ready for more scope or promotion."
       },
-      "over": {
-        "name": "Overachievers",
-        "meaning": "Rated Great or better and delivered 75% or more of their goals. Candidates for more scope or promotion."
+      "strong": {
+        "name": "Strong",
+        "meaning": "Great score, some goals still open. Check what's in the way."
       },
-      "well": {
-        "name": "Doing well",
-        "meaning": "Rated Good or better, and the goals don't contradict it."
+      "checkHigh": {
+        "name": "Check: rated high",
+        "meaning": "Great score but few goals done. Often a lenient manager; talk to them before results go out."
+      },
+      "delivering": {
+        "name": "Delivering",
+        "meaning": "Good score and most goals done. Could be underrated; worth a look."
+      },
+      "steady": {
+        "name": "Steady",
+        "meaning": "Good score, about half the goals done. Doing the job."
+      },
+      "behind": {
+        "name": "Behind on goals",
+        "meaning": "Good score but few goals done. Agree priorities and support."
+      },
+      "checkLow": {
+        "name": "Check: rated low",
+        "meaning": "Low score although most goals are done. Often a harsh manager; talk to them before results go out."
+      },
+      "support": {
+        "name": "Needs support",
+        "meaning": "Low score, some goals done. Agree a support plan."
       },
       "under": {
-        "name": "Underachieving",
-        "meaning": "Rated below Good, or behind on more than half their goals. Agree a support plan."
+        "name": "Underperforming",
+        "meaning": "Low score and few goals done. Agree a clear improvement plan."
       },
-      "check": {
-        "name": "Check rating",
-        "meaning": "The rating and the goals disagree. Often a lenient or harsh manager, sometimes a real story. Talk to the manager before results go out."
+      "all": {
+        "name": "Everyone",
+        "meaning": "Everyone with a final score, highest first. Click a box to see who's in it."
       },
-      "why": {
-        "over": "Rated {score} and {done} of {total} goals done.",
-        "well": "Rated {score}, {done} of {total} goals done.",
-        "under": "Rated {score}, {done} of {total} goals done.",
-        "checkHigh": "Rated {score} but only {done} of {total} goals done.",
-        "checkLow": "Rated {score} although {done} of {total} goals are done.",
-        "noGoals": "Rated {score}. No goals were set, so there is nothing to check it against."
-      },
+      "showAll": "Show everyone",
+      "xAxis": "Performance (final score)",
+      "yAxis": "Goals done",
+      "aria": "9-box of {n} people by final score and share of goals done",
+      "dot": "{name}: score {score}, {done} of {total} goals done",
       "badge": {
         "stretch": "Stretch goal in progress",
         "stretchDone": "Stretch goal done",
         "crossTeam": "Cross-team work",
         "adjusted": "Score adjusted",
         "notRanked": "Not ranked"
+      },
+      "empty": "No one here.",
+      "why": {
+        "default": "Score {score}, {done} of {total} goals done: {box}.",
+        "noGoals": "Rated {score}. No goals were set, so there is nothing to check it against."
       }
     }
   },

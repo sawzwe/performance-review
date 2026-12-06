@@ -1,5 +1,5 @@
 import "server-only";
-import { delivery, zoneFor, type Zone } from "@/features/dashboard/zones";
+import { boxFor, delivery, type Box } from "@/features/dashboard/zones";
 import { computeCycleFairness } from "@/features/fairness/service";
 import { getCurrentCycle } from "@/features/cycles/repo";
 import { SENIORITIES } from "@/types/database";
@@ -52,7 +52,7 @@ export type DirectoryRow = {
   managerName: string | null;
   reports: number;
   appRole: AppRole | null; // null = no login yet
-  cycle: { status: CycleStatus; score: number | null; rating: number | null; zone: Zone | null; newJoiner: boolean; goalsDone: number; goalsTotal: number };
+  cycle: { status: CycleStatus; score: number | null; rating: number | null; box: Box | null; newJoiner: boolean; goalsDone: number; goalsTotal: number };
   past: { cycle: string; score: number | null; rating: number | null }[]; // published results, newest first
 };
 
@@ -117,7 +117,7 @@ export async function loadDirectory(db: DbClient, today = new Date()) {
         status,
         score,
         rating: res?.rating ?? null,
-        zone: score !== null && goals ? zoneFor(score, goals.share).zone : null,
+        box: score !== null && goals ? boxFor(score, goals.share) : null,
         newJoiner: part?.reason_code === "new_joiner" || (res ? !res.rankable && res.status !== "excluded" : false),
         goalsDone: goals?.done ?? 0,
         goalsTotal: goals?.total ?? 0,

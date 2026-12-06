@@ -1,14 +1,16 @@
 /**
- * Rating vs delivery: where each person sits once the year's ratings are in.
- * Lines are the rating scale's cut-offs (2.5 and 3.5) and the share of goals done (50%, 75%).
- * The two "check" zones are where the rating and the evidence disagree:
- * often a lenient or harsh manager, sometimes a real story. People decide; this only points.
- * Pure: no I/O.
+ * The 9-box: performance (final score) across, goals done up. Three bands each:
+ *   performance: below Good (< 2.5), Good (2.5 to < 3.5), Great or better (3.5+)
+ *   goals done:  under a third, a third to two thirds, two thirds or more
+ * Someone with no goals sits in the middle goals band (nothing to contradict the score).
+ * The two corners where score and goals disagree are "check" boxes: often a lenient or
+ * harsh manager, sometimes a real story. People decide; this only points.
+ * Pure: no I/O, tested.
  */
 
-export const ZONES = ["over", "well", "under", "check"] as const;
-export type Zone = (typeof ZONES)[number];
-export type CheckKind = "high" | "low" | null;
+export const BOXES = ["star", "strong", "checkHigh", "delivering", "steady", "behind", "checkLow", "support", "under"] as const;
+export type Box = (typeof BOXES)[number];
+export type Band = 0 | 1 | 2;
 
 export type GoalLike = { status: string; isStretch: boolean; crossTeam: boolean };
 
@@ -23,17 +25,34 @@ export function delivery(goals: GoalLike[]) {
   };
 }
 
-/** Score band from the rating scale: under 2.5 below, 3.5+ above expectations. */
-const scoreBand = (s: number) => (s >= 3.5 ? 2 : s >= 2.5 ? 1 : 0);
-/** Delivery band: under 50%, 50-75%, 75%+. No goals counts as mid (nothing to contradict the rating). */
-const deliveryBand = (d: number | null) => (d === null ? 1 : d >= 0.75 ? 2 : d >= 0.5 ? 1 : 0);
+export const PERF_CUTS = [2.5, 3.5] as const;
+export const GOAL_CUTS = [1 / 3, 2 / 3] as const;
+const EPS = 1e-9; // 2 of 3 goals is exactly two thirds: count it as the top band
 
-export function zoneFor(score: number, share: number | null): { zone: Zone; check: CheckKind } {
-  const s = scoreBand(score);
-  const d = deliveryBand(share);
-  if (s === 2 && d === 0) return { zone: "check", check: "high" }; // rated high, little delivered
-  if (s === 0 && d === 2) return { zone: "check", check: "low" }; // rated low, but delivered
-  if (s === 2 && d === 2) return { zone: "over", check: null };
-  if (s === 0 || (s === 1 && d === 0)) return { zone: "under", check: null };
-  return { zone: "well", check: null };
+export const perfBand = (score: number): Band => (score >= PERF_CUTS[1] ? 2 : score >= PERF_CUTS[0] ? 1 : 0);
+export const goalBand = (share: number | null): Band => (share === null ? 1 : share >= GOAL_CUTS[1] - EPS ? 2 : share >= GOAL_CUTS[0] - EPS ? 1 : 0);
+
+/** [performance band][goals band] -> box. */
+const GRID: Record<Band, Record<Band, Box>> = {
+  2: { 2: "star", 1: "strong", 0: "checkHigh" },
+  1: { 2: "delivering", 1: "steady", 0: "behind" },
+  0: { 2: "checkLow", 1: "support", 0: "under" },
+};
+
+export function boxFor(score: number, share: number | null): Box {
+  return GRID[perfBand(score)][goalBand(share)];
+}
+
+/** Where a box sits: its performance band (column) and goals band (row). */
+export function bandsOf(box: Box): { perf: Band; goals: Band } {
+  for (const p of [0, 1, 2] as Band[]) for (const g of [0, 1, 2] as Band[]) if (GRID[p][g] === box) return { perf: p, goals: g };
+  throw new Error(`Unknown box ${box}`);
+}
+
+/** Good news, needs a look, or needs help: drives the box colour. */
+export function toneOf(box: Box): "good" | "neutral" | "check" | "bad" {
+  if (box === "star" || box === "strong" || box === "delivering") return "good";
+  if (box === "checkHigh" || box === "checkLow") return "check";
+  if (box === "under" || box === "support" || box === "behind") return "bad";
+  return "neutral";
 }
