@@ -1,6 +1,6 @@
 import "server-only";
 import type { DbClient } from "@/shared/supabase/server";
-import { audit, getCurrentCycle, insertReminder, listParticipants, listReminders } from "@/features/cycles/repo";
+import { audit, getCurrentCycle, insertReminder, listCycles, listParticipants, listReminders } from "@/features/cycles/repo";
 import { listPeople, isActive } from "@/features/people/repo";
 import { createReview, listCompetencies, listReviews, submitReview, updateReviewComment } from "./repo";
 import { listGoals } from "@/features/goals/repo";
@@ -24,7 +24,7 @@ export { listReviews } from "./repo";
  *   excluded  - not reviewed in this cycle at all (e.g. resigned).
  *   completed - results published.
  */
-export type BoardStatus = "waiting" | "ready" | "closed" | "excluded" | "completed";
+export type BoardStatus = "upcoming" | "waiting" | "ready" | "closed" | "excluded" | "completed";
 type Who = { id: string; name: string; role: "self" | "manager" };
 
 export type BoardRow = {
@@ -83,7 +83,7 @@ export async function loadReviewsBoard(db: DbClient, today = new Date()) {
       const deadline = p.deadline_override ?? cycle.review_deadline;
       const managerIn = !needsReviewer && mgr?.status === "submitted";
       const status: BoardStatus =
-        p.excluded && p.reason_code === "not_reviewed" ? "closed" : p.excluded ? "excluded" : cycle.status === "published" ? "completed" : managerIn ? "ready" : "waiting";
+        p.excluded && p.reason_code === "not_reviewed" ? "closed" : p.excluded ? "excluded" : cycle.status === "draft" || cycle.status === "active" ? "upcoming" : cycle.status === "published" ? "completed" : managerIn ? "ready" : "waiting";
       return {
         participantId: p.id,
         person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
@@ -356,6 +356,23 @@ export async function saveUpward(db: DbClient, viewerId: string, input: { cycleI
 }
 
 /** A manager's leadership averages from their reports (HR any time; the manager after publish). */
+/**
+ * The most useful upward-review picture for a manager: this cycle if enough reports have
+ * answered, otherwise the latest published cycle that has enough. HR can see the live
+ * cycle; a manager only ever gets published cycles (the database decides).
+ */
+export async function loadLatestLeadership(db: DbClient, managerId: string) {
+  const cycles = (await listCycles(db)).filter((c) => c.status !== "draft" && c.status !== "active");
+  let fallback: (NonNullable<Awaited<ReturnType<typeof loadLeadership>>> & { cycleName: string }) | null = null;
+  for (const c of cycles) {
+    const l = await loadLeadership(db, c.id, managerId);
+    if (!l || l.total === 0) continue;
+    if (l.enough) return { ...l, cycleName: c.name };
+    fallback ??= { ...l, cycleName: c.name };
+  }
+  return fallback;
+}
+
 export async function loadLeadership(db: DbClient, cycleId: string, managerId: string) {
   const rows = (await db.rpc("upward_summary", { p_cycle: cycleId, p_manager: managerId })).data ?? [];
   if (!rows.length) return null; // not allowed to see it

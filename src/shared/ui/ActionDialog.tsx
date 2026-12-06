@@ -18,6 +18,7 @@ export function ActionDialog({
   description,
   action,
   submitLabel,
+  submitVariant,
   cancelLabel,
   children,
 }: {
@@ -30,6 +31,8 @@ export function ActionDialog({
   description?: ReactNode;
   action: FormAction;
   submitLabel: string;
+  /** e.g. "danger" for something that can't be undone. */
+  submitVariant?: ButtonVariant;
   cancelLabel: string;
   children: ReactNode;
 }) {
@@ -58,7 +61,7 @@ export function ActionDialog({
             {state?.error && <p role="alert" className={cx("t-small rounded-lg bg-danger-soft px-4 py-3 text-danger")}>{state.error}</p>}
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="secondary" onClick={() => ref.current?.close()}>{cancelLabel}</Button>
-              <SubmitButton>{submitLabel}</SubmitButton>
+              <SubmitButton variant={submitVariant}>{submitLabel}</SubmitButton>
             </div>
           </form>
         </PendingContext.Provider>

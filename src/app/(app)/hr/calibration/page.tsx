@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
 import { env } from "@/shared/config/env";
-import { buttonClass, Dialog, EmptyState, Notice } from "@/shared/ui";
+import { ActionDialog, buttonClass, Dialog, EmptyState, Notice } from "@/shared/ui";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { computeCycleFairness } from "@/features/fairness/service";
@@ -126,10 +126,10 @@ export default async function HrCalibrationPage() {
       {env.demoMode && (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
           <p className="t-small max-w-[70ch] text-ink-2">{t("demo.resetHint")}</p>
-          <Dialog trigger={t("demo.reset")} triggerVariant="secondary" cancelLabel={t("cancel")} title={t("demo.resetTitle")}>
-            <p>{t("demo.resetBody")}</p>
-            <ActionForm action={resetDemoAction} className="mt-4 space-y-3"><SubmitButton variant="danger" block>{t("demo.resetConfirm")}</SubmitButton></ActionForm>
-          </Dialog>
+          {/* Closes itself when the reset is done; the page refreshes with the starting story. */}
+          <ActionDialog trigger={t("demo.reset")} triggerVariant="secondary" title={t("demo.resetTitle")} action={resetDemoAction} submitLabel={t("demo.resetConfirm")} submitVariant="danger" cancelLabel={t("cancel")}>
+            <p className="t-body">{t("demo.resetBody")}</p>
+          </ActionDialog>
         </section>
       )}
     </div>

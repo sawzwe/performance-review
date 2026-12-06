@@ -46,6 +46,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/hr/revie
           cycleId={p.cycle.id}
           status={p.cycle.status}
           people={p.included}
+          noReviewer={b ? b.rows.filter((r) => r.needsReviewer).length : 0}
           goals={await db.from("goals").select("approval").eq("cycle_id", p.cycle.id).then((r) => ({ agreed: (r.data ?? []).filter((g) => g.approval === "agreed").length, proposed: (r.data ?? []).filter((g) => g.approval === "proposed").length }))}
         />
       )}

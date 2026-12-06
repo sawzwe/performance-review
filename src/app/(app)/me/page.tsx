@@ -13,7 +13,7 @@ import { NextStep } from "@/features/me/components/NextStep";
 import { MyProfile } from "@/features/me/components/MyProfile";
 import { GoalRows } from "@/features/me/components/GoalRows";
 import { PeerReviews } from "@/features/me/components/PeerReviews";
-import { loadLeadership, loadMyPeerReviews, loadMyUpward } from "@/features/reviews/service";
+import { loadLatestLeadership, loadMyPeerReviews, loadMyUpward } from "@/features/reviews/service";
 import { UpwardCard } from "@/features/me/components/UpwardCard";
 import { LeadershipCard } from "@/features/people/components/LeadershipCard";
 
@@ -27,8 +27,9 @@ export default async function MyPerformancePage() {
   const db = await createClient();
   const [h, peers, upward] = await Promise.all([loadMyHome(db, user.employeeId), loadMyPeerReviews(db, user.employeeId), loadMyUpward(db, user.employeeId)]);
   if (!h.cycle) return <EmptyState title={t("noCycle")} />;
-  // Managers see how their team rated them once results are out (averages only).
-  const leadership = h.cycle.status === "published" ? await loadLeadership(db, h.cycle.id, user.employeeId) : null;
+  // Managers see how their team rated them once results are out (averages only, latest
+  // published cycle). Employees with no reports are skipped.
+  const leadership = user.role !== "employee" ? await loadLatestLeadership(db, user.employeeId) : null;
 
   const now = today();
   const strip = monthStrip({ start: h.cycle.period_start, end: h.cycle.period_end, today: now, dates: h.checkIns.map((c) => c.heldOn) });
@@ -107,9 +108,9 @@ export default async function MyPerformancePage() {
             <MyProfile {...profile} idSuffix="-phone" />
           </div>
 
-          {leadership && leadership.total > 0 && (
+          {leadership && (
             <div className="lg:hidden">
-              <LeadershipCard data={leadership} mine />
+              <LeadershipCard data={leadership} mine idSuffix="-phone" />
             </div>
           )}
 
@@ -126,7 +127,7 @@ export default async function MyPerformancePage() {
 
         <aside className="hidden space-y-5 lg:block">
           <MyProfile {...profile} past={past} idSuffix="-pc" />
-          {leadership && leadership.total > 0 && <LeadershipCard data={leadership} mine />}
+          {leadership && <LeadershipCard data={leadership} mine />}
           {oneToOnes("-pc")}
         </aside>
       </div>

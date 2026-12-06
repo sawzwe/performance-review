@@ -79,7 +79,9 @@
       "signedOff": "You signed off",
       "done": "Done",
       "afterPublish": "When HR publishes",
-      "notStarted": "Opens when reviews start"
+      "notStarted": "Opens when reviews start",
+      "afterDecisions": "Starts when decisions are made",
+      "ready": "Ready to start"
     },
     "own": {
       "title": "{n, plural, one {You review # person yourself} other {You review # people yourself}}",
@@ -100,7 +102,7 @@
         },
         "decide": {
           "title": "{n, plural, one {# score change} other {# score changes}} to decide",
-          "body": "Some managers rate higher or lower than the company. Accept, keep or set each suggested score, with a reason.",
+          "body": "Some managers rate higher or lower than the company. Decide once per manager, with a reason.",
           "button": "Open the fairness check"
         },
         "startCalibration": {
@@ -778,7 +780,8 @@
       "ready": "Ready",
       "closed": "Closed without review",
       "excluded": "Excluded",
-      "completed": "Published"
+      "completed": "Published",
+      "upcoming": "Not started"
     },
     "col": {
       "reviewee": "Reviewee",
@@ -844,7 +847,8 @@
       "excluded": "Left out of this cycle, e.g. they resigned. Change it under Ranking.",
       "completed": "Results are out.",
       "pending": "Who still has to send a review for this person: the person themself (self review) and/or their manager.",
-      "actions": "Assign reviewer: when their manager has left. Remind: the manager is late. Extend: a new deadline, with a reason. Close: stop waiting, no rating. Undo: bring a closed person back. Ranking: rank as normal, review without ranking, or leave someone out."
+      "actions": "Assign reviewer: when their manager has left. Remind: the manager is late. Extend: a new deadline, with a reason. Close: stop waiting, no rating. Undo: bring a closed person back. Ranking: rank as normal, review without ranking, or leave someone out.",
+      "upcoming": "Reviews haven't opened yet. You can already assign reviewers and decide who is ranked."
     },
     "scope": {
       "open": "Ranking",
@@ -1409,7 +1413,7 @@
       "manager": "Manager reviews",
       "peer": "Peer reviews",
       "total": "Total",
-      "upward": "Manager review"
+      "upward": "Review of manager"
     }
   },
   "heatmap": {
@@ -1436,7 +1440,8 @@
       "title": "Goal setting is open",
       "body": "{people} people in the cycle: {agreed} goals agreed, {proposed} waiting for a manager. When the year's work is done, start reviews: self, peer, upward and manager reviews open, and peers are picked automatically.",
       "button": "Start reviews"
-    }
+    },
+    "noReviewer": "{n, plural, one {# person has no reviewer. Assign one on their row before starting reviews.} other {# people have no reviewer. Assign one on their rows before starting reviews.}}"
   },
   "newCycle": {
     "back": "Review cycle",
@@ -1498,7 +1503,7 @@
     "leadership": "How their team sees them",
     "leadershipMine": "How your team sees you",
     "leadershipTip": "Upward reviews: each direct report rates their manager on 5 questions, anonymously. Averages only, shown when at least {min} people answered. Not part of any score.",
-    "answered": "{n} of {total} reports answered",
+    "answered": "{cycle}: {n} of {total} reports answered",
     "notEnough": "Not enough answers yet. Averages show once {min} people answer, so no one can be identified.",
     "q": {
       "goals": {

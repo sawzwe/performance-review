@@ -279,7 +279,7 @@ async function TeamCard({ team, b, labels }: { team: Team; b: FairnessBoard; lab
   const first = r.person.name.split(" ")[0];
   const pct = (g: { done: number; total: number }) => (g.total ? `${Math.round((g.done / g.total) * 100)}%` : "–");
   const stateBadge =
-    team.state === "open" ? <Badge tone="warning" dot>{t("team.state.open", { n: team.pending })}</Badge>
+    team.pending > 0 ? <Badge tone="warning" dot>{t("team.state.open", { n: team.pending })}</Badge>
     : team.state === "corrected" ? <Badge tone="success" dot>{t("team.state.corrected")}</Badge>
     : team.state === "kept" ? <Badge tone="success" dot>{t("team.state.kept")}</Badge>
     : team.state === "mixed" ? <Badge dot>{t("team.state.mixed")}</Badge>

@@ -10,8 +10,7 @@ import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import type { BoardRow, BoardStatus } from "../service";
 import { RemindButton } from "./RemindButton";
 
-const STATUSES: BoardStatus[] = ["waiting", "ready", "closed", "excluded", "completed"];
-const statusTone: Record<BoardStatus, Tone> = { waiting: "warning", ready: "success", closed: "neutral", excluded: "neutral", completed: "info" };
+const statusTone: Record<BoardStatus, Tone> = { upcoming: "neutral", waiting: "warning", ready: "success", closed: "neutral", excluded: "neutral", completed: "info" };
 
 /** Overlapping avatars; names are in the tooltip and for screen readers. */
 function Faces({ people, label }: { people: { id: string; name: string; role: string }[]; label: string }) {
@@ -38,6 +37,8 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
   const [status, setStatus] = useState<BoardStatus | "all">("all");
   const [q, setQ] = useState("");
   const [dept, setDept] = useState("");
+  // Before reviews open everyone is "not started"; afterwards that chip isn't needed.
+  const STATUSES: BoardStatus[] = rows.some((r) => r.status === "upcoming") ? ["upcoming", "excluded"] : ["waiting", "ready", "closed", "excluded", "completed"];
   const departments = useMemo(() => [...new Set(rows.map((r) => r.person.department).filter(Boolean) as string[])].sort(), [rows]);
 
   const scoped = rows.filter((r) => (!dept || r.person.department === dept) && (!q.trim() || [r.person.name, r.reviewer?.name ?? ""].some((v) => v.toLowerCase().includes(q.trim().toLowerCase()))));
@@ -121,7 +122,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
               </Th>
               <Th>
                 <span className="inline-flex items-center gap-1.5">{t("col.status")}<InfoTip label={t("col.status")}>
-                  {(["waiting", "ready", "closed", "excluded", "completed"] as const).map((k) => (
+                  {STATUSES.map((k) => (
                     <span key={k} className="mt-1.5 block first:mt-0"><b>{t(`status.${k}`)}</b>: {t(`help.${k}`)}</span>
                   ))}
                 </InfoTip></span>
@@ -161,7 +162,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
                 <Td className="whitespace-nowrap">
                   <span className="flex flex-wrap items-center gap-1.5">
                     <Badge tone={statusTone[r.status]} dot>{t(`status.${r.status}`)}</Badge>
-                    {!r.rankable && (r.status === "waiting" || r.status === "ready" || r.status === "completed") && <Badge>{t("notRanked")}</Badge>}
+                    {!r.rankable && (r.status === "upcoming" || r.status === "waiting" || r.status === "ready" || r.status === "completed") && <Badge>{t("notRanked")}</Badge>}
                   </span>
                   {!r.rankable && r.status !== "excluded" && r.status !== "closed" && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}
                   {(r.status === "closed" || r.status === "excluded") && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}

@@ -33,11 +33,12 @@ export async function CycleHeader(
       { key: "collect", label: t("hr.collect"), href: "/hr/reviews", done: after(["calibrating", "locked", "published"]) || (status === "reviewing" && p.missing === 0),
         meta: after(["draft", "active"]) ? t("meta.notStarted") : p.missing > 0 ? t("meta.missing", { n: p.missing }) : t("meta.allIn") },
       { key: "fairness", label: t("hr.fairness"), href: "/hr/fairness", done: after(["locked", "published"]) || (pending === 0 && p.missing === 0),
-        meta: pending > 0 ? t("meta.decide", { n: pending }) : t("meta.nothingToDecide") },
+        meta: after(["draft", "active"]) ? t("meta.notStarted") : pending > 0 ? t("meta.decide", { n: pending }) : t("meta.nothingToDecide") },
       { key: "calibrate", label: t("hr.calibrate"), href: "/hr/calibration", done: status === "published",
         meta: status === "calibrating" ? t("meta.signed", { signed: p.signed, total: p.signers })
           : status === "locked" ? t("meta.locked")
           : status === "published" ? t("meta.published")
+          : status === "reviewing" && p.missing === 0 ? t(pending > 0 ? "meta.afterDecisions" : "meta.ready")
           : t("meta.notYet") },
     ];
   } else {
