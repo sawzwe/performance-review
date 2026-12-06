@@ -3,7 +3,7 @@ import { cache, Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { buttonClass, EmptyState, Notice } from "@/shared/ui";
+import { buttonClass, EmptyState, InfoTip, Notice } from "@/shared/ui";
 import { loadHrDashboard } from "@/features/dashboard/service";
 import { BOXES, type Box } from "@/features/dashboard/zones";
 import { RatingScatter } from "@/features/dashboard/components/RatingScatter";
@@ -68,14 +68,14 @@ async function Dashboard({ f }: { f: Filters }) {
         <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section className="rounded-xl bg-surface p-5 shadow-card" aria-labelledby="scatter-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 id="scatter-title" className="t-h3">{t("scatter.title")}</h2>
-                <p className="t-small mt-0.5 max-w-[60ch] text-ink-3">{t("scatter.hint")}</p>
-              </div>
+              <h2 id="scatter-title" className="t-h3 flex items-center gap-2">
+                {t("scatter.title")}
+                <InfoTip label={t("about", { what: t("scatter.title") })}>{t("scatter.hint")}</InfoTip>
+              </h2>
             </div>
             {/* What the chart is filtered to, and one obvious way back to everyone. */}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {f.box ? (
+            {f.box && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <>
                   <span className="t-small inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 font-extrabold text-white">
                     {t("scatter.showing", { box: t(`box.${f.box}.name`), n: d.placed.filter((p) => p.box === f.box).length })}
@@ -84,10 +84,8 @@ async function Dashboard({ f }: { f: Filters }) {
                     {t("scatter.clear")}
                   </Link>
                 </>
-              ) : (
-                <span className="t-small text-ink-3">{t("scatter.howTo")}</span>
-              )}
-            </div>
+              </div>
+            )}
             <div className="mt-4">
               <RatingScatter people={d.placed} box={f.box} person={f.person} hrefFor={boxHref} />
             </div>
@@ -119,8 +117,10 @@ async function Dashboard({ f }: { f: Filters }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <MoodTrend quarters={d.quarters} current={d.currentQuarter} />
         <section className="rounded-xl bg-surface p-5 shadow-card">
-          <h2 className="t-h3">{t("spread.title")}</h2>
-          <p className="t-small mt-0.5 mb-4 text-ink-3">{t("spread.hint")}</p>
+          <h2 className="t-h3 mb-4 flex items-center gap-2">
+            {t("spread.title")}
+            <InfoTip label={t("about", { what: t("spread.title") })}>{t("spread.hint")} {t("spread.legend")}</InfoTip>
+          </h2>
           <RatingSpread distribution={d.distribution} />
         </section>
       </div>

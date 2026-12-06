@@ -272,14 +272,13 @@
     },
     "scatter": {
       "title": "Performance vs potential",
-      "hint": "A 9-box. Across: final score (below 2.5, 2.5 to 3.5, 3.5 and up). Up: potential, rated by the manager next to the evidence. Click a box or a person.",
+      "hint": "Across: final score (below 2.5, 2.5 to 3.5, 3.5 and up). Up: potential, rated by the manager next to the evidence. Click a box to see only the people in it; click it again to see everyone.",
       "unplaced": "{n} people aren't on the chart yet ({missing} reviews missing, {noReviewer} without a reviewer).",
       "pending": "{n} suggested score changes still need an HR decision, so some dots may still move.",
       "review": "Resolve on the fairness board",
       "noPotential": "{n, plural, one {# person has} other {# people have}} no potential rating yet.",
       "showing": "Showing: {box} ({n})",
-      "clear": "Show everyone",
-      "howTo": "Tip: click a box to see only the people in it."
+      "clear": "Show everyone"
     },
     "box": {
       "all": {
@@ -345,8 +344,11 @@
         "3": "High"
       },
       "more": "{n} more: click to see everyone in this box",
-      "clickToClear": "Click again to show everyone"
-    }
+      "clickToClear": "Click again to show everyone",
+      "search": "Search a person",
+      "noMatch": "No one matches “{q}”."
+    },
+    "about": "About {what}"
   },
   "people": {
     "title": "People",

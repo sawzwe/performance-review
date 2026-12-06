@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { Quarter } from "../service";
+import { InfoTip } from "@/shared/ui";
 
 /** Average check-in mood (1–5) per quarter. One series, so no legend; each point is labelled. */
 export async function MoodTrend({ quarters, current }: { quarters: Quarter[]; current: number }) {
@@ -13,8 +14,10 @@ export async function MoodTrend({ quarters, current }: { quarters: Quarter[]; cu
   const path = pts.map((p, k) => `${k ? "L" : "M"}${x(p.i)},${y(p.v)}`).join(" ");
   return (
     <section className="rounded-xl bg-surface p-5 shadow-card">
-      <h2 className="t-h3">{t("title")}</h2>
-      <p className="t-small mt-0.5 text-ink-3">{t("hint")}</p>
+      <h2 className="t-h3 flex items-center gap-2">
+        {t("title")}
+        <InfoTip label={t("title")}>{t("hint")}</InfoTip>
+      </h2>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label={pts.map((p) => t("aria", { q: p.q.index, v: p.v.toFixed(1), n: p.q.checkIns })).join(". ")}>
         {[1, 3, 5].map((v) => (
           <g key={v}>

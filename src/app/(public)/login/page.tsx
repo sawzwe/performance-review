@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <div className="grid min-h-screen gap-4 p-3 sm:p-4 lg:grid-cols-[1.05fr_1fr]">
       {/* Left: who this is for. Hidden on small screens so the form comes first. */}
       <aside className="relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-brand-soft p-12 lg:flex">
-        <Logo product={t("app.product")} />
+        <Logo />
         <div className="max-w-md">
           <ClayArt variant="hero" className="mb-10" />
           <Badge tone="brand" dot className="bg-surface!">{t("login.internal")}</Badge>

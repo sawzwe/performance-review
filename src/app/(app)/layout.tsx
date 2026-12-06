@@ -58,7 +58,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen gap-4 p-3 sm:p-4">
       <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col rounded-[24px] bg-surface p-4 shadow-card md:flex">
-        <Logo product={t("app.product")} className="px-2 pt-1" />
+        <Logo className="px-2 pt-1" />
         <nav className="mt-8" aria-label={t("nav.performance")}>
           <details open className="group">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[14px] px-3 text-[15px] font-black text-ink hover:bg-sunken [&::-webkit-details-marker]:hidden">

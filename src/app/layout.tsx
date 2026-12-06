@@ -10,7 +10,7 @@ import "./globals.css";
 
 // Fonts are self-hosted from npm (no network needed at build time).
 export const metadata: Metadata = {
-  title: "Performance Review · Ridge",
+  title: "Ridge",
   description: "Internal performance review tool (prototype with fictional data).",
 };
 
