@@ -21,7 +21,10 @@ export async function ZonePeople({ box, people, person, hrefFor }: { box: Box | 
       {sorted.length === 0 ? (
         <p className="t-body mt-6 text-ink-3">{t("empty")}</p>
       ) : (
-        <ul className="mt-4 space-y-2 overflow-y-auto lg:max-h-[460px]">
+        // Beside the chart (xl), the list fills the card's height and scrolls inside it,
+        // so the card never ends in empty space; stacked, it's a capped list.
+        <div className="relative mt-4 max-h-[460px] min-h-0 flex-1 overflow-y-auto xl:max-h-none xl:overflow-visible">
+        <ul className="space-y-2 pr-1 xl:absolute xl:inset-0 xl:overflow-y-auto">
           {sorted.map((p) => (
             <li key={p.id}>
               <Link
@@ -50,6 +53,7 @@ export async function ZonePeople({ box, people, person, hrefFor }: { box: Box | 
             </li>
           ))}
         </ul>
+        </div>
       )}
     </section>
   );
