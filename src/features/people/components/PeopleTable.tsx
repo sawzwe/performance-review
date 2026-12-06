@@ -4,6 +4,7 @@ import { navStart } from "@/shared/ui/NavProgress";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ScoreOutOf5 } from "./ScoreOutOf5";
 import { Avatar, Badge, Checkbox, Input, Select, Table, Td, Th, cx, type Tone } from "@/shared/ui";
 import { SENIORITIES } from "@/types/database";
 import type { CycleStatus, DirectoryRow } from "../service";
@@ -34,7 +35,7 @@ function SortHead({ k, sort, onSort, children, numeric }: { k: SortKey; sort: { 
 /**
  * Everyone in the company with instant filters. Clicking a row opens the person's profile.
  */
-export function PeopleTable({ rows, today }: { rows: DirectoryRow[]; today: string }) {
+export function PeopleTable({ rows, today, cycleName }: { rows: DirectoryRow[]; today: string; cycleName: string | null }) {
   const t = useTranslations("people");
   const tr = useTranslations("rating");
   const router = useRouter();
@@ -93,6 +94,8 @@ export function PeopleTable({ rows, today }: { rows: DirectoryRow[]; today: stri
         <p className="t-small ml-auto text-ink-3" aria-live="polite">{t("filter.count", { shown: shown.length, total: rows.filter((r) => showLeft || r.active).length })}</p>
       </div>
 
+      <p className="t-small -mt-1 text-ink-3">{t("scaleNote")}</p>
+
       {shown.length === 0 ? (
         <div className="rounded-xl bg-surface p-10 text-center shadow-card">
           <p className="t-h3">{t("empty.title")}</p>
@@ -107,8 +110,7 @@ export function PeopleTable({ rows, today }: { rows: DirectoryRow[]; today: stri
               <Th>{t("col.department")}</Th>
               <SortHead k="tenure" sort={sort} onSort={sortBy}>{t("col.tenure")}</SortHead>
               <Th>{t("col.manager")}</Th>
-              <SortHead k="score" numeric sort={sort} onSort={sortBy}>{t("col.thisYear")}</SortHead>
-              <Th>{t("col.past")}</Th>
+              <SortHead k="score" sort={sort} onSort={sortBy}>{t("col.result")}</SortHead>
             </tr>
           </thead>
           <tbody>
@@ -140,25 +142,26 @@ export function PeopleTable({ rows, today }: { rows: DirectoryRow[]; today: stri
                 <Td className="whitespace-nowrap text-ink-2">{r.department ?? "–"}</Td>
                 <Td className="whitespace-nowrap text-ink-2" title={r.hireDate}>{fmtTenure(tenure(r))}</Td>
                 <Td className="whitespace-nowrap text-ink-2">{r.managerName ?? "–"}{r.reports > 0 && <span className="t-small block text-ink-3">{t("reports", { n: r.reports })}</span>}</Td>
-                <Td numeric className="whitespace-nowrap">
-                  {r.cycle.score !== null ? (
-                    <span className="inline-flex flex-col items-end">
-                      <span className="font-black">{r.cycle.score.toFixed(2)}</span>
-                      <span className="t-small font-bold text-ink-3">{r.cycle.newJoiner ? t("newJoiner") : tr(String(r.cycle.rating))}</span>
-                    </span>
-                  ) : (
-                    <Badge tone={statusTone[r.cycle.status]} dot>{t(`status.${r.cycle.status}`)}</Badge>
-                  )}
-                </Td>
+                {/* One result column: this cycle's score out of 5, its label, and the change since last time. */}
                 <Td className="whitespace-nowrap">
-                  {r.past[0] ? (
-                    <span className="inline-flex flex-col" title={r.past[0].cycle}>
-                      <span className="font-extrabold">{r.past[0].score?.toFixed(2) ?? "–"}</span>
-                      <span className="t-small text-ink-3">{r.past[0].rating ? tr(String(r.past[0].rating)) : "–"}</span>
-                    </span>
-                  ) : (
-                    <span className="text-ink-3">{t("noPast")}</span>
-                  )}
+                  {(() => {
+                    const prev = r.past.find((p) => p.cycle !== cycleName && p.score !== null) ?? null;
+                    if (r.cycle.score !== null)
+                      return (
+                        <ScoreOutOf5
+                          size="sm"
+                          score={r.cycle.score}
+                          label={r.cycle.newJoiner ? t("newJoiner") : r.cycle.rating ? tr(String(r.cycle.rating)) : undefined}
+                          previous={prev?.score ?? null}
+                        />
+                      );
+                    return (
+                      <span className="inline-flex flex-col items-start gap-1">
+                        <Badge tone={statusTone[r.cycle.status]} dot>{t(`status.${r.cycle.status}`)}</Badge>
+                        {prev?.score != null && <span className="t-small text-ink-3">{t("lastResult", { score: prev.score.toFixed(2) })}</span>}
+                      </span>
+                    );
+                  })()}
                 </Td>
               </tr>
             ))}

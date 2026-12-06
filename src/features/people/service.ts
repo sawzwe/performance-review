@@ -204,6 +204,19 @@ export async function loadProfile(db: DbClient, id: string) {
       .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
       .map((g) => ({ ...g, selfScore: selfGoals.get(g.id) ?? null, managerScore: mgrGoals.get(g.id) ?? null })),
     checkIns: [...checkIns].sort((a, b) => b.held_on.localeCompare(a.held_on)),
+    // Same shape as the employee's own one-to-ones, written for an HR reader ("with" their manager).
+    oneToOnes: [...checkIns]
+      .sort((a, b) => b.held_on.localeCompare(a.held_on))
+      .map((c) => ({
+        id: c.id,
+        heldOn: c.held_on,
+        mood: c.mood,
+        highlights: c.highlights,
+        blockers: c.blockers,
+        nextSteps: c.next_steps,
+        author: dir.rows.find((r) => r.id === c.author_id)?.name ?? "–",
+        role: (c.author_id === me.managerId ? "manager" : "other") as "manager" | "other",
+      })),
     review: {
       selfStatus: self?.status ?? null,
       managerStatus: managerReview?.status ?? null,

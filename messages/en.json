@@ -399,7 +399,8 @@
       "manager": "Reports to",
       "thisYear": "This year",
       "past": "Last result",
-      "roleLevel": "Role and level"
+      "roleLevel": "Role and level",
+      "result": "Result (out of 5)"
     },
     "level": {
       "junior": "Junior",
@@ -498,7 +499,63 @@
         "proposed": "Waiting for manager",
         "changes_requested": "Change asked"
       },
-      "priority": "Priority: {p}"
+      "priority": "Priority: {p}",
+      "theManager": "their manager"
+    },
+    "lastResult": "Last: {score} / 5",
+    "scaleNote": "Scores are out of 5. Arrows show the change since the last result.",
+    "glance": {
+      "noCycle": "No review cycle",
+      "published": "Published",
+      "provisional": "Provisional until published",
+      "newJoiner": "New joiner, not ranked",
+      "since": "since {cycle}",
+      "status": {
+        "reviewed": "Reviewed",
+        "missing": "Manager review missing",
+        "no_reviewer": "No reviewer",
+        "excluded": "Not in this cycle",
+        "not_in_cycle": "Not in this cycle"
+      },
+      "goals": "Goals",
+      "goalsValue": "{done} of {total} done",
+      "oneToOnes": "One-to-ones",
+      "oneToOnesValue": "{met} of {due} months",
+      "reviews": "Reviews",
+      "self": {
+        "in": "Self in",
+        "draft": "Self draft",
+        "none": "No self review"
+      },
+      "manager": {
+        "in": "manager in",
+        "draft": "manager draft",
+        "none": "no manager review"
+      },
+      "review": {
+        "manager": "Manager",
+        "self": "Self"
+      }
+    },
+    "said": {
+      "title": "What was said",
+      "counts": "Counts",
+      "context": "For context",
+      "theManager": "Manager",
+      "noManager": "The manager hasn't written their review yet.",
+      "noSelf": "{name} hasn't written a self review."
+    },
+    "tree": {
+      "title": "Team",
+      "reportsTo": "Reports to",
+      "top": "Top of the company",
+      "manages": "{n, plural, one {Manages # person} other {Manages # people}}",
+      "left": "Has left the company"
+    },
+    "history": {
+      "title": "Past results",
+      "none": "No published results yet.",
+      "published": "Published {date}"
     }
   },
   "competency": {
@@ -518,8 +575,8 @@
     "theManager": "Manager",
     "takeaways": "What stands out",
     "series": {
-      "self": "Self",
-      "manager": "Manager",
+      "self": "Self (for context)",
+      "manager": "Manager (counts)",
       "team": "Team avg.",
       "teamOf": "{dept} average"
     },
@@ -556,7 +613,8 @@
       "goalHighNotDone": "\"{title}\" scored {score} but the goal isn't done.",
       "goalLowButDone": "\"{title}\" was delivered but scored only {score}.",
       "noManagerReview": "The manager review isn't in yet, so there's nothing to compare."
-    }
+    },
+    "countsNote": "Only the manager's ratings count toward the score. The self review is shown for context."
   },
   "reviews": {
     "title": "Reviews",

@@ -20,7 +20,7 @@ const lineTone = (key: string): Tone =>
  * One person's review report: who has responded, the radar (self vs manager vs team),
  * the scores as a table, and plain-language takeaways built from the scores.
  */
-export async function ReviewReport({ review, department }: { review: Review; department: string | null }) {
+export async function ReviewReport({ review, department, hideQuotes }: { review: Review; department: string | null; hideQuotes?: boolean }) {
   const t = await getTranslations("report");
   const tc = await getTranslations("competency");
   const status = (s: string | null) => (s === "submitted" ? "submitted" : s === "draft" ? "draft" : "none");
@@ -54,6 +54,7 @@ export async function ReviewReport({ review, department }: { review: Review; dep
             <SeriesKey k="manager" label={t("series.manager")} />
             <SeriesKey k="team" label={t("series.teamOf", { dept: department ?? "" })} />
           </div>
+          <p className="t-small mt-1 text-ink-3">{t("countsNote")}</p>
           <div className="mt-2 grid items-center gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <RadarChart axes={review.axes} />
             <table className="w-full text-left">
@@ -95,7 +96,7 @@ export async function ReviewReport({ review, department }: { review: Review; dep
         </>
       )}
 
-      {(review.managerComment || review.selfComment) && (
+      {!hideQuotes && (review.managerComment || review.selfComment) && (
         <div className="mt-5 grid gap-3 md:grid-cols-2">
           {review.managerComment && (
             <blockquote className="m-0 rounded-lg bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
