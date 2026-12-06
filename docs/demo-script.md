@@ -1,7 +1,7 @@
 # Demo script: every scenario, where it is, and what to say
 
 Use this to walk through the app and to answer "where is X / why does it do Y".
-Written 6 Dec 2026 against the current build.
+Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
 
 ---
 
@@ -58,13 +58,18 @@ Written 6 Dec 2026 against the current build.
   - **Bottom:** goals and one-to-ones as supporting detail (read-only for HR).
 - **Say:** "Only the manager's review counts in the score. Self and peer reviews are there to compare."
 
-### H3. Check the cycle is on track
-- **Where:** Review cycle → **Reviews** tab.
-- **Show:**
-  - Each person's status: awaiting responses / all responses collected / excluded, with who has and hasn't submitted.
-  - **No reviewer** (Natcha, Apichart, Lalita: their manager left) → *Assign reviewer* (usually the manager's manager).
-  - **Late** reviews → *Remind*, or *Extend* with a reason (the reason is saved; see Rungnapa).
-- **Say:** "A missing review is never counted as zero. Calibration can't start until every included person has a submitted manager review."
+### H3. Check the cycle is on track (step 1: Collect reviews)
+- **Where:** Review cycle → **Reviews** tab. The dark **Next** bar under the steps always says what to do next and links there.
+- **Statuses** (the (i) on the Status header explains them):
+  - **Waiting for manager**: no manager review yet. Only these block calibration.
+  - **Ready**: manager review is in (a missing self review doesn't matter).
+  - **Closed without review**: HR stopped waiting; no rating this cycle. *Undo* while reviews are open.
+  - **Excluded**: not in this cycle (resigned). **Published**: results are out.
+- **Actions** (the (i) on the Actions header explains them):
+  - **No reviewer** (Natcha, Apichart, Lalita: their manager left) → *Assign reviewer* (pick Nattaya to write it yourself in My team).
+  - **Late** → *Remind*, or *Extend* with a reason (saved; see Rungnapa).
+  - **Stop waiting** → *Close* (one) or *Close N without a review* (everyone waiting), with a reason.
+- **Say:** "A missing review is never counted as zero. HR can close people without a review after reminders; they get no rating and see why."
 
 ### H4. Chase everyone who still owes a review
 - **Where:** Review cycle → **Participation** tab.
@@ -82,17 +87,21 @@ Written 6 Dec 2026 against the current build.
 - **Where:** any profile → What stands out → *Change*.
 - **Say:** "It's a per-cycle setting HR owns, so every team is held to the same line. Default 3.5: Good is fine, but not a strength."
 
-### H7. Make ratings fair across managers
+### H7. Make ratings fair across managers (step 2: Fairness check)
 - **Where:** *Open fairness board* (dashboard) or Review cycle → Fairness check.
 - **Show:**
   - **Managers** tab: Anan rates high (+0.95), Krit rates low (−0.72); small teams are never corrected ("too few to judge").
   - **Decisions** tab: each suggested change → *Accept*, *Keep* the manager's score, or *Set my own*, always with a reason.
   - **Everyone** tab: raw → suggested → final for each person, and *How this was worked out*.
+- **How the suggestion is worked out (Thanakorn example):**
+  - Krit's score: goals 3.56 × 70% + competencies 4.00 × 30% = 3.69 (manager review only).
+  - Krit's average 2.75 vs company 3.48 = −0.72 (flagged: gap over 0.5, 4+ reviews).
+  - Correction shrunk by team size: 0.72 × 9 ÷ (9 + 2) = +0.59 → suggested 4.28.
 - **Say:**
-  - "The system flags, people decide. Every change has a reason saved with it."
-  - "Suggestions shrink for small teams, so one person's score is never swung by a manager with three reports."
+  - "Rater bias correction with credibility shrinkage. The system suggests, HR decides, with a reason."
+  - "It assumes teams are roughly equal; when a team really is weaker, HR keeps the manager's score."
 
-### H8. Calibrate, lock, publish (the Part 2 requirement)
+### H8. Calibrate, lock, publish (step 3; the Part 2 requirement)
 - **Where:** Review cycle → Calibrate and publish.
 - **Steps:**
   1. *Start calibration* is blocked while reviews are missing. Demo shortcut: *Complete missing reviews (demo)*.
@@ -104,10 +113,11 @@ Written 6 Dec 2026 against the current build.
 ### H9. See patterns across the company
 - **Where:** Dashboard.
 - **Show:**
-  - **9-box:** performance (final score) across, **potential** (the manager's Low / Medium / High) up. Click a box → the list shows only those people, each with the reason ("Score 4.29, potential High, 2 of 3 goals done: Stars"). *Show everyone* or click the box again to go back.
+  - **Next** bar at the top: the review cycle's next step, from HR's home.
+  - **9-box:** performance (final score) across, **potential** (the manager's Low / Medium / High) up. Click a box → "Showing: Core (5)" and the list shows only those people, each with the reason. *Show everyone* or click the box (✕) again to go back. Search the list by name or department.
   - **Boxes:** Stars, High performers, Trusted experts, Rising, Core, Steady, Held back, Needs support, Underperforming.
   - People not on the grid yet are counted in the note (review missing, no reviewer, potential not rated).
-  - **Check-in mood** per quarter (engagement early warning) and **Rating spread** against the guide curve (shown, never enforced).
+  - **Check-in mood** per quarter (from the mood picked when a one-to-one is logged) and **Rating spread** as a bell against the guide curve 10/20/40/20/10 (shown, never enforced). Explanations sit behind each (i).
 - **Say:** "Goals done isn't an axis because goals already make up 70% of the score. It stays on each person as evidence."
 
 ### H10. Reset the demo
