@@ -28,10 +28,11 @@ export async function AtAGlance({
 }) {
   const [t, tr, locale] = await Promise.all([getTranslations("people.glance"), getTranslations("rating"), getLocale()]);
   const c = person.cycle;
+  // Stats as plain columns split by thin lines: no boxes inside the card.
   const tile = (label: string, value: React.ReactNode, sub: React.ReactNode, tone?: "good" | "warn") => (
-    <div className="rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
+    <div className="min-w-0 border-l-2 border-line pl-3 nth-2:border-l-0 nth-2:pl-0 md:pl-5 md:nth-2:border-l-2 md:nth-2:pl-5">
       <p className="t-small text-ink-3">{label}</p>
-      <p className={cx("mt-0.5 text-[18px] leading-tight font-black", tone === "good" ? "text-success" : tone === "warn" ? "text-warning" : "text-ink")}>{value}</p>
+      <p className={cx("mt-0.5 text-[15px] leading-tight font-black sm:text-[18px]", tone === "good" ? "text-success" : tone === "warn" ? "text-warning" : "text-ink")}>{value}</p>
       {sub && <p className="t-small mt-0.5 text-ink-3">{sub}</p>}
     </div>
   );
@@ -39,8 +40,8 @@ export async function AtAGlance({
   return (
     <section aria-labelledby="glance" className="rounded-xl bg-surface p-5 shadow-card">
       <h2 id="glance" className="t-h3">{cycleName ?? t("noCycle")}</h2>
-      <div className="mt-4 grid items-center gap-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]">
-        <div>
+      <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 md:grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(0,1fr))] md:gap-5">
+        <div className="col-span-3 md:col-span-1">
           {c.score !== null ? (
             <>
               <p className="flex items-baseline gap-1.5">
@@ -53,8 +54,7 @@ export async function AtAGlance({
             <Badge tone={statusTone[c.status]} dot>{t(`status.${c.status}`)}</Badge>
           )}
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {tile(
+        {tile(
             t("goals"),
             goals.total ? t("goalsValue", { done: goals.done, total: goals.total }) : "–",
             goalSub,
@@ -72,7 +72,6 @@ export async function AtAGlance({
             managerReview.by ? t("by", { name: managerReview.by }) : null,
             managerReview.done ? "good" : "warn",
           )}
-        </div>
       </div>
     </section>
   );

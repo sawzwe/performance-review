@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
@@ -48,36 +49,47 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
   };
   const stand = standouts(p.competencies);
 
-  // Who they are, as tiles in the header card (same tiles as "at a glance").
-  const facts: [string, React.ReactNode][] = [
-    [t("profile.level"), t(`level.${me.seniority}`)],
-    [t("profile.joined"), `${fmtDate(me.hireDate, locale)} (${tenure})`],
-    [t("profile.reportsTo"), p.manager?.name ?? t("profile.noManager")],
-    [t("profile.email"), <a key="e" href={`mailto:${me.email}`} className="underline decoration-line-strong underline-offset-2 hover:decoration-ink">{me.email}</a>],
+  // Who they are: one quiet line under the name (no boxes; the boxes belong to "this cycle").
+  const icon = (d: string) => (
+    <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-3">
+      <path d={d} />
+    </svg>
+  );
+  const link = "underline decoration-line-strong underline-offset-2 hover:decoration-ink";
+  const facts: { key: string; icon: string; label: string; value: React.ReactNode; showLabel?: boolean }[] = [
+    { key: "level", icon: "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z", label: t("profile.level"), value: t(`level.${me.seniority}`) },
+    { key: "joined", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", label: t("profile.joined"), value: `${fmtDate(me.hireDate, locale)} (${tenure})`, showLabel: true },
+    {
+      key: "manager",
+      icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6",
+      label: t("profile.reportsTo"),
+      value: p.manager ? <Link href={`/hr/people/${p.manager.id}`} className={link}>{p.manager.name}</Link> : t("profile.noManager"),
+      showLabel: true,
+    },
+    { key: "email", icon: "M3 6h18v12H3zM3 7l9 6 9-6", label: t("profile.email"), value: <a href={`mailto:${me.email}`} className={link}>{me.email}</a> },
   ];
 
   return (
     <div className="fade-in space-y-6">
       <BackLink href="/hr/people">{t("profile.back")}</BackLink>
-      <header className="rounded-xl bg-surface p-5 shadow-card">
-        <div className="flex items-center gap-4">
-          <Avatar name={me.name} size={64} />
-          <div className="min-w-0">
-            <h1 className="t-h1 flex flex-wrap items-center gap-2">
-              {me.name}
-              {!me.active && <Badge>{t("left")}</Badge>}
-            </h1>
-            <p className="t-body text-ink-2">{me.title}{me.department ? `, ${me.department}` : ""}</p>
-          </div>
+      <header className="flex items-start gap-4">
+        <Avatar name={me.name} size={64} />
+        <div className="min-w-0">
+          <h1 className="t-h1 flex flex-wrap items-center gap-2">
+            {me.name}
+            {!me.active && <Badge>{t("left")}</Badge>}
+          </h1>
+          <p className="t-body text-ink-2">{me.title}{me.department ? `, ${me.department}` : ""}</p>
+          <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5">
+            {facts.map((f) => (
+              <div key={f.key} className="flex min-w-0 items-center gap-1.5">
+                {icon(f.icon)}
+                <dt className={f.showLabel ? "t-small text-ink-3" : "sr-only"}>{f.label}</dt>
+                <dd className="t-small min-w-0 font-bold break-words text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <dl className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {facts.map(([k, v]) => (
-            <div key={k} className="min-w-0 rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
-              <dt className="t-small text-ink-3">{k}</dt>
-              <dd className="mt-0.5 text-[15px] leading-snug font-extrabold break-words text-ink">{v}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,320px)]">
