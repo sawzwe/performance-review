@@ -37,11 +37,18 @@ export async function RatingScatter({ people, box, person, hrefFor }: { people: 
         const on = box === b;
         return (
           <Link key={b} href={hrefFor({ box: on ? null : b, person: null })} scroll={false}>
-            <title>{t(`${b}.meaning`)}</title>
+            <title>{on ? t("clickToClear") : t(`${b}.meaning`)}</title>
             <rect x={bx + 2} y={by + 2} width={bw - 4} height={bh - 4} rx={10} fill={FILL[tone]} opacity={box && !on ? 0.4 : 1} stroke={on ? "var(--color-ink)" : "none"} strokeWidth={2} />
             <text x={bx + 12} y={by + 22} fontSize="12.5" fontWeight="900" fill={INK[tone]} opacity={box && !on ? 0.5 : 1}>
               {t(`${b}.name`)} <tspan fill="var(--color-ink-3)" fontWeight="800">{count(b)}</tspan>
             </text>
+            {/* The picked box shows an ✕: click it again to show everyone. */}
+            {on && (
+              <g aria-hidden>
+                <circle cx={bx + bw - 18} cy={by + 18} r={9} fill="var(--color-ink)" />
+                <text x={bx + bw - 18} y={by + 22} textAnchor="middle" fontSize="11" fontWeight="900" fill="white">✕</text>
+              </g>
+            )}
           </Link>
         );
       })}

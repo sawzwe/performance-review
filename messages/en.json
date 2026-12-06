@@ -276,14 +276,16 @@
       "unplaced": "{n} people aren't on the chart yet ({missing} reviews missing, {noReviewer} without a reviewer).",
       "pending": "{n} suggested score changes still need an HR decision, so some dots may still move.",
       "review": "Resolve on the fairness board",
-      "noPotential": "{n, plural, one {# person has} other {# people have}} no potential rating yet."
+      "noPotential": "{n, plural, one {# person has} other {# people have}} no potential rating yet.",
+      "showing": "Showing: {box} ({n})",
+      "clear": "Show everyone",
+      "howTo": "Tip: click a box to see only the people in it."
     },
     "box": {
       "all": {
         "name": "Everyone",
         "meaning": "Everyone with a final score, highest first. Click a box to see who's in it."
       },
-      "showAll": "Show everyone",
       "xAxis": "Performance (final score)",
       "yAxis": "Potential (manager's view)",
       "aria": "9-box of {n} people by final score and potential",
@@ -342,7 +344,8 @@
         "2": "Medium",
         "3": "High"
       },
-      "more": "{n} more: click to see everyone in this box"
+      "more": "{n} more: click to see everyone in this box",
+      "clickToClear": "Click again to show everyone"
     }
   },
   "people": {

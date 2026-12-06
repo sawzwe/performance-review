@@ -16,14 +16,7 @@ export async function ZonePeople({ box, people, person, hrefFor }: { box: Box | 
   };
   return (
     <section className="flex h-full flex-col rounded-xl bg-surface p-5 shadow-card" aria-live="polite">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="t-h3">{t(`${box ?? "all"}.name`)}</h2>
-        {box && (
-          <Link href={hrefFor({ box: null, person: null })} scroll={false} className="t-small shrink-0 font-extrabold text-brand-ink hover:underline">
-            {t("showAll")}
-          </Link>
-        )}
-      </div>
+      <h2 className="t-h3">{t(`${box ?? "all"}.name`)}</h2>
       <p className="t-small mt-0.5 text-ink-2">{t(`${box ?? "all"}.meaning`)}</p>
       {sorted.length === 0 ? (
         <p className="t-body mt-6 text-ink-3">{t("empty")}</p>

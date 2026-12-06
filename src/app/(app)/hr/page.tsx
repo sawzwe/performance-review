@@ -64,7 +64,7 @@ async function Dashboard({ f }: { f: Filters }) {
         </div>
       </header>
 
-      {(
+      {
         <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section className="rounded-xl bg-surface p-5 shadow-card" aria-labelledby="scatter-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -72,6 +72,21 @@ async function Dashboard({ f }: { f: Filters }) {
                 <h2 id="scatter-title" className="t-h3">{t("scatter.title")}</h2>
                 <p className="t-small mt-0.5 max-w-[60ch] text-ink-3">{t("scatter.hint")}</p>
               </div>
+            </div>
+            {/* What the chart is filtered to, and one obvious way back to everyone. */}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {f.box ? (
+                <>
+                  <span className="t-small inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 font-extrabold text-white">
+                    {t("scatter.showing", { box: t(`box.${f.box}.name`), n: d.placed.filter((p) => p.box === f.box).length })}
+                  </span>
+                  <Link href={boxHref({ box: null, person: null })} scroll={false} className={buttonClass({ variant: "secondary", size: "sm" })}>
+                    {t("scatter.clear")}
+                  </Link>
+                </>
+              ) : (
+                <span className="t-small text-ink-3">{t("scatter.howTo")}</span>
+              )}
             </div>
             <div className="mt-4">
               <RatingScatter people={d.placed} box={f.box} person={f.person} hrefFor={boxHref} />
@@ -99,7 +114,7 @@ async function Dashboard({ f }: { f: Filters }) {
           </section>
           <ZonePeople box={f.box} person={f.person} people={f.box ? d.placed.filter((p) => p.box === f.box) : d.placed} hrefFor={boxHref} />
         </div>
-      )}
+      }
 
       <div className="grid gap-6 lg:grid-cols-2">
         <MoodTrend quarters={d.quarters} current={d.currentQuarter} />
