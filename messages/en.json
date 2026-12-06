@@ -266,9 +266,11 @@
     },
     "spread": {
       "title": "Rating spread",
-      "hint": "Ranked people only, against the guide curve.",
+      "hint": "How this cycle's ratings are spread, against a guide curve (10% Poor, 20% Fair, 40% Good, 20% Great, 10% Excellent). New joiners and excluded people aren't counted.",
       "legend": "Guide curve (10/20/40/20/10). Shown for reference, never enforced.",
-      "tooltip": "{count} people, {pct}% (guide {guide}%)"
+      "tooltip": "{count} people, {pct}% (guide {guide}%)",
+      "share": "Share of ranked people",
+      "guideShort": "Guide curve"
     },
     "scatter": {
       "title": "Performance vs potential",
