@@ -560,15 +560,20 @@
       "waiting": "Shows once the manager review is in.",
       "strengths": "Strengths",
       "improve": "To work on",
-      "nextStep": "Next to grow",
       "noStrengths": "Nothing scored 4 or above yet.",
-      "noImprove": "Everything is at the top of the scale.",
+      "noImprove": "Nothing scored below {value}.",
       "theTeam": "team",
-      "learn": "Suggested learning",
-      "format": "({format, select, course {course} guide {guide} workshop {workshop} other {{format}}}, {minutes} min)",
       "legend": "Manager's score out of 5, and the gap to the {dept} average",
       "vsTeam": "Gap to the {dept} average",
-      "minutes": "{minutes} min"
+      "strengthRule": "Scored 4 or 5",
+      "improveRule": "Scored below {value}",
+      "change": "Change",
+      "changeTitle": "Change the “to work on” line",
+      "changeHint": "Applies to everyone in {cycle}. A competency the manager scored below this shows as something to work on next cycle.",
+      "below": "Show as “to work on” when scored below",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Now showing scores below {value} as to work on"
     }
   },
   "competency": {

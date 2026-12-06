@@ -8,7 +8,7 @@ import type { DbClient } from "@/shared/supabase/server";
 import type { Cycle } from "@/features/cycles/repo";
 import { listGoals } from "@/features/goals/repo";
 import { listCheckIns } from "@/features/check-ins/repo";
-import { listCompetencies, listLearning, listReviews } from "@/features/reviews/repo";
+import { listCompetencies, listReviews } from "@/features/reviews/repo";
 import { summarize } from "./summary";
 import { buildReport } from "@/features/reviews/report";
 
@@ -161,10 +161,7 @@ export async function loadProfile(db: DbClient, id: string) {
   const me = dir.rows.find((r) => r.id === id);
   if (!me) return null;
   const cycle = dir.cycle;
-  const [allResults, learning] = await Promise.all([
-    db.from("results").select("employee_id, final_score, rating, cycles(id, name, period_end, status)").then((r) => r.data ?? []),
-    listLearning(db),
-  ]);
+  const allResults = await db.from("results").select("employee_id, final_score, rating, cycles(id, name, period_end, status)").then((r) => r.data ?? []);
   const [goals, checkIns, competencies, reviews, deptReviews, participant] = cycle
     ? await Promise.all([
         listGoals(db, cycle.id, id),
@@ -221,8 +218,8 @@ export async function loadProfile(db: DbClient, id: string) {
     growth.push({ cycle: cycle.name, end: cycle.period_end, score: me.cycle.score, rating: me.cycle.rating, company: null, current: true });
   }
 
-  // Each company competency as the manager scored it, with their note, the department
-  // average, and what to learn for it. Feeds "strengths" and "to work on".
+  // Each company competency as the manager scored it, with their note and the department
+  // average. Feeds "strengths" and "to work on".
   const mgrNotes = new Map((managerReview?.status === "submitted" ? managerReview.scores : []).filter((x) => x.competency_id).map((x) => [x.competency_id!, x.comment]));
   const competencyView = competencies.map((c) => {
     const axis = report.axes.find((a) => a.code === c.code);
@@ -231,7 +228,6 @@ export async function loadProfile(db: DbClient, id: string) {
       manager: axis?.manager ?? null,
       team: axis?.team ?? null,
       note: mgrNotes.get(c.id) ?? null,
-      learning: learning.filter((l) => l.competency_id === c.id).map((l) => ({ title: l.title, format: l.format, minutes: l.minutes })),
     };
   });
 

@@ -47,7 +47,8 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
     onTrack: agreed.filter((g) => (g.status === "on_track" || g.status === "not_started") && !(g.due_date && g.due_date < now)).length,
     atRisk: agreed.filter((g) => g.status !== "done" && (g.status === "at_risk" || g.status === "blocked" || g.status === "missed" || (!!g.due_date && g.due_date < now))).length,
   };
-  const stand = standouts(p.competencies);
+  const developBelow = p.cycle ? Number(p.cycle.develop_below ?? 3.5) : 3.5;
+  const stand = standouts(p.competencies, developBelow);
 
   // Who they are: one quiet line under the name (no boxes; the boxes belong to "this cycle").
   const icon = (d: string) => (
@@ -102,7 +103,7 @@ export default async function ProfilePage({ params }: PageProps<"/hr/people/[id]
             managerReview={{ done: p.review.managerStatus === "submitted", by: p.review.reviewerName }}
           />
           <Growth points={p.growth} firstName={first} />
-          <Standouts {...stand} department={me.department} />
+          <Standouts {...stand} department={me.department} threshold={p.cycle ? { cycleId: p.cycle.id, cycleName: p.cycle.name, value: developBelow } : null} />
           {/* Supporting detail */}
           <GoalRows title={t("glance.goals")} goals={p.goals} manager={managerFirst} canEdit={false} add={null} today={now} />
           {strip && <OneToOnes strip={strip} items={p.oneToOnes} today={now} manager={managerFirst} idSuffix="-hr" />}

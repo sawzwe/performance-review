@@ -77,25 +77,25 @@ describe("goal timing", () => {
 });
 
 describe("standouts", () => {
-  const c = (code: string, manager: number | null, team: number | null = 3.5) => ({ code, manager, team, note: null, learning: [] });
+  const c = (code: string, manager: number | null, team: number | null = 3.5) => ({ code, manager, team, note: null });
 
-  it("picks up to two strengths (4+) and two things to work on (3 or less)", () => {
-    const r = standouts([c("OWN", 5), c("COL", 4, 3), c("COM", 2), c("PRB", 3), c("LRN", 4, 4.5)]);
-    expect(r.strengths.map((s) => s.code)).toEqual(["OWN", "COL"]);
+  it("strengths are 4+; to work on is below the threshold HR set", () => {
+    const r = standouts([c("OWN", 5), c("COL", 4, 3), c("COM", 2), c("PRB", 3), c("LRN", 4, 4.5)], 3.5);
+    expect(r.strengths.map((s) => s.code)).toEqual(["OWN", "COL", "LRN"]);
     expect(r.improve.map((s) => s.code)).toEqual(["COM", "PRB"]);
-    expect(r.nextStep).toBe(false);
     expect(r.strengths[1].vsTeam).toBe(1);
   });
 
-  it("when nothing is 3 or less, the lowest non-strength becomes the next step", () => {
-    const r = standouts([c("OWN", 5), c("COL", 5), c("COM", 4), c("PRB", 4, 4.2), c("LRN", 5)]);
-    expect(r.strengths.map((s) => s.code)).toEqual(["OWN", "COL"]);
-    expect(r.improve.map((s) => s.code)).toEqual(["PRB"]);
-    expect(r.nextStep).toBe(true);
+  it("a lower threshold shows fewer things to work on", () => {
+    const r = standouts([c("COM", 2), c("PRB", 3)], 2.5);
+    expect(r.improve.map((s) => s.code)).toEqual(["COM"]);
+  });
+
+  it("nothing below the threshold means nothing to work on", () => {
+    expect(standouts([c("OWN", 4), c("COL", 5)], 3.5).improve).toEqual([]);
   });
 
   it("shows nothing before the manager review is in", () => {
-    const r = standouts([c("OWN", null), c("COL", null)]);
-    expect(r).toEqual({ reviewed: false, strengths: [], improve: [], nextStep: false });
+    expect(standouts([c("OWN", null), c("COL", null)], 3.5)).toEqual({ reviewed: false, strengths: [], improve: [] });
   });
 });

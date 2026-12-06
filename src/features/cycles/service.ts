@@ -21,6 +21,14 @@ export async function createCycle(db: DbClient, input: { name: string; periodSta
   return data as string;
 }
 
+/** HR's "to work on" line for a cycle: competencies scored below it show as things to work on. */
+export async function setDevelopThreshold(db: DbClient, actor: string, cycleId: string, value: number) {
+  const { error, count } = await db.from("cycles").update({ develop_below: value }, { count: "exact" }).eq("id", cycleId);
+  if (error) throw new Error(error.message);
+  if (!count) throw new Error("Only HR can change this");
+  await audit(db, actor, "cycle.develop_threshold", "cycle", cycleId, { value });
+}
+
 export async function advanceCycle(db: DbClient, cycleId: string, to: CycleStatus) {
   await rpcError(db.rpc("advance_cycle", { p_cycle: cycleId, p_to: to }));
 }

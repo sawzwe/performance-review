@@ -38,8 +38,8 @@ export type Database = {
         Relationships: Rel;
       };
       cycles: {
-        Row: { bias_threshold: number; competency_weight: number | null; created_at: string; goal_weight: number; id: string; min_reviews_for_flag: number; min_tenure_days: number; name: string; period_end: string; period_start: string; published_at: string | null; review_deadline: string; shrink_k: number; status: CycleStatus };
-        Insert: { bias_threshold?: number; created_at?: string; goal_weight?: number; id?: string; min_reviews_for_flag?: number; min_tenure_days?: number; name: string; period_end: string; period_start: string; published_at?: string | null; review_deadline: string; shrink_k?: number; status?: CycleStatus };
+        Row: { bias_threshold: number; competency_weight: number | null; created_at: string; develop_below: number; goal_weight: number; id: string; min_reviews_for_flag: number; min_tenure_days: number; name: string; period_end: string; period_start: string; published_at: string | null; review_deadline: string; shrink_k: number; status: CycleStatus };
+        Insert: { bias_threshold?: number; created_at?: string; develop_below?: number; goal_weight?: number; id?: string; min_reviews_for_flag?: number; min_tenure_days?: number; name: string; period_end: string; period_start: string; published_at?: string | null; review_deadline: string; shrink_k?: number; status?: CycleStatus };
         Update: Partial<Database["public"]["Tables"]["cycles"]["Insert"]>;
         Relationships: Rel;
       };

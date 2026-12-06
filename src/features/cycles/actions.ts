@@ -38,6 +38,16 @@ export async function createCycleAction(_: ActionResult, form: FormData): Promis
   return res;
 }
 
+export async function setDevelopThresholdAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await requireRole("hr");
+  const t = await getTranslations("people.standout");
+  return runAction(async () => {
+    const { cycleId, value } = z.object({ cycleId: z.uuid(), value: z.coerce.number().min(1).max(5).multipleOf(0.5) }).parse(fd(form));
+    await service.setDevelopThreshold(await createClient(), user.employeeId, cycleId, value);
+    return t("saved", { value: value.toFixed(1) });
+  });
+}
+
 export async function advanceCycleAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   await requireRole("hr");
   return runAction(async () => {

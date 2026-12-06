@@ -4,6 +4,7 @@ import { fmtDate } from "@/shared/format";
 import { Avatar, Badge, cx, type Tone } from "@/shared/ui";
 import type { DirectoryRow } from "../service";
 import type { Standout } from "../standout";
+import { ThresholdDialog } from "./ThresholdDialog";
 import type { Axis } from "@/features/reviews/report";
 import { RadarChart, SERIES, SeriesKey } from "@/features/reviews/components/RadarChart";
 
@@ -78,26 +79,26 @@ export async function AtAGlance({
 }
 
 /**
- * What stands out, over the company's fixed competencies: strengths on one side, what to
- * work on on the other. One compact row each (name, score, gap to the department), the
- * manager's note, and for things to work on, short learning suggestions from the
- * company's catalogue (the learning_items table, linked to each competency).
+ * What stands out, over the company's fixed competencies, from the manager's scores.
+ * Strengths: scored 4 or 5. To work on: scored below the cycle's threshold, which HR
+ * sets (default 3.5). Each row: name, score, gap to the department, the manager's note.
  */
 export async function Standouts({
   reviewed,
   strengths,
   improve,
-  nextStep,
   department,
+  threshold,
 }: {
   reviewed: boolean;
   strengths: Standout[];
   improve: Standout[];
-  nextStep: boolean;
   department: string | null;
+  threshold: { cycleId: string; cycleName: string; value: number } | null;
 }) {
   const [t, tc] = await Promise.all([getTranslations("people.standout"), getTranslations("competency")]);
-  const item = (s: Standout, learn: boolean) => (
+  const below = threshold?.value ?? 3.5;
+  const item = (s: Standout) => (
     <li key={s.code} className="py-3 first:pt-0 last:pb-0">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[15px] font-extrabold text-ink">{tc(s.code)}</p>
@@ -112,21 +113,15 @@ export async function Standouts({
         </p>
       </div>
       {s.note && <p className="t-small mt-0.5 text-ink-2">“{s.note}”</p>}
-      {learn && s.learning.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t("learn")}>
-          {s.learning.map((l) => (
-            <li key={l.title} className="t-small rounded-full bg-brand-soft px-2.5 py-0.5 font-bold text-brand-ink" title={t("format", { format: l.format, minutes: l.minutes })}>
-              {l.title} <span className="font-semibold opacity-75">{t("minutes", { minutes: l.minutes })}</span>
-            </li>
-          ))}
-        </ul>
-      )}
     </li>
   );
-  const column = (title: string, tone: string, list: Standout[], learn: boolean, empty: string) => (
+  const column = (title: string, rule: React.ReactNode, tone: string, list: Standout[], empty: string) => (
     <div className="rounded-lg p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
-      <h3 className={cx("t-small mb-2 font-extrabold", tone)}>{title}</h3>
-      {list.length ? <ul className="divide-y-2 divide-line">{list.map((s) => item(s, learn))}</ul> : <p className="t-small text-ink-3">{empty}</p>}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h3 className={cx("t-small font-extrabold", tone)}>{title}</h3>
+        <div className="t-small flex items-center gap-1 text-ink-3">{rule}</div>
+      </div>
+      {list.length ? <ul className="divide-y-2 divide-line">{list.map(item)}</ul> : <p className="t-small text-ink-3">{empty}</p>}
     </div>
   );
   return (
@@ -139,8 +134,17 @@ export async function Standouts({
         <p className="t-body mt-3 text-ink-3">{t("waiting")}</p>
       ) : (
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {column(t("strengths"), "text-success", strengths, false, t("noStrengths"))}
-          {column(nextStep ? t("nextStep") : t("improve"), "text-warning", improve, true, t("noImprove"))}
+          {column(t("strengths"), t("strengthRule"), "text-success", strengths, t("noStrengths"))}
+          {column(
+            t("improve"),
+            <>
+              {t("improveRule", { value: below.toFixed(1) })}
+              {threshold && <ThresholdDialog cycleId={threshold.cycleId} cycleName={threshold.cycleName} value={below} />}
+            </>,
+            "text-warning",
+            improve,
+            t("noImprove", { value: below.toFixed(1) }),
+          )}
         </div>
       )}
     </section>

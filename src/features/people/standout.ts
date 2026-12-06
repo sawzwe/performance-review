@@ -1,6 +1,8 @@
 /**
- * What stands out in one person's review, over the company's fixed competencies:
- * up to two strengths and up to two things to work on, from the manager's scores.
+ * What stands out in one person's review, over the company's fixed competencies, from
+ * the manager's scores. Two simple rules:
+ *   - strength: scored 4 or 5
+ *   - to work on: scored below the cycle's threshold (set by HR, default 3.5)
  * Pure: no I/O, so the rule is tested and can be explained to HR.
  */
 export type CompetencyView = {
@@ -8,42 +10,22 @@ export type CompetencyView = {
   manager: number | null; // manager's score 1-5 (null = not reviewed yet)
   team: number | null; // department average
   note: string | null; // manager's comment on this competency
-  learning: { title: string; format: string; minutes: number }[];
 };
 
 export type Standout = CompetencyView & { manager: number; vsTeam: number | null };
 
-const withDiff = (c: CompetencyView & { manager: number }): Standout => ({
-  ...c,
-  vsTeam: c.team === null ? null : Math.round((c.manager - c.team) * 10) / 10,
-});
+export const STRENGTH_FROM = 4;
 
-/**
- * Strengths: scored 4 or 5, highest first (ties: furthest above the team).
- * To work on: scored 3 or less, lowest first. If nothing is 3 or less, the lowest score
- * that isn't already a strength becomes the "next step", so there is always something
- * to grow into (unless everything is a 5).
- */
-export function standouts(all: CompetencyView[]) {
-  const rated = all.filter((c): c is CompetencyView & { manager: number } => c.manager !== null).map(withDiff);
-  const above = (s: Standout) => s.vsTeam ?? 0;
-  const strengths = rated
-    .filter((c) => c.manager >= 4)
-    .sort((a, b) => b.manager - a.manager || above(b) - above(a))
-    .slice(0, 2);
-  let improve = rated
-    .filter((c) => c.manager <= 3)
-    .sort((a, b) => a.manager - b.manager || above(a) - above(b))
-    .slice(0, 2);
-  let nextStep = false;
-  if (!improve.length) {
-    const rest = rated.filter((c) => c.manager < 5 && !strengths.some((s) => s.code === c.code));
-    const pool = rest.length ? rest : rated.filter((c) => c.manager < 5);
-    const lowest = [...pool].sort((a, b) => a.manager - b.manager || above(a) - above(b))[0];
-    if (lowest) {
-      improve = [lowest];
-      nextStep = true;
-    }
-  }
-  return { reviewed: rated.length > 0, strengths, improve, nextStep };
+export function standouts(all: CompetencyView[], developBelow: number) {
+  const rated: Standout[] = all
+    .filter((c): c is CompetencyView & { manager: number } => c.manager !== null)
+    .map((c) => ({ ...c, vsTeam: c.team === null ? null : Math.round((c.manager - c.team) * 10) / 10 }));
+  const gap = (s: Standout) => s.vsTeam ?? 0;
+  return {
+    reviewed: rated.length > 0,
+    // Highest first; ties: furthest above the team first.
+    strengths: rated.filter((c) => c.manager >= STRENGTH_FROM).sort((a, b) => b.manager - a.manager || gap(b) - gap(a)),
+    // Lowest first; ties: furthest below the team first.
+    improve: rated.filter((c) => c.manager < developBelow).sort((a, b) => a.manager - b.manager || gap(a) - gap(b)),
+  };
 }
