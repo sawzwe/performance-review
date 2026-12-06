@@ -635,11 +635,12 @@
     "caption": "Reviews in {name}",
     "empty": "No reviews match these filters.",
     "status": {
-      "all": "All reviews",
-      "awaiting": "Awaiting responses",
-      "collected": "All responses collected",
-      "completed": "Completed",
-      "excluded": "Excluded"
+      "all": "Everyone",
+      "waiting": "Waiting for manager",
+      "ready": "Ready",
+      "closed": "Closed without review",
+      "excluded": "Excluded",
+      "completed": "Published"
     },
     "col": {
       "reviewee": "Reviewee",
@@ -686,8 +687,8 @@
     "close": {
       "one": "Close",
       "all": "Close {n} without a review",
-      "bannerTitle": "{n, plural, one {# person still has} other {# people still have}} no manager review.",
-      "bannerBody": "You don't have to wait: close them without a review and they get no rating this cycle. Missing self reviews don't hold anything up.",
+      "bannerTitle": "{n, plural, one {# person is} other {# people are}} waiting for their manager's review.",
+      "bannerBody": "Everyone else is ready. Chase them, or close them without a review (no rating this cycle) and go on to the fairness check.",
       "titleOne": "Close {name} without a review?",
       "titleAll": "Close {n} people without a review?",
       "hint": "They get no rating this cycle: no score, not ranked, nothing published. The reason is saved and they see it. You can undo this until calibration starts.",
@@ -698,7 +699,19 @@
       "done": "{n, plural, one {Closed without review.} other {# people closed without review.}}",
       "badge": "Closed without review",
       "undo": "Undo",
-      "reopened": "Back in the review."
+      "reopened": "Back in the review.",
+      "allInTitle": "Step 1 is done.",
+      "allInBody": "Everyone has a manager review or was closed. Next: check the scores are fair across managers.",
+      "next": "Go to the fairness check"
+    },
+    "help": {
+      "waiting": "No manager review yet (late, or no reviewer). Only these hold up calibration: remind, extend, assign a reviewer, or close.",
+      "ready": "The manager's review is in, so they'll get a rating. A missing self review doesn't matter here.",
+      "closed": "HR stopped waiting: no rating this cycle. Undo while reviews are open.",
+      "excluded": "Not reviewed in this cycle at all, e.g. they resigned.",
+      "completed": "Results are out.",
+      "pending": "Who still has to send a review for this person: the person themself (self review) and/or their manager.",
+      "actions": "Assign reviewer: when their manager has left. Remind: the manager is late. Extend: a new deadline, with a reason. Close: stop waiting, no rating. Undo: bring a closed person back."
     }
   },
   "competencyHint": {

@@ -16,7 +16,15 @@ const addDays = (d: string, n: number) => {
 
 export { listReviews } from "./repo";
 
-export type BoardStatus = "awaiting" | "collected" | "completed" | "excluded";
+/**
+ * One status per person, about the only review that gives a rating (the manager's):
+ *   waiting   - no manager review yet (late, or no reviewer). Blocks calibration.
+ *   ready     - manager review in. A missing self review doesn't matter here.
+ *   closed    - HR closed them without a review: no rating this cycle.
+ *   excluded  - not reviewed in this cycle at all (e.g. resigned).
+ *   completed - results published.
+ */
+export type BoardStatus = "waiting" | "ready" | "closed" | "excluded" | "completed";
 type Who = { id: string; name: string; role: "self" | "manager" };
 
 export type BoardRow = {
@@ -33,7 +41,6 @@ export type BoardRow = {
   overdueDays: number;
   remindedAt: string | null;
   note: string | null;
-  closedWithoutReview: boolean;
 };
 
 /**
@@ -72,23 +79,23 @@ export async function loadReviewsBoard(db: DbClient, today = new Date()) {
 
       const needsReviewer = !revWho;
       const deadline = p.deadline_override ?? cycle.review_deadline;
-      const done = pending.length === 0 && !needsReviewer;
-      const status: BoardStatus = p.excluded ? "excluded" : cycle.status === "published" ? "completed" : done ? "collected" : "awaiting";
+      const managerIn = !needsReviewer && mgr?.status === "submitted";
+      const status: BoardStatus =
+        p.excluded && p.reason_code === "not_reviewed" ? "closed" : p.excluded ? "excluded" : cycle.status === "published" ? "completed" : managerIn ? "ready" : "waiting";
       return {
         participantId: p.id,
         person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
         reviewer: reviewer ? { id: reviewer.id, name: reviewer.fullName, active: reviewerActive } : null,
         submitted,
-        pending: status === "awaiting" ? pending : [],
+        pending: status === "waiting" || status === "ready" ? pending : [],
         drafts,
         status,
         needsReviewer: needsReviewer && !p.excluded,
         deadline,
         extended: !!p.deadline_override && p.deadline_override > cycle.review_deadline,
-        overdueDays: status === "awaiting" && deadline < todayStr ? Math.round((new Date(todayStr).getTime() - new Date(deadline).getTime()) / 86_400_000) : 0,
+        overdueDays: status === "waiting" && deadline < todayStr ? Math.round((new Date(todayStr).getTime() - new Date(deadline).getTime()) / 86_400_000) : 0,
         remindedAt: revWho ? (lastReminded.get(revWho.id) ?? null) : null,
         note: p.note,
-        closedWithoutReview: p.excluded && p.reason_code === "not_reviewed",
       };
     })
     .sort((a, b) => b.overdueDays - a.overdueDays || Number(b.needsReviewer) - Number(a.needsReviewer) || a.person.name.localeCompare(b.person.name));

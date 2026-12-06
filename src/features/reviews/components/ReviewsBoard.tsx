@@ -4,14 +4,15 @@ import { navStart } from "@/shared/ui/NavProgress";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ActionDialog, Avatar, Badge, Field, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
+import Link from "next/link";
+import { ActionDialog, Avatar, Badge, buttonClass, Field, InfoTip, Input, Select, Table, Td, Th, Textarea, cx, type Tone } from "@/shared/ui";
 import { assignReviewerAction, closeWithoutReviewAction, extendDeadlineAction, reopenParticipantAction } from "@/features/cycles/actions";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import type { BoardRow, BoardStatus } from "../service";
 import { RemindButton } from "./RemindButton";
 
-const STATUSES: BoardStatus[] = ["awaiting", "collected", "completed", "excluded"];
-const statusTone: Record<BoardStatus, Tone> = { awaiting: "info", collected: "success", completed: "neutral", excluded: "neutral" };
+const STATUSES: BoardStatus[] = ["waiting", "ready", "closed", "excluded", "completed"];
+const statusTone: Record<BoardStatus, Tone> = { waiting: "warning", ready: "success", closed: "neutral", excluded: "neutral", completed: "info" };
 
 /** Overlapping avatars; names are in the tooltip and for screen readers. */
 function Faces({ people, label }: { people: { id: string; name: string; role: string }[]; label: string }) {
@@ -45,7 +46,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
   const count = (s: BoardStatus | "all") => scoped.filter((r) => s === "all" || r.status === s).length;
   // Only the manager's review gives a rating, so "waiting" means no manager review yet
   // (late, or no reviewer). A missing self review doesn't hold anyone up.
-  const noRating = (r: BoardRow) => r.status === "awaiting" && (r.needsReviewer || r.pending.some((p) => p.role === "manager"));
+  const noRating = (r: BoardRow) => r.status === "waiting";
   const waiting = rows.filter(noRating);
   // The dialog to stop waiting: one person (from a row) or everyone still waiting (banner).
   const closeDialog = (ids: string[], trigger: string, variant: "ghost" | "primary", title: string) => (
@@ -68,8 +69,17 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
         </div>
       )}
 
+      {open && waiting.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-success-soft px-4 py-3">
+          <p className="t-body text-ink">
+            <span className="font-extrabold">{t("close.allInTitle")}</span> {t("close.allInBody")}
+          </p>
+          <Link href="/hr/fairness" className={buttonClass({ variant: "primary", size: "sm" })}>{t("close.next")}</Link>
+        </div>
+      )}
+
       {/* Status chips: count + filter, like the review tools HR already knows */}
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5" role="group" aria-label={t("statusFilter")}>
+      <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-6" role="group" aria-label={t("statusFilter")}>
         {(["all", ...STATUSES] as const).map((s) => (
           <button
             key={s}
@@ -107,10 +117,20 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
               <Th>{t("col.reviewee")}</Th>
               <Th>{t("col.reviewer")}</Th>
               <Th>{t("col.submitted")}</Th>
-              <Th>{t("col.pending")}</Th>
-              <Th>{t("col.status")}</Th>
+              <Th>
+                <span className="inline-flex items-center gap-1.5">{t("col.pending")}<InfoTip label={t("col.pending")}>{t("help.pending")}</InfoTip></span>
+              </Th>
+              <Th>
+                <span className="inline-flex items-center gap-1.5">{t("col.status")}<InfoTip label={t("col.status")}>
+                  {(["waiting", "ready", "closed", "excluded", "completed"] as const).map((k) => (
+                    <span key={k} className="mt-1.5 block first:mt-0"><b>{t(`status.${k}`)}</b>: {t(`help.${k}`)}</span>
+                  ))}
+                </InfoTip></span>
+              </Th>
               <Th>{t("col.due")}</Th>
-              <Th className="text-right">{t("col.actions")}</Th>
+              <Th className="text-right">
+                <span className="inline-flex items-center gap-1.5">{t("col.actions")}<InfoTip label={t("col.actions")}>{t("help.actions")}</InfoTip></span>
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -136,15 +156,15 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
                 <Td>
                   <span className="flex items-center gap-2">
                     <Faces people={r.pending} label={t("col.pending")} />
-                    {r.drafts.length > 0 && r.status === "awaiting" && <span className="t-small text-ink-3">{t("drafts", { n: r.drafts.length })}</span>}
+                    {r.drafts.length > 0 && r.status === "waiting" && <span className="t-small text-ink-3">{t("drafts", { n: r.drafts.length })}</span>}
                   </span>
                 </Td>
                 <Td className="whitespace-nowrap">
-                  <Badge tone={statusTone[r.status]} dot>{r.closedWithoutReview ? t("close.badge") : t(`status.${r.status}`)}</Badge>
-                  {r.closedWithoutReview && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}
+                  <Badge tone={statusTone[r.status]} dot>{t(`status.${r.status}`)}</Badge>
+                  {(r.status === "closed" || r.status === "excluded") && r.note && <span className="t-small mt-1 block max-w-[220px] truncate text-ink-3" title={r.note}>{r.note}</span>}
                 </Td>
                 <Td className="whitespace-nowrap">
-                  {r.status === "awaiting" ? (
+                  {r.status === "waiting" ? (
                     r.overdueDays > 0 ? <Badge tone="danger">{t("overdue", { days: r.overdueDays })}</Badge> : <span className="text-ink-2">{fmt(r.deadline)}{r.extended && <span className="t-small block text-info">{t("extended")}</span>}</span>
                   ) : (
                     <span className="text-ink-3">–</span>
@@ -165,7 +185,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
                         </Field>
                       </ActionDialog>
                     )}
-                    {r.status === "awaiting" && !r.needsReviewer && r.pending.some((p) => p.role === "manager") && r.overdueDays > 0 && r.reviewer && (
+                    {r.status === "waiting" && !r.needsReviewer && r.overdueDays > 0 && r.reviewer && (
                       <RemindButton
                         cycleId={cycleId}
                         reviewerId={r.reviewer.id}
@@ -176,13 +196,13 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open }
                       />
                     )}
                     {open && noRating(r) && closeDialog([r.participantId], t("close.one"), "ghost", t("close.titleOne", { name: r.person.name }))}
-                    {open && r.closedWithoutReview && (
+                    {open && r.status === "closed" && (
                       <ActionForm action={reopenParticipantAction}>
                         <input type="hidden" name="participantId" value={r.participantId} />
                         <SubmitButton variant="soft" size="sm">{t("close.undo")}</SubmitButton>
                       </ActionForm>
                     )}
-                    {r.status === "awaiting" && (
+                    {r.status === "waiting" && (
                       <ActionDialog trigger={t("extend.open")} triggerVariant="ghost" title={t("extend.title", { name: r.person.name })} description={t("extend.hint")} action={extendDeadlineAction} submitLabel={t("extend.submit")} cancelLabel={t("cancel")}>
                         <input type="hidden" name="participantIds" value={r.participantId} />
                         <Field label={t("extend.date")}>{(p) => <Input {...p} name="date" type="date" required min={today} />}</Field>
