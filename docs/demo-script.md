@@ -91,7 +91,10 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
 - **Where:** *Open fairness board* (dashboard) or Review cycle → Fairness check.
 - **Show:**
   - **Managers** tab: Anan rates high (+0.95), Krit rates low (−0.72); small teams are never corrected ("too few to judge").
-  - **Decisions** tab: each suggested change → *Accept*, *Keep* the manager's score, or *Set my own*, always with a reason.
+  - **Decisions** tab: one card per flagged manager. It shows the team's **goals done** and **peers' average** next to the company's (facts the manager didn't score), with one line reading them: Anan's team finished fewer goals (35% vs 53%) but got high scores, so they look generous.
+  - Each person shows whether their **rating word changes** (Great → Good) or stays the same.
+  - Decide once: *Correct the scores* or *Keep Anan's scores*, with one reason. Any one person can still be changed.
+  - **Moved teams** (Pimchanok: Krit, then Ploy) are listed under the team and decided one by one, because they had two managers.
   - **Everyone** tab: raw → suggested → final for each person, and *How this was worked out*.
 - **How the suggestion is worked out (Thanakorn example):**
   - Krit's score: goals 3.56 × 70% + competencies 4.00 × 30% = 3.69 (manager review only).
@@ -99,7 +102,8 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
   - Correction shrunk by team size: 0.72 × 9 ÷ (9 + 2) = +0.59 → suggested 4.28.
 - **Say:**
   - "Rater bias correction with credibility shrinkage. The system suggests, HR decides, with a reason."
-  - "It assumes teams are roughly equal; when a team really is weaker, HR keeps the manager's score."
+  - "It assumes teams are roughly equal. That's why the card shows goals done: when a team really is weaker, HR keeps the manager's score."
+  - "HR decides per manager, because the reason is the same for the whole team. Deciding person by person invites inconsistent calls."
 
 ### H8. Calibrate, lock, publish (step 3; the Part 2 requirement)
 - **Where:** Review cycle → Calibrate and publish.
