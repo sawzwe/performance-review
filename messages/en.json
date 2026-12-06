@@ -301,13 +301,7 @@
       "vs": "Vs company",
       "people": "People",
       "why": "How this was worked out",
-      "acceptAll": "{n, plural, one {Accept the suggestion} other {Accept all # suggestions}}",
-      "acceptTitle": "{n, plural, one {Accept the suggestion for {name}'s team?} other {Accept # suggestions for {name}'s team?}}",
-      "acceptBody": "Every pending suggestion for this team is applied with the reason below. You can still change any one of them later.",
-      "acceptReason": "{name} rates {bias} {dir} the company average and the goal results don't explain the gap.",
-      "above": "above",
-      "below": "below",
-      "acceptConfirm": "{n, plural, one {Accept # suggestion} other {Accept # suggestions}}"
+      "decide": "{n, plural, one {Decide (# waiting)} other {Decide (# waiting)}}"
     },
     "cancel": "Cancel",
     "everyone": {
@@ -340,6 +334,59 @@
       "transfer": "Moved teams",
       "notRanked": "Not ranked",
       "tied": "Tied"
+    },
+    "team": {
+      "intro": "Suggestions come from how each manager rates compared with the company. Decide once per manager: check whether their team delivered, then correct the scores or keep them. People who moved teams are decided one by one.",
+      "title": "{name}'s team",
+      "ratesLow": "Rates {gap} below the company average ({org})",
+      "ratesHigh": "Rates {gap} above the company average ({org})",
+      "state": {
+        "open": "{n, plural, one {# to decide} other {# to decide}}",
+        "corrected": "Corrected",
+        "kept": "Scores kept",
+        "mixed": "Decided one by one"
+      },
+      "goalsDone": "Goals done",
+      "peers": "Peers' average",
+      "company": "Company {v}",
+      "read": {
+        "low": {
+          "fewer": "The team finished fewer goals than everyone else, so the low scores may be fair.",
+          "similar": "The team finished about as many goals as everyone else, so the low scores look like strictness.",
+          "more": "The team finished more goals than everyone else, so the low scores look like strictness."
+        },
+        "high": {
+          "fewer": "The team finished fewer goals than everyone else, so the high scores look generous.",
+          "similar": "The team finished about as many goals as everyone else, so the high scores look generous.",
+          "more": "The team finished more goals than everyone else, so the high scores may be earned."
+        },
+        "unclear": "Not enough goal data to tell. Check with the manager."
+      },
+      "peopleTitle": "{n, plural, one {Affects # person} other {Affects # people}}",
+      "ratingChange": "{from} → {to}",
+      "sameRating": "Same rating",
+      "ownScore": "Own score",
+      "legend": "{n, plural, one {Decide for this person} other {Decide for all #}}",
+      "correct": "Correct the scores",
+      "keep": "Keep {name}'s scores",
+      "reasonHint": {
+        "low": "e.g. Goals done match the company, so {name} is strict. Corrected.",
+        "high": "e.g. Goals done match the company, so {name} is generous. Corrected."
+      },
+      "save": "{n, plural, one {Save for # person} other {Save for # people}}",
+      "decided": {
+        "corrected": "Corrected:",
+        "kept": "Kept {name}'s scores:"
+      },
+      "change": "Change for the team",
+      "changeOne": "Change for this person",
+      "exceptionsTitle": "{n, plural, one {Moved teams: decide one by one} other {Moved teams: decide # one by one}}",
+      "exceptionsHint": "They had two managers this year, so the team decision doesn't fit them.",
+      "moved": "Now with {now}, before with {before}",
+      "othersTitle": "Other decisions ({n})",
+      "needReason": "Write a short reason (at least 5 characters)",
+      "doneCorrected": "{n, plural, one {Corrected # score.} other {Corrected # scores.}}",
+      "doneKept": "{n, plural, one {Kept # score.} other {Kept # scores.}}"
     }
   },
   "common": {

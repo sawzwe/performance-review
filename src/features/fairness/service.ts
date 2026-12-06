@@ -5,6 +5,7 @@ import { computeFairness, type EngineOutput } from "./engine";
 import type { Cycle, Participant } from "@/features/cycles/repo";
 import { getCurrentCycle, listParticipants } from "@/features/cycles/repo";
 import { explainEmployee, explainReviewer } from "./explain";
+import { groupDecisions, ratingChange, teamRead } from "./team";
 import { listGoals, type Goal } from "@/features/goals/repo";
 import { listAdjustments, listReviews, type ReviewWithScores } from "@/features/reviews/repo";
 import { isActive, listPeople, type Person } from "@/features/people/repo";
@@ -17,6 +18,7 @@ export type CycleFairness = {
   goals: Goal[];
   managerReviews: ReviewWithScores[];
   selfReviews: ReviewWithScores[];
+  peerReviews: ReviewWithScores[];
 };
 
 /** Loads everything for one cycle (as the signed-in HR user) and runs the pure engine on it. */
@@ -30,6 +32,7 @@ export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<
   ]);
   const managerReviews = reviews.filter((r) => r.kind === "manager");
   const selfReviews = reviews.filter((r) => r.kind === "self");
+  const peerReviews = reviews.filter((r) => r.kind === "peer" && r.status === "submitted");
 
   const engine = computeFairness(
     { goalWeight: Number(cycle.goal_weight), competencyWeight: Number(cycle.competency_weight ?? 1 - Number(cycle.goal_weight)) },
@@ -59,7 +62,7 @@ export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<
       minChange: 0.1,
     },
   );
-  return { cycle, engine, people, participants, goals, managerReviews, selfReviews };
+  return { cycle, engine, people, participants, goals, managerReviews, selfReviews, peerReviews };
 }
 
 /** Per-reviewer progress, used for the "who is late" list. */
@@ -108,6 +111,8 @@ export async function loadFairnessBoard(db: DbClient) {
       person: person(e.employeeId)!,
       reviewer: person(p.reviewer_id),
       previousReviewer: person(p.secondary_reviewer_id),
+      /** The rating word this decision changes, if any (Good → Great). */
+      change: ratingChange(e.rawScore, e.suggestedScore),
       why: explainEmployee(e, { goalWeight: Number(cycle.goal_weight), reviewers: [{ stats: stats.get(p.reviewer_id ?? ""), name: person(p.reviewer_id)?.name ?? "–" }, ...(transfer && !transfer.previousMissing ? [{ stats: stats.get(p.secondary_reviewer_id!), name: person(p.secondary_reviewer_id)?.name ?? "–" }] : [])], transfer }),
     };
   });
@@ -122,7 +127,52 @@ export async function loadFairnessBoard(db: DbClient) {
     .sort((a, b) => Math.abs(b.bias) - Math.abs(a.bias));
 
   const byId = new Map(employees.map((e) => [e.employeeId, e]));
+
+  // Decide per manager: one card per flagged manager, with the one fact HR needs to tell
+  // "strict manager" from "weaker team": goals done and peers' view, which the manager
+  // didn't score themself.
+  const flagged = new Set(reviewers.filter((r) => r.flags.includes("lenient") || r.flags.includes("harsh")).map((r) => r.reviewerId));
+  const grouped = groupDecisions(
+    employees.map((e) => ({ employeeId: e.employeeId, reviewerId: participantOf.get(e.employeeId)?.reviewer_id ?? null, secondaryReviewerId: participantOf.get(e.employeeId)?.secondary_reviewer_id ?? null, inPlay: e.needsDecision || !!e.decision })),
+    flagged,
+  );
+  const peerAvg = new Map<string, number[]>();
+  for (const r of f.peerReviews) {
+    if (!r.scores.length) continue;
+    const list = peerAvg.get(r.employee_id) ?? [];
+    list.push(r.scores.reduce((a, s) => a + s.score, 0) / r.scores.length);
+    peerAvg.set(r.employee_id, list);
+  }
+  const scored = employees.filter((e) => e.rawScore !== null);
+  const goalsOf = (list: typeof employees) => ({ done: list.reduce((a, e) => a + e.evidence.goalsDone, 0), total: list.reduce((a, e) => a + e.evidence.goalsTotal, 0) });
+  const peersOf = (list: typeof employees) => {
+    const avgs = list.flatMap((e) => { const xs = peerAvg.get(e.employeeId); return xs ? [xs.reduce((a, b) => a + b, 0) / xs.length] : []; });
+    return avgs.length ? Math.round((avgs.reduce((a, b) => a + b, 0) / avgs.length) * 100) / 100 : null;
+  };
+  const company = { goals: goalsOf(scored), peers: peersOf(scored) };
+  const teams = [...grouped.teams].map(([rid, g]) => {
+    const r = reviewers.find((x) => x.reviewerId === rid)!;
+    const team = scored.filter((e) => participantOf.get(e.employeeId)?.reviewer_id === rid);
+    const followers = g.followers.map((id) => byId.get(id)!);
+    const kinds = new Set(followers.map((e) => e.decision?.decision ?? "none"));
+    const state = !followers.length ? "none" : kinds.size > 1 ? "mixed" : kinds.has("accept_suggested") ? "corrected" : kinds.has("keep_raw") ? "kept" : kinds.has("override") ? "mixed" : "open";
+    return {
+      reviewer: r,
+      followers,
+      exceptions: g.exceptions.map((id) => byId.get(id)!),
+      state: state as "none" | "open" | "corrected" | "kept" | "mixed",
+      reason: state === "corrected" || state === "kept" ? followers[0].decision!.reason : null,
+      pending: followers.filter((e) => e.needsDecision).length + g.exceptions.filter((id) => byId.get(id)!.needsDecision).length,
+      goals: { team: goalsOf(team), company: company.goals },
+      peers: { team: peersOf(team), company: company.peers },
+      read: teamRead(r.bias, goalsOf(team), company.goals),
+    };
+  });
+  teams.sort((a, b) => b.pending - a.pending || Math.abs(b.reviewer.bias) - Math.abs(a.reviewer.bias));
+
   return {
+    teams,
+    others: grouped.others.map((id) => byId.get(id)!),
     cycle,
     locked: cycle.status === "published",
     orgMean: f.engine.orgMean,

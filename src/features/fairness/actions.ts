@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/shared/supabase/server";
 import { requireRole } from "@/shared/auth/session";
 import { fd, runAction } from "@/shared/action";
@@ -41,22 +42,30 @@ export async function decideAction(_: ActionResult, form: FormData): Promise<Act
   });
 }
 
-/** Accept the suggestion for everyone rated by one reviewer, with one shared reason. */
-export async function acceptAllForReviewerAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+/**
+ * One decision for a flagged manager's team: use the suggested scores, or keep the
+ * manager's. Applies to everyone they reviewed alone. People who moved teams are decided
+ * one by one, and anyone HR gave their own score keeps it.
+ */
+export async function decideTeamAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   const user = await requireRole("hr");
+  const t = await getTranslations("fair.team");
   return runAction(async () => {
-    const v = z.object({ cycleId: z.uuid(), reviewerId: z.uuid(), reason: z.string().trim().min(5, "Write a short reason") }).parse(fd(form));
+    const v = z
+      .object({ cycleId: z.uuid(), reviewerId: z.uuid(), decision: z.enum(["accept_suggested", "keep_raw"]), reason: z.string().trim().min(5, t("needReason")) })
+      .parse(fd(form));
     const db = await createClient();
     const cycle = await getCycle(db, v.cycleId);
     if (!cycle || cycle.status === "published") throw new Error("This cycle can't be changed any more");
     const f = await computeCycleFairness(db, cycle);
-    const ids = f.participants.filter((p) => p.reviewer_id === v.reviewerId || p.secondary_reviewer_id === v.reviewerId).map((p) => p.employee_id);
-    const pending = f.engine.employees.filter((e) => ids.includes(e.employeeId) && e.needsDecision);
-    for (const e of pending) {
-      await upsertAdjustment(db, { cycle_id: v.cycleId, employee_id: e.employeeId, raw_score: e.rawScore!, suggested_score: e.suggestedScore!, final_score: e.suggestedScore!, decision: "accept_suggested", reason: v.reason, decided_by: user.employeeId });
+    const alone = new Set(f.participants.filter((p) => p.reviewer_id === v.reviewerId && !p.secondary_reviewer_id).map((p) => p.employee_id));
+    const targets = f.engine.employees.filter((e) => alone.has(e.employeeId) && e.rawScore !== null && e.suggestedScore !== null && (e.needsDecision || (e.decision && e.decision.decision !== "override")));
+    for (const e of targets) {
+      const final = v.decision === "accept_suggested" ? e.suggestedScore! : e.rawScore!;
+      await upsertAdjustment(db, { cycle_id: v.cycleId, employee_id: e.employeeId, raw_score: e.rawScore!, suggested_score: e.suggestedScore!, final_score: final, decision: v.decision, reason: v.reason, decided_by: user.employeeId });
     }
-    await audit(db, user.employeeId, "adjustment.bulk_accepted", "employee", v.reviewerId, { count: pending.length });
+    await audit(db, user.employeeId, "adjustment.team_decided", "employee", v.reviewerId, { decision: v.decision, count: targets.length });
     if (cycle.status === "calibrating") await snapshotCalibration(db, cycle);
-    return `Accepted ${pending.length} suggestions`;
+    return t(v.decision === "accept_suggested" ? "doneCorrected" : "doneKept", { n: targets.length });
   });
 }
