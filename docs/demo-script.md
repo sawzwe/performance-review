@@ -108,8 +108,8 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
 ### H8. Calibrate, lock, publish (step 3; the Part 2 requirement)
 - **Where:** Review cycle → Calibrate and publish.
 - **Steps:**
-  1. *Start calibration* is blocked while reviews are missing. Demo shortcut: *Complete missing reviews (demo)*.
-  2. Every manager sees the calibrated ratings across teams and **signs off**. Show it as Krit: My team → Calibrate. Demo shortcut: *Sign off for every manager (demo)*.
+  1. *Start calibration* is blocked while reviews are missing. Demo shortcut (grey box at the bottom): *Complete missing reviews*.
+  2. Every manager sees the calibrated ratings across teams and **signs off**. Show it as Krit: My team → Calibrate. Demo shortcut (grey box at the bottom): *Sign off for every manager*. *Lock calibration* stays greyed out until everyone has signed.
   3. *Lock calibration*: only when every manager signed off and no HR decision is pending. Locked ratings can't change.
   4. *Publish results*: each person sees only their own rating and reasons. Can't be undone.
 - **Say:** "No one sees their own result until calibration is locked and HR publishes, and that's enforced in the database, not just hidden in the screen."

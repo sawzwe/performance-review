@@ -1285,7 +1285,9 @@
         "pendingBody": "Decide them on the fairness board first; the shared view updates as you decide.",
         "button": "Lock calibration",
         "waiting": "Waiting for {n, plural, one {# manager} other {# managers}} to sign off.",
-        "reopen": "Reopen reviews"
+        "reopen": "Reopen reviews",
+        "reopenTitle": "Reopen reviews?",
+        "reopenBody": "Calibration stops and managers can edit their reviews again. Use it when someone finds a mistake. Sign-offs start over."
       },
       "publish": {
         "title": "Ratings are locked",
@@ -1294,7 +1296,9 @@
         "confirmTitle": "Publish results to {n} people?",
         "confirmBody": "Each person sees their own rating and the reasons, never anyone else's. This can't be undone.",
         "confirm": "Publish results",
-        "unlock": "Unlock calibration"
+        "unlock": "Unlock calibration",
+        "unlockTitle": "Unlock calibration?",
+        "unlockBody": "Ratings can change again and managers will need to sign off again."
       },
       "done": {
         "title": "Results are published",
@@ -1302,13 +1306,13 @@
       }
     },
     "demo": {
-      "fill": "Complete missing reviews (demo)",
-      "signAll": "Sign off for every manager (demo)",
+      "fill": "Complete missing reviews",
+      "signAll": "Sign off for every manager",
       "reset": "Reset demo data",
-      "resetHint": "Demo only: put the fictional company back to its starting story (open reviews, a manager who left, lenient and harsh managers).",
       "resetTitle": "Reset the demo data?",
       "resetBody": "Every change made in the demo is replaced with the starting story. Real companies don't have this button.",
-      "resetConfirm": "Reset demo data"
+      "resetConfirm": "Reset demo data",
+      "hint": "Demo only. Shortcuts that act for the other people in the story, and a reset back to the start."
     },
     "signedOn": "Signed {date}",
     "notSigned": "Not signed",
