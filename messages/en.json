@@ -402,7 +402,19 @@
       "tooFew": "Too few",
       "others": "Other changes",
       "othersHint": "Not tied to one manager",
-      "heading": "Rating gap vs company"
+      "heading": "Rating gap vs company",
+      "inLineTip": "Within 0.5 of the company average: no change suggested.",
+      "tooFewTip": "Under 4 people reviewed: the gap isn't reliable, so nothing is changed.",
+      "group": {
+        "toDecide": "To decide",
+        "decided": "Decided",
+        "noAction": "No action needed"
+      },
+      "groupTip": {
+        "toDecide": "Managers who rate more than 0.5 above or below the company average ({org}), with 4 or more people. Their team's scores need your decision.",
+        "decided": "Flagged managers whose team you've decided. You can change it until calibration is locked.",
+        "noAction": "In line: within 0.5 of the company average ({org}), so no change is suggested. Too few: under 4 people, so the gap isn't reliable and nothing is changed."
+      }
     },
     "detail": {
       "rates": {
@@ -426,6 +438,10 @@
       "change": "Change for this person",
       "ratingTipIntro": "The score becomes a word:",
       "ratingTipArrow": "An arrow means the decision changes the word. That is what affects pay and promotion."
+    },
+    "done": {
+      "title": "All score changes are decided",
+      "body": "This step is done. You can still change any decision until calibration is locked."
     }
   },
   "common": {

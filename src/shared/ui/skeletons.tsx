@@ -45,11 +45,12 @@ export function RowsSkeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3 rounded-lg px-3.5 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
           <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-          <div className="flex-1 space-y-2">
+          {/* min-w-0: the lines shrink with a narrow card instead of running past its edge. */}
+          <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className="h-3.5 w-40 max-w-[60%]" />
             <Skeleton className="h-3 w-64 max-w-[80%]" />
           </div>
-          <Skeleton className="h-8 w-28 rounded-[12px]" />
+          <Skeleton className="h-8 w-28 max-w-[25%] shrink-0 rounded-[12px]" />
         </div>
       ))}
     </div>

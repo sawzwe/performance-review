@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { Avatar, Badge, Card, cx, EmptyState, Explain, InfoTip, ListRow, Table, Tabs, Td, Th } from "@/shared/ui";
+import { Avatar, Badge, Card, EmptyState, Explain, InfoTip, ListRow, Notice, Skeleton, Table, Tabs, Td, Th } from "@/shared/ui";
 import { loadFairnessBoard, type FairnessBoard } from "@/features/fairness/service";
 import { loadLeadership } from "@/features/reviews/service";
 import { ratingFor } from "@/features/fairness/engine";
@@ -11,6 +11,7 @@ import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 import type { Line } from "@/features/fairness/explain";
 import { DecisionForm } from "@/features/fairness/components/DecisionForm";
 import { TeamDecision } from "@/features/fairness/components/TeamDecision";
+import { ManagerLink } from "@/features/fairness/components/ManagerLink";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
 import { CardSkeleton, LoadingRegion, TableSkeleton, TabsSkeleton } from "@/shared/ui/skeletons";
 
@@ -40,7 +41,7 @@ export default async function FairnessPage({ searchParams }: PageProps<"/hr/fair
       <Suspense fallback={<TabsSkeleton />}>
         <FairTabs tab={tab} />
       </Suspense>
-      <Suspense key={`${tab}:${m ?? ""}`} fallback={<TabFallback tab={tab} />}>
+      <Suspense key={tab} fallback={<TabFallback tab={tab} />}>
         <TabContent tab={tab} m={m} />
       </Suspense>
     </div>
@@ -191,48 +192,108 @@ async function Managers({ b, m }: { b: FairnessBoard; m: string | null }) {
   const t = await getTranslations("fair");
   if (!b.managers.length && !b.others.length) return <EmptyState title={t("decisions.emptyTitle")}>{t("decisions.empty")}</EmptyState>;
   const selected = m === "others" && b.others.length ? "others" : (b.managers.find((x) => x.reviewer.reviewerId === m) ?? b.managers[0]);
-  // Short on the right so names fit: a count to decide, a tick when decided, or a quiet word.
+  const selectedKey = selected === "others" ? "others" : selected.reviewer.reviewerId;
+
+  // Right side of each row, short so names fit; the group heading says what it means.
   const pill = (n: number) => <span aria-label={t("list.toDecide", { n })} title={t("list.toDecide", { n })} className="num inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-warning-soft px-2 text-[13px] font-black text-warning">{n}</span>;
   const tick = (
     <span role="img" aria-label={t("list.decided")} title={t("list.decided")} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success-soft text-success">
       <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </span>
   );
-  const status = (x: Mgr) =>
-    x.pending > 0 ? pill(x.pending)
-    : x.state === "corrected" || x.state === "kept" || x.state === "mixed" ? tick
-    : x.reviewer.flags.includes("small_team") ? <span className="t-small text-ink-3">{t("list.tooFew")}</span>
-    : <span className="t-small text-ink-3">{t("list.inLine")}</span>;
-  const row = (href: string, active: boolean, avatar: React.ReactNode, name: string, sub: React.ReactNode, right: React.ReactNode) => (
-    <li key={href}>
-      <Link href={href} scroll={false} aria-current={active ? "true" : undefined} className={cx("flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors", active ? "bg-brand-soft" : "hover:bg-sunken")}>
+  const quiet = (k: "inLine" | "tooFew") => <span className="t-small text-ink-3" title={t(`list.${k}Tip`)}>{t(`list.${k}`)}</span>;
+  const gap = (x: Mgr) => `${x.reviewer.bias > 0 ? "+" : x.reviewer.bias < 0 ? "−" : ""}${Math.abs(x.reviewer.bias).toFixed(2)}`;
+  const row = (key: string, href: string, avatar: React.ReactNode, name: string, sub: React.ReactNode, right: React.ReactNode) => (
+    <li key={key}>
+      <ManagerLink href={href} active={selectedKey === key}>
         {avatar}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-extrabold">{name}</span>
           <span className="t-small block truncate text-ink-3">{sub}</span>
         </span>
         <span className="shrink-0">{right}</span>
-      </Link>
+      </ManagerLink>
     </li>
   );
-  const gap = (x: Mgr) => `${x.reviewer.bias > 0 ? "+" : x.reviewer.bias < 0 ? "−" : ""}${Math.abs(x.reviewer.bias).toFixed(2)}`;
+  const mgrRow = (x: Mgr) =>
+    row(x.reviewer.reviewerId, `/hr/fairness?m=${x.reviewer.reviewerId}`, <Avatar name={x.reviewer.person.name} size={34} />, x.reviewer.person.name, t("list.gap", { gap: gap(x) }),
+      x.pending > 0 ? pill(x.pending) : x.flagged ? tick : quiet(x.reviewer.flags.includes("small_team") ? "tooFew" : "inLine"));
+  const othersPending = b.others.filter((e) => e.needsDecision).length;
+  const othersRow = b.others.length
+    ? row("others", "/hr/fairness?m=others", <span aria-hidden className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sunken font-black text-ink-3">+</span>, t("list.others"), t("list.othersHint"), othersPending ? pill(othersPending) : tick)
+    : null;
+  const groups = [
+    { key: "toDecide", items: b.managers.filter((x) => x.pending > 0), extra: othersPending ? othersRow : null },
+    { key: "decided", items: b.managers.filter((x) => x.flagged && x.pending === 0), extra: b.others.length && !othersPending ? othersRow : null },
+    { key: "noAction", items: b.managers.filter((x) => !x.flagged), extra: null },
+  ].filter((g) => g.items.length || g.extra);
+
+  // Everything decided: say so, and point at what comes next.
+  const allDone = b.pending.length === 0 && b.managers.some((x) => x.flagged);
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-      <nav aria-label={t("list.title")} className="rounded-xl bg-surface p-2 shadow-card lg:sticky lg:top-4">
-        <p className="t-small flex items-center gap-1.5 px-3 pt-2 pb-1 font-bold text-ink-2">
-          {t("list.heading")}
-          <InfoTip label={t("list.heading")}>{t("list.tip", { org: b.orgMean?.toFixed(2) ?? "–" })}</InfoTip>
-        </p>
-        <ul className="space-y-0.5">
-          {b.managers.map((x) =>
-            row(`/hr/fairness?m=${x.reviewer.reviewerId}`, selected !== "others" && selected.reviewer.reviewerId === x.reviewer.reviewerId, <Avatar name={x.reviewer.person.name} size={34} />, x.reviewer.person.name, t("list.gap", { gap: gap(x) }), status(x)),
-          )}
-          {b.others.length > 0 &&
-            row("/hr/fairness?m=others", selected === "others", <span aria-hidden className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sunken font-black text-ink-3">+</span>, t("list.others"), t("list.othersHint"),
-              b.others.some((e) => e.needsDecision) ? pill(b.others.filter((e) => e.needsDecision).length) : tick)}
-        </ul>
-      </nav>
-      <div className="min-w-0">{selected === "others" ? <Others b={b} /> : <ManagerDetail x={selected} b={b} />}</div>
+    <div className="space-y-5">
+      {/* Confirms this step is finished; the Next bar above already points at what's next. */}
+      {allDone && (
+        <Notice tone="success" title={t("done.title")}>
+          {t("done.body")}
+        </Notice>
+      )}
+      <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <nav aria-label={t("list.title")} className="space-y-3 rounded-xl bg-surface p-2 shadow-card lg:sticky lg:top-4">
+          {groups.map((g) => (
+            <div key={g.key}>
+              <p className="t-small flex items-center gap-1.5 px-3 pt-2 pb-1 font-bold text-ink-2">
+                {t(`list.group.${g.key}`)}
+                <InfoTip label={t(`list.group.${g.key}`)}>{t(`list.groupTip.${g.key}`, { org: b.orgMean?.toFixed(2) ?? "–" })}</InfoTip>
+              </p>
+              <ul className="space-y-0.5">
+                {g.items.map(mgrRow)}
+                {g.extra}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="min-w-0">
+          {/* Only the detail reloads when you pick another manager; the list stays. */}
+          <Suspense key={selectedKey} fallback={<DetailSkeleton />}>
+            {selected === "others" ? <Others b={b} /> : <ManagerDetail x={selected} b={b} />}
+          </Suspense>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Same shape as the manager detail: header, three facts, the people. */
+function DetailSkeleton() {
+  return (
+    <div aria-hidden className="space-y-6 rounded-xl bg-surface p-5 shadow-card sm:p-6">
+      <div className="flex items-center gap-4">
+        <Skeleton className="h-[52px] w-[52px] shrink-0 rounded-full" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <Skeleton className="h-5 w-48 max-w-[70%]" />
+          <Skeleton className="h-3.5 w-80 max-w-[90%]" />
+        </div>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="space-y-2 rounded-lg px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
+            <Skeleton className="h-3 w-24 max-w-[80%]" />
+            <Skeleton className="h-6 w-14" />
+            <Skeleton className="h-3 w-20 max-w-[70%]" />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-3">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3">
+            <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+            <Skeleton className="h-3.5 min-w-0 flex-1" />
+            <Skeleton className="h-3.5 w-20 shrink-0" />
+            <Skeleton className="h-6 w-24 shrink-0 rounded-full" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
