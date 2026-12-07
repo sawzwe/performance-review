@@ -135,7 +135,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.participantId} tabIndex={0} onClick={() => { navStart(); router.push(`/hr/people/${r.person.id}`); }} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) { navStart(); router.push(`/hr/people/${r.person.id}`); } }} className="cursor-pointer transition-colors hover:bg-sunken focus-visible:bg-sunken">
+              <tr key={r.participantId} tabIndex={0} onClick={(e) => { if ((e.target as HTMLElement).closest("button, a, input, select, textarea, label, dialog")) return; navStart(); router.push(`/hr/people/${r.person.id}`); }} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) { navStart(); router.push(`/hr/people/${r.person.id}`); } }} className="cursor-pointer transition-colors hover:bg-sunken focus-visible:bg-sunken">
                 <Td>
                   <span className="flex items-center gap-3">
                     <Avatar name={r.person.name} size={34} />
@@ -174,8 +174,9 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
                     <span className="text-ink-3">–</span>
                   )}
                 </Td>
-                <Td>
-                  <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                {/* The whole actions cell belongs to its buttons: a click near one never opens the profile. */}
+                <Td className="cursor-default" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center justify-end gap-1.5">
                     {r.needsReviewer && (
                       <ActionDialog demo="assign-reviewer" trigger={t("assign.open")} title={t("assign.title", { name: r.person.name })} description={t("assign.hint")} action={assignReviewerAction} submitLabel={t("assign.submit")} cancelLabel={t("cancel")}>
                         <input type="hidden" name="participantId" value={r.participantId} />

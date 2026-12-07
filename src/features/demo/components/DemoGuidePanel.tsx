@@ -354,7 +354,8 @@ function Pointer({ selectors, stepOf, action, gotIt, onDismiss }: { selectors: s
         // Bring the button into view once, when the pointer first finds it.
         scrolled = true;
         const r = el.getBoundingClientRect();
-        if (r.top < 80 || r.bottom > window.innerHeight - 80) el.scrollIntoView({ block: "center", behavior: "smooth" });
+        // Fully into view, also sideways (a button at the end of a wide table can sit half hidden).
+        el.scrollIntoView({ block: r.top < 80 || r.bottom > window.innerHeight - 80 ? "center" : "nearest", inline: "nearest", behavior: "smooth" });
       }
       const r = el && !dialogOpen ? el.getBoundingClientRect() : null;
       setRect(r);
