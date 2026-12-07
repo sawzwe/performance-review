@@ -9,7 +9,6 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "seed:generate": "tsx scripts/generate-seed.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
