@@ -46,9 +46,9 @@ export function demoStep(s: DemoState, pending: number | null): GuideStep {
       return step(3, "startReviews", "E002", "/hr/reviews", ["start-reviews"]);
     case "reviewing":
       if (!s.tkSelf) return step(4, "selfReview", "E011", "/me", ["self-review", "submit-self", "peer-review", "upward"]);
-      if (!s.kritReviewedTk) return step(4, "managerReview", "E010", "/team", [`review-${s.tkId}`, "submit-review"]);
+      if (!s.kritReviewedTk) return step(4, "managerReview", "E010", "/team", [`review-${s.tkId}`, `submit-review-${s.tkId}`]);
       if (s.missing > 0) return step(5, "fillReviews", "E002", "/hr/reviews", ["demo-reviews"]);
-      if (pending === null || pending > 0) return step(6, "fairness", "E002", "/hr/fairness", ["team-decision"]);
+      if (pending === null || pending > 0) return step(6, "fairness", "E002", "/hr/fairness", ["team-decision", "manager-pending"]);
       return step(7, "startCalibration", "E002", "/hr/calibration", ["start-calibration"]);
     case "calibrating":
       if (!s.kritSigned) return step(7, "signOff", "E010", "/team/calibration", ["sign-off"]);

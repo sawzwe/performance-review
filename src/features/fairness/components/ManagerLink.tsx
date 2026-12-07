@@ -11,9 +11,9 @@ function PendingHighlight() {
 }
 
 /** A row in the managers list: picks that manager without scrolling the page. */
-export function ManagerLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
+export function ManagerLink({ href, active, children, demo }: { href: string; active: boolean; children: ReactNode; demo?: string }) {
   return (
-    <Link href={href} scroll={false} aria-current={active ? "true" : undefined} className={cx("relative isolate flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors", active ? "bg-brand-soft" : "hover:bg-sunken")}>
+    <Link href={href} scroll={false} data-demo={demo} aria-current={active ? "true" : undefined} className={cx("relative isolate flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors", active ? "bg-brand-soft" : "hover:bg-sunken")}>
       <PendingHighlight />
       {children}
     </Link>

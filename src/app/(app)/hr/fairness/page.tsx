@@ -204,9 +204,9 @@ async function Managers({ b, m }: { b: FairnessBoard; m: string | null }) {
   );
   const quiet = (k: "inLine" | "tooFew") => <span className="t-small text-ink-3" title={t(`list.${k}Tip`)}>{t(`list.${k}`)}</span>;
   const gap = (x: Mgr) => `${x.reviewer.bias > 0 ? "+" : x.reviewer.bias < 0 ? "−" : ""}${Math.abs(x.reviewer.bias).toFixed(2)}`;
-  const row = (key: string, href: string, avatar: React.ReactNode, name: string, sub: React.ReactNode, right: React.ReactNode) => (
+  const row = (key: string, href: string, avatar: React.ReactNode, name: string, sub: React.ReactNode, right: React.ReactNode, demo?: string) => (
     <li key={key}>
-      <ManagerLink href={href} active={selectedKey === key}>
+      <ManagerLink href={href} active={selectedKey === key} demo={demo}>
         {avatar}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-extrabold">{name}</span>
@@ -218,7 +218,9 @@ async function Managers({ b, m }: { b: FairnessBoard; m: string | null }) {
   );
   const mgrRow = (x: Mgr) =>
     row(x.reviewer.reviewerId, `/hr/fairness?m=${x.reviewer.reviewerId}`, <Avatar name={x.reviewer.person.name} size={34} />, x.reviewer.person.name, t("list.gap", { gap: gap(x) }),
-      x.pending > 0 ? pill(x.pending) : x.flagged ? tick : quiet(x.reviewer.flags.includes("small_team") ? "tooFew" : "inLine"));
+      x.pending > 0 ? pill(x.pending) : x.flagged ? tick : quiet(x.reviewer.flags.includes("small_team") ? "tooFew" : "inLine"),
+      // The demo guide points here when the open manager is already decided.
+      x.pending > 0 && selectedKey !== x.reviewer.reviewerId ? "manager-pending" : undefined);
   const othersPending = b.others.filter((e) => e.needsDecision).length;
   const othersRow = b.others.length
     ? row("others", "/hr/fairness?m=others", <span aria-hidden className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sunken font-black text-ink-3">+</span>, t("list.others"), t("list.othersHint"), othersPending ? pill(othersPending) : tick)

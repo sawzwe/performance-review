@@ -18,9 +18,9 @@ describe("demo guide", () => {
   it("reviews: self first, then Krit, then the demo fill, then fairness", () => {
     const r = { status: "reviewing" as const };
     expect(at(r)).toMatchObject({ n: 4, who: "E011", key: "selfReview" });
-    expect(at({ ...r, tkSelf: true })).toMatchObject({ who: "E010", targets: ["review-tk", "submit-review"] });
+    expect(at({ ...r, tkSelf: true })).toMatchObject({ who: "E010", targets: ["review-tk", "submit-review-tk"] });
     expect(at({ ...r, tkSelf: true, kritReviewedTk: true }).key).toBe("fillReviews");
-    expect(at({ ...r, tkSelf: true, kritReviewedTk: true, missing: 0 }, 3)).toMatchObject({ n: 6, key: "fairness" });
+    expect(at({ ...r, tkSelf: true, kritReviewedTk: true, missing: 0 }, 3)).toMatchObject({ n: 6, key: "fairness", targets: ["team-decision", "manager-pending"] });
     expect(at({ ...r, tkSelf: true, kritReviewedTk: true, missing: 0 }, null).key).toBe("fairness"); // not HR: can't tell, HR's turn
     expect(at({ ...r, tkSelf: true, kritReviewedTk: true, missing: 0 }, 0)).toMatchObject({ n: 7, key: "startCalibration" });
   });

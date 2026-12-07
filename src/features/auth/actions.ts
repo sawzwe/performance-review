@@ -49,5 +49,8 @@ export async function switchPersonaAction(form: FormData) {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
   const { error } = await supabase.auth.signInWithPassword({ email: persona.email, password: DEMO_PASSWORD });
-  redirect(error ? "/login" : homeForRole(persona.role));
+  // The demo guide sends the page the next step happens on. Only same-site paths are allowed.
+  const next = String(form.get("next") ?? "");
+  const safe = next.startsWith("/") && !next.startsWith("//") ? next : null;
+  redirect(error ? "/login" : (safe ?? homeForRole(persona.role)));
 }

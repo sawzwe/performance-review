@@ -1639,69 +1639,112 @@
     "step": {
       "startCycle": {
         "title": "Start a review cycle",
-        "body": "Nattaya (HR) starts the year: press Start a review cycle, check the dates, then Create cycle."
+        "body": "Nattaya (HR) starts the year: press Start a review cycle, check the dates, then Create cycle.",
+        "scene": "A new year of reviews starts with HR. Nattaya sets the dates and the rules everyone is scored by, so every team plays by the same rules.",
+        "action": "Press Start a review cycle, check the dates, then Create cycle"
       },
       "openGoals": {
         "title": "Open goal setting",
-        "body": "Nattaya opens the cycle so people can set goals. Press Open goal setting and confirm."
+        "body": "Nattaya opens the cycle so people can set goals. Press Open goal setting and confirm.",
+        "scene": "The cycle exists but nobody can use it yet. Opening goal setting lets every employee propose goals for the year.",
+        "action": "Press Open goal setting, then confirm"
       },
       "addGoal": {
         "title": "Thanakorn proposes a goal",
-        "body": "On My performance, press Add goal. Any goal will do, for example \"Launch the new onboarding flow\"."
+        "body": "On My performance, press Add goal. Fill in the goal and how success is measured, for example \"Launch the new onboarding flow\" and \"Live for all new hires by June\".",
+        "scene": "Thanakorn is a senior engineer on Krit's team. Before the year's work starts, he writes down what he'll deliver, so his review later is about what was agreed, not anyone's memory.",
+        "action": "Press Add goal and write one goal"
       },
       "agreeGoal": {
         "title": "Krit agrees the goal",
-        "body": "On My team, press Agree on Thanakorn's goal. A goal only counts once the manager agrees it."
+        "body": "On My team, press Agree on Thanakorn's goal. A goal only counts once the manager agrees it.",
+        "scene": "Krit leads Engineering. A goal only counts once the manager agrees it, so nobody is judged on something they never signed up for.",
+        "action": "Press Agree on Thanakorn's goal"
       },
       "fillGoals": {
         "title": "Fill in everyone else's goals",
-        "body": "You won't play the other 7 people. Press Demo: add goals for everyone else."
+        "body": "You won't play the other 7 people. Press Demo: add goals for everyone else.",
+        "scene": "The other 7 people would set their own goals too. You're not playing them, so the demo fills in their goals and a year of one-to-ones.",
+        "action": "Press Demo: add goals for everyone else"
       },
       "startReviews": {
         "title": "Start reviews",
-        "body": "The year's work is done. Press Start reviews and confirm: self, peer, upward and manager reviews open."
+        "body": "The year's work is done. Press Start reviews and confirm: self, peer, upward and manager reviews open.",
+        "scene": "Fast-forward to November: the year's work is done. HR opens reviews for everyone at once.",
+        "action": "Press Start reviews, then confirm"
       },
       "selfReview": {
         "title": "Thanakorn reviews his year",
-        "body": "Press Start on the next-step card and answer the questions, then Send to my manager. Optional: a peer review, and Review your manager."
+        "body": "Press Start on the next-step card and answer the questions, then Send to my manager. Optional: a peer review, and Review your manager.",
+        "scene": "Reviews are open. Thanakorn looks back on his year first: how each goal went and how he works. His manager will see this next to his own scores.",
+        "action": "Press Start, answer each question, then Send to my manager"
       },
       "managerReview": {
         "title": "Krit reviews Thanakorn",
-        "body": "On My team, press Start review next to Thanakorn. Score each item 1 to 5, pick his potential, then Submit review."
+        "body": "On My team, press Start review next to Thanakorn. Score each item 1 to 5, pick his potential, then Submit review.",
+        "scene": "Thanakorn has sent his self review. Now Krit scores the year. Only the manager's review makes the score; self and peer scores sit next to it for comparison.",
+        "action": "Open Thanakorn's review, score each item, then Submit review"
       },
       "fillReviews": {
         "title": "Fill in everyone else's reviews",
-        "body": "On Review cycle, press Demo: fill in everyone else's reviews. What you wrote stays."
+        "body": "On Review cycle, press Demo: fill in everyone else's reviews. What you wrote stays.",
+        "scene": "Thanakorn and Krit are done. Everyone else's reviews still need writing, and you won't play them. Krit's filled-in scores come out a little low and Anan's a little high, which is what the next step is for.",
+        "action": "Press Demo: fill in everyone else's reviews"
       },
       "fairness": {
         "title": "Make it fair",
-        "body": "Fairness check: open each manager on the left. Krit rates low, Anan high. Pick Correct the scores (or Keep), write a reason, and save."
+        "body": "Fairness check: open each manager on the left. Krit rates low, Anan high. Pick Correct the scores (or Keep), write a reason, and save.",
+        "scene": "All reviews are in. Krit rates lower than the company and Anan higher, so the same work gets different scores. HR checks the facts the managers didn't score, then decides once for each team.",
+        "action": "Pick Correct the scores (or Keep), write a reason, then Save"
       },
       "startCalibration": {
         "title": "Start calibration",
-        "body": "On Calibrate and publish, press Start calibration and confirm. Managers now compare ratings across teams."
+        "body": "On Calibrate and publish, press Start calibration and confirm. Managers now compare ratings across teams.",
+        "scene": "Every score change is decided. Before anyone sees a result, all managers look at the ratings across teams together.",
+        "action": "Press Start calibration, then confirm"
       },
       "signOff": {
         "title": "Krit signs off",
-        "body": "On Calibrate (under My team), press Sign off and confirm: he agrees the ratings are fair across teams."
+        "body": "On Calibrate (under My team), press Sign off and confirm: he agrees the ratings are fair across teams.",
+        "scene": "Calibration is open. Krit compares ratings across teams and agrees the standard is the same.",
+        "action": "Press Sign off, then confirm"
       },
       "signOthers": {
         "title": "Sign off for the other manager",
-        "body": "You won't play Anan. Press Demo: sign off for all managers."
+        "body": "You won't play Anan. Press Demo: sign off for all managers.",
+        "scene": "Krit has signed off. Anan, the Sales manager, would sign off too; you're not playing him, so the demo does it.",
+        "action": "Press Demo: sign off for all managers"
       },
       "lock": {
         "title": "Lock the ratings",
-        "body": "Every manager has signed off. Press Lock calibration and confirm: ratings become final."
+        "body": "Every manager has signed off. Press Lock calibration and confirm: ratings become final.",
+        "scene": "Every manager has signed off. Locking makes every rating final. Employees still see nothing until HR publishes.",
+        "action": "Press Lock calibration, then confirm"
       },
       "publish": {
         "title": "Publish results",
-        "body": "Press Publish results and confirm. Each person now sees their own result."
+        "body": "Press Publish results and confirm. Each person now sees their own result.",
+        "scene": "The ratings are final. Publishing shows each person their own result and the reasons, never anyone else's.",
+        "action": "Press Publish results, then confirm"
       },
       "results": {
         "title": "See the results",
-        "body": "Look at it as each person: Thanakorn's result, how Krit's team sees him, and Nattaya's dashboard. To start again: Calibrate and publish, Reset demo data."
+        "body": "Look at it as each person: Thanakorn's result, how Krit's team sees him, and Nattaya's dashboard. To start again: Calibrate and publish, Reset demo data.",
+        "scene": "The year is done. Look at it from each side: Thanakorn's result, how Krit's team sees him, and Nattaya's dashboard.",
+        "action": "Switch person below to see each view"
       }
     },
-    "youGo": "That's you. Go to the page first:"
+    "youGo": "That's you. Go to the page first:",
+    "who": {
+      "E002": "Nattaya Srisuk, Head of People (HR)",
+      "E010": "Krit Wongsakul, Engineering Manager",
+      "E011": "Thanakorn Jaidee, Senior Frontend Engineer on Krit's team"
+    },
+    "welcome": "Welcome to Ridge. Ridge Co. is a sample company of 11 people: Nattaya in HR, and two teams of four, Engineering under Krit and Sales under Anan. You'll run one year of reviews in 8 steps, playing Nattaya, Krit and Thanakorn.",
+    "letsGo": "Show me",
+    "gotIt": "Got it, hide this tip",
+    "replay": "Replay the story",
+    "youAre": "You are",
+    "whatToDo": "What to do"
   }
 }

@@ -9,22 +9,45 @@ A working prototype of a Performance Management feature, built for the Gofive **
 - **Fairness:** the app spots managers who rate higher or lower than the company, checks that against facts the manager didn't score (goals done, peers' view), and HR decides once per manager, with a reason.
 - **Calibration:** every manager signs off on the ratings across teams; nobody sees a result until HR locks and publishes.
 
-> Sample data is fictional ("Lotus Ridge Co."). Not affiliated with or endorsed by Gofive.
+> Sample data is fictional ("Ridge Co."). Not affiliated with anyone.
 
 ## Where to start
 
 Sign in with **Use demo account**. You are **Nattaya, HR**. Password for every account: `Demo@2026`.
 
-Then follow the **Demo guide**, the dark panel at the bottom right of every page. It always shows:
+The app then walks you through the story itself, in three layers:
 
-- **which step** you're on (1 to 8, the same steps as the [guide below](#guide-one-review-cycle-step-by-step));
-- **who** does it, with a *Switch to …* button if that's not you;
-- **where**, with *Take me there*;
-- **which button** to press: it blinks on the page.
+- **Scene cards.** When it's a new person's turn, or a big stage starts (fairness, calibration, publishing), a card says who you are now (for example "Krit Wongsakul, Engineering Manager"), what has happened so far, and what to do. Press *Show me*.
+- **A pointer.** A blue speech bubble with an arrow sits next to the exact button to press, and the button blinks.
+- **The guide panel**, bottom right on every page: which of the 8 steps you're on, who does it next (*Switch to Krit* signs you in as him and opens the page his step is on) and *Take me there*. *Hide* folds it away; *Replay the story* shows the scene cards again.
 
 You only play three people: **Nattaya** (HR), **Krit** (manager) and **Thanakorn** (employee). Buttons starting with **Demo:** fill in the other people, so one person can run the whole year in about 15 minutes.
 
 The big steps (open goal setting, start reviews, start calibration, sign off, lock, publish) ask you to confirm and say what will change, because each one moves the whole company on.
+
+## What's in the app
+
+**HR (Nattaya)**
+- Review cycles: create one with dates and scoring rules, then move it through goal setting, reviews, calibration and publishing.
+- Collect reviews: who is waiting and why; remind, extend a deadline, assign a reviewer, close without a review, and choose who is ranked. Participation and heatmap views.
+- Fairness check, per manager: how far they rate from the company, the facts they didn't score (goals done, peers, their own reports' view), and one decision for the team with a reason.
+- Calibrate and publish: manager sign-offs, lock, publish; reopen or unlock if something is wrong.
+- Dashboard: 9-box (performance × potential), rating spread, check-in mood, everyone with their reason.
+- People: directory and profiles with growth across years, scores compared (manager, self, peers), what stands out and what to learn, and how a manager's team sees them.
+
+**Managers (Krit)**
+- Agree goals or send them back with a note; log one-to-ones; remind people about their self review.
+- Write reviews next to the evidence (goals, the person's self review, peers' average) and rate potential.
+- Calibrate: compare ratings across teams and sign off. After results: how their team sees them (upward averages).
+
+**Employees (Thanakorn)**
+- One next step at a time; goals; one-to-ones with mood and blockers.
+- Self review, peer reviews and an anonymous review of their manager.
+- Their result with reasons and learning suggestions, and a way to ask HR to explain. Never a ranking against colleagues.
+
+**Everywhere**: English and Thai, works on a phone, an (i) next to every number, and row-level security in the database so each person only sees what they're allowed to.
+
+**Demo only**: story mode, *View as*, the *Demo:* shortcuts and *Reset demo data*.
 
 ## The big picture
 
@@ -319,7 +342,7 @@ npm run dev                  # http://localhost:3000
 
 ### Database
 
-Run the files in `supabase/migrations/` in order (0001 to 0024) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and use *Reset demo data* to load the sample company.
+Run the files in `supabase/migrations/` in order (0001 to 0026) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and use *Reset demo data* to load the sample company.
 
 ## Checks
 

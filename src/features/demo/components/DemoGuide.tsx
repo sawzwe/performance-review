@@ -23,10 +23,17 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
 
   return (
     <DemoGuidePanel
+      stepKey={step.key}
       n={step.n}
       total={8}
-      title={t(`step.${step.key}.title`)}
-      body={t(`step.${step.key}.body`)}
+      texts={{
+        title: t(`step.${step.key}.title`),
+        body: t(`step.${step.key}.body`),
+        scene: t(`step.${step.key}.scene`),
+        action: t(`step.${step.key}.action`),
+        whoLine: step.who ? t(`who.${step.who}`) : "",
+        welcome: step.key === "startCycle" ? t("welcome") : null,
+      }}
       who={step.who ? { code: step.who, name: name(step.who), isMe: me === step.who } : null}
       href={step.href}
       targets={step.targets}
@@ -41,6 +48,11 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
         hide: t("hide"),
         show: t("show"),
         cast: t("cast"),
+        letsGo: t("letsGo"),
+        gotIt: t("gotIt"),
+        replay: t("replay"),
+        youAre: t("youAre"),
+        whatToDo: t("whatToDo"),
       }}
     />
   );

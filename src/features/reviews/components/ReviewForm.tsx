@@ -139,7 +139,7 @@ export function ReviewForm({ data, locale }: { data: ReviewFormData; locale: str
           <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-end gap-2 rounded-xl bg-surface/95 p-3 shadow-pop backdrop-blur">
             <p className="t-small mr-auto text-ink-3">{t("rule")}</p>
             <SubmitButton variant="secondary" name="intent" value="save">{t("saveDraft")}</SubmitButton>
-            <SubmitButton name="intent" value="submit" demo="submit-review">{t("submit")}</SubmitButton>
+            <SubmitButton name="intent" value="submit" demo={`submit-review-${data.person.id}`}>{t("submit")}</SubmitButton>
           </div>
         )}
       </form>
