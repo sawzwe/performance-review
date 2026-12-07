@@ -3,7 +3,8 @@
     "product": "Performance Review",
     "company": "Ridge",
     "signOut": "Sign out",
-    "prototype": "Prototype for the Gofive empeo Product Engineer exam. All people and data are fictional."
+    "prototype": "Prototype for the Gofive empeo Product Engineer exam. All people and data are fictional.",
+    "resetDemo": "Reset demo"
   },
   "login": {
     "title": "Sign in",
@@ -1313,7 +1314,7 @@
     "demo": {
       "reset": "Reset demo data",
       "resetTitle": "Reset the demo data?",
-      "resetBody": "Every change made in the demo is replaced with the starting story. Real companies don't have this button.",
+      "resetBody": "Everything done so far is cleared and the story starts again from step 1, as Hannah. Real companies don't have this button.",
       "resetConfirm": "Reset demo data",
       "hint": "Demo only: put the fictional company back to its starting story.",
       "signAllShort": "Demo: sign off for all managers",
@@ -1662,10 +1663,10 @@
         "action": "Press Agree on Tom's goal"
       },
       "fillGoals": {
-        "title": "Fill in everyone else's goals",
-        "scene": "The demo plays the other 7 people.",
-        "body": "Press Demo: add goals for everyone else.",
-        "action": "Press Demo: add goals for everyone else"
+        "title": "Skip: the other 7 set goals",
+        "scene": "",
+        "body": "You won't play the other 7 people. Skip ahead: they set goals, the year passes, and you're back as Hannah.",
+        "action": ""
       },
       "startReviews": {
         "title": "Start reviews",
@@ -1686,10 +1687,10 @@
         "action": "Open Tom's review, score, then Submit review"
       },
       "fillReviews": {
-        "title": "Fill in everyone else's reviews",
-        "scene": "The demo writes the rest. Daniel scores low, Sarah high.",
-        "body": "Press Demo: fill in everyone else's reviews.",
-        "action": "Press Demo: fill in everyone else's reviews"
+        "title": "Skip: everyone else's reviews",
+        "scene": "",
+        "body": "Skip ahead: the other reviews are written (Daniel scores low, Sarah high) and you're back as Hannah.",
+        "action": ""
       },
       "fairness": {
         "title": "Make it fair",
@@ -1710,10 +1711,10 @@
         "action": "Press Sign off, then confirm"
       },
       "signOthers": {
-        "title": "Sign off for Sarah",
-        "scene": "The demo signs off for the Sales manager.",
-        "body": "Press Demo: sign off for all managers.",
-        "action": "Press Demo: sign off for all managers"
+        "title": "Skip: Sarah signs off",
+        "scene": "",
+        "body": "Skip ahead: Sarah, the Sales manager, signs off too, and you're back as Hannah.",
+        "action": ""
       },
       "lock": {
         "title": "Lock the ratings",
@@ -1730,8 +1731,8 @@
       "results": {
         "title": "See the results",
         "scene": "The year is done.",
-        "body": "Switch person to see each view. Reset demo data starts over.",
-        "action": "Switch person to see each view"
+        "body": "See it as each person. Reset demo (left menu) starts over.",
+        "action": ""
       }
     },
     "who": {
@@ -1739,10 +1740,12 @@
       "E010": "Daniel Moore, Engineering Manager",
       "E011": "Tom Baker, Engineer on Daniel's team"
     },
-    "welcome": "Welcome to Ridge Co. You'll run one year of reviews in 8 steps.",
+    "welcome": "Welcome to Ridge Co. You'll run one year of reviews, one person at a time.",
     "letsGo": "Show me",
     "gotIt": "Got it, hide this tip",
     "replay": "Replay the story",
-    "youAre": "You are"
+    "youAre": "You are",
+    "skip": "Skip ahead",
+    "switchPerson": "Switch person"
   }
 }

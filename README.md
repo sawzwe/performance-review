@@ -20,8 +20,10 @@ The app then walks you through the story itself, in three layers:
 - **Scene cards.** When it's a new person's turn, or a big stage starts (fairness, calibration, publishing), a card says who you are now (for example "Daniel Moore, Engineering Manager"), what has happened so far, and what to do. Press *Show me*.
 - **A pointer.** A blue speech bubble with an arrow sits next to the exact button to press, and the button blinks.
 - **The guide pill**, top right on every page: the step you're on and the one thing to do next (*Switch to Daniel* signs you in as him and opens his page, *Take me there*, or *Your turn*). Hover it for details, *Replay the story* or *Hide guide*.
+- **Skip ahead.** When the next thing is other people's work (the other 7 people's goals, their reviews, Sarah's sign-off), the pill offers *Skip ahead* instead of making you play them. It does their part and hands you back to Hannah.
+- **Reset demo**, in the left menu above *View as*: clears everything and starts the story again from step 1, from any page and as anyone.
 
-You only play three people: **Hannah** (HR), **Daniel** (manager) and **Tom** (employee). Buttons starting with **Demo:** fill in the other people, so one person can run the whole year in about 15 minutes.
+You only play three people: **Hannah** (HR), **Daniel** (manager) and **Tom** (employee). *Skip ahead* does everyone else's part, so one person can run the whole year in about 15 minutes. The guide counts 13 small steps, one person at a time; the chapters below group them.
 
 The big steps (open goal setting, start reviews, start calibration, sign off, lock, publish) ask you to confirm and say what will change, because each one moves the whole company on.
 
@@ -47,7 +49,7 @@ The big steps (open goal setting, start reviews, start calibration, sign off, lo
 
 **Everywhere**: English and Thai, works on a phone, an (i) next to every number, and row-level security in the database so each person only sees what they're allowed to.
 
-**Demo only**: story mode, *View as*, the *Demo:* shortcuts and *Reset demo data*.
+**Demo only**: story mode with *Skip ahead*, *View as*, the *Demo:* shortcuts on HR pages and *Reset demo*.
 
 ## The big picture
 
@@ -185,7 +187,7 @@ flowchart LR
 
 - **Who:** Hannah
 - **Where:** Review cycle
-- **Do:** *Demo: add goals for everyone else* (goals and one-to-ones for the 7 people you're not playing) → *Start reviews* → confirm.
+- **Do:** *Skip ahead* in the guide (goals and one-to-ones for the 7 people you're not playing; same as *Demo: add goals for everyone else*) → *Start reviews* → confirm.
 - **Notice:** each person gets up to 3 teammates as peer reviewers, picked automatically.
 
 ```mermaid
@@ -221,7 +223,7 @@ flowchart TB
 
 - **Who:** Hannah
 - **Where:** Review cycle → step 1, *Collect reviews*
-- **Do:** look at who is still waiting, then *Demo: fill in everyone else's reviews*.
+- **Do:** look at who is still waiting, then *Skip ahead* in the guide (same as *Demo: fill in everyone else's reviews*).
 - **Notice:** for anyone still waiting, HR can remind, extend the deadline, assign a reviewer, or close without a review. *Ranking* lets HR review someone without ranking them, or leave them out, always with a reason.
 
 ```mermaid
@@ -261,7 +263,7 @@ flowchart TB
 
 - **Who:** Hannah, and the managers
 - **Where:** Review cycle → step 3, *Calibrate and publish*. Daniel: *My team* → *Calibrate*.
-- **Do:** *Start calibration* → as Daniel, *Sign off* → as Hannah, *Demo: sign off for all managers* (for Sarah) → *Lock calibration* → *Publish results*. Each of these asks you to confirm first.
+- **Do:** *Start calibration* → as Daniel, *Sign off* → *Skip ahead* (Sarah signs off) → *Lock calibration* → *Publish results*. Each of these asks you to confirm first.
 - **Notice:** nobody sees their own result until calibration is locked and HR publishes. This is checked in the database, not just hidden on screen.
 
 ```mermaid
@@ -291,7 +293,7 @@ flowchart LR
   P --> H["HR dashboard: 9-box (performance × potential),<br/>high and low performers, rating spread,<br/>profiles with growth across years"]:::hr
 ```
 
-To start over: Review cycle → step 3 → *Reset demo data* (bottom of the page).
+To start over: *Reset demo* in the left menu.
 
 ## Edge cases: how the app handles them
 
@@ -342,7 +344,7 @@ npm run dev                  # http://localhost:3000
 
 ### Database
 
-Run the files in `supabase/migrations/` in order (0001 to 0027) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and use *Reset demo data* to load the sample company.
+Run the files in `supabase/migrations/` in order (0001 to 0027) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and press *Reset demo* (left menu) to load the sample company.
 
 ## Checks
 

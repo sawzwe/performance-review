@@ -3,7 +3,7 @@ import { createClient } from "@/shared/supabase/server";
 import type { CurrentUser } from "@/shared/auth/session";
 import { PERSONAS } from "@/features/auth/demo";
 import { getPendingDecisions } from "@/features/cycles/progress.service";
-import { demoStep, type DemoState } from "../guide";
+import { demoStep, TOTAL, type DemoState } from "../guide";
 import { DemoGuidePanel } from "./DemoGuidePanel";
 
 /**
@@ -23,9 +23,10 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
 
   return (
     <DemoGuidePanel
+      key={step.key}
       stepKey={step.key}
       n={step.n}
-      total={8}
+      total={TOTAL}
       texts={{
         title: t(`step.${step.key}.title`),
         body: t(`step.${step.key}.body`),
@@ -37,10 +38,11 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
       who={step.who ? { code: step.who, name: name(step.who), isMe: me === step.who } : null}
       href={step.href}
       targets={step.targets}
-      people={step.who ? [] : (["E011", "E010", "E002"] as const).map((c) => ({ code: c, name: name(c), isMe: me === c }))}
+      skip={step.skip}
+      people={step.who || step.skip ? [] : (["E011", "E010", "E002"] as const).map((c) => ({ code: c, name: name(c), isMe: me === c }))}
       labels={{
         guide: t("label"),
-        stepOf: t("stepOf", { n: step.n, total: 8 }),
+        stepOf: t("stepOf", { n: step.n, total: TOTAL }),
         you: t("you"),
         switchTo: t("switchTo", { name: step.who ? name(step.who) : "" }),
         goThere: t("goThere"),
@@ -51,6 +53,8 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
         gotIt: t("gotIt"),
         replay: t("replay"),
         youAre: t("youAre"),
+        skip: t("skip"),
+        switchPerson: t("switchPerson"),
       }}
     />
   );

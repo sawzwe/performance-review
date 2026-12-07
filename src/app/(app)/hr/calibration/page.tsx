@@ -7,7 +7,7 @@ import { ActionDialog, Button, buttonClass, EmptyState, Notice } from "@/shared/
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { computeCycleFairness } from "@/features/fairness/service";
-import { resetDemoAction, demoFillAction, demoSignOffAllAction, lockCalibrationAction, publishResultsAction, reopenReviewsAction, startCalibrationAction, unlockCalibrationAction } from "@/features/cycles/actions";
+import { demoFillAction, demoSignOffAllAction, lockCalibrationAction, publishResultsAction, reopenReviewsAction, startCalibrationAction, unlockCalibrationAction } from "@/features/cycles/actions";
 import { AlignmentTable, RatingsTable, SignOffList } from "@/features/cycles/components/CalibrationParts";
 import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
@@ -143,18 +143,6 @@ export default async function HrCalibrationPage() {
         status === "reviewing" && <EmptyState title={t("noSnapshotTitle")}>{t("noSnapshot")}</EmptyState>
       )}
 
-      {env.demoMode && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
-          <p className="t-small max-w-[60ch] text-ink-2">{t("demo.hint")}</p>
-          <div className="flex flex-wrap items-center gap-2">
-          {/* Shortcuts that act for other people, so one person can run the whole demo. */}
-          {/* Closes itself when the reset is done; the page refreshes with the starting story. */}
-          <ActionDialog trigger={t("demo.reset")} triggerVariant="secondary" title={t("demo.resetTitle")} action={resetDemoAction} submitLabel={t("demo.resetConfirm")} submitVariant="danger" cancelLabel={t("cancel")}>
-            <p className="t-body">{t("demo.resetBody")}</p>
-          </ActionDialog>
-          </div>
-        </section>
-      )}
     </div>
   );
 }

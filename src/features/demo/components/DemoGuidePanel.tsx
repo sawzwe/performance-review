@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, useFormStatus } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Avatar, buttonClass, cx } from "@/shared/ui";
 import { switchPersonaAction } from "@/features/auth/actions";
+import { demoSkipAction } from "../actions";
+import { clearStory, GUIDE_EVENT } from "../storage";
+import type { Skip } from "../guide";
 
 type Person = { code: string; name: string; isMe: boolean };
 
@@ -13,7 +16,7 @@ type Person = { code: string; name: string; isMe: boolean };
 
 /** Steps that always open with a scene card, even when the same person carries on. */
 const CHAPTERS = new Set(["fairness", "startCalibration", "publish"]);
-const EVENT = "demoGuide";
+const EVENT = GUIDE_EVENT;
 const subscribe = (cb: () => void) => {
   window.addEventListener(EVENT, cb);
   window.addEventListener("storage", cb);
@@ -37,16 +40,6 @@ const write = (key: string, value: string | null) => {
   window.dispatchEvent(new Event(EVENT));
 };
 const useStored = (key: string) => useSyncExternalStore(subscribe, () => read(key), () => null);
-
-/** Replay: forget every scene and tip seen, so the story starts again. */
-const replay = () => {
-  try {
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith("demoScene:") || k.startsWith("demoTip:") || k === "demoLastWho")
-      .forEach((k) => localStorage.removeItem(k));
-  } catch {}
-  write("demoGuide", "open");
-};
 
 /* ---------- the panel, the scene card and the pointer ---------- */
 
@@ -75,6 +68,7 @@ export function DemoGuidePanel({
   href,
   targets,
   people,
+  skip,
   labels,
 }: {
   stepKey: string;
@@ -85,13 +79,15 @@ export function DemoGuidePanel({
   href: string;
   targets: string[];
   people: Person[];
-  labels: { guide: string; stepOf: string; you: string; switchTo: string; goThere: string; hide: string; show: string; more: string; letsGo: string; gotIt: string; replay: string; youAre: string };
+  /** The next thing is other people's work: offer "Skip ahead". */
+  skip?: Skip;
+  labels: { guide: string; stepOf: string; you: string; switchTo: string; goThere: string; hide: string; show: string; more: string; letsGo: string; gotIt: string; replay: string; youAre: string; skip: string; switchPerson: string };
 }) {
   const pathname = usePathname();
   const open = useStored("demoGuide") !== "closed";
   const sceneSeen = useStored(`demoScene:${stepKey}`) === "1";
   const tipDismissed = useStored(`demoTip:${stepKey}`) === "1";
-  const mine = !who || who.isMe;
+  const mine = !skip && (!who || who.isMe);
   const here = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   const selector = targets.map((t) => `[data-demo="${t}"]`).join(",");
   // A scene card opens a new chapter: when the story moves to a different person, or a big
@@ -99,10 +95,12 @@ export function DemoGuidePanel({
   const lastWho = useStored("demoLastWho");
   const showScene = open && !!who && who.isMe && !sceneSeen && (lastWho !== who.code || CHAPTERS.has(stepKey));
   const pointerOn = open && mine && here && !showScene && !tipDismissed && !!selector;
-  // The details open on hover (or a tap on the arrow, for touch screens).
+  // The details open on hover (or a tap on the arrow, for touch screens). A skip and the
+  // results start open, since what they do needs a sentence.
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const expanded = hover || pinned;
+  const startsOpen = !!skip || (!who && !skip);
+  const expanded = hover || (startsOpen ? !pinned : pinned);
 
   const switchForm = (p: Person, label: string, primary?: boolean, next?: string, block?: boolean) => (
     <form key={p.code} action={switchPersonaAction}>
@@ -113,15 +111,24 @@ export function DemoGuidePanel({
   );
 
   // The one thing to do next, right in the pill: switch person, go to the page, or press the button.
-  const cta = who && !who.isMe ? (
+  const cta = skip ? (
+    <form action={demoSkipAction}>
+      <input type="hidden" name="kind" value={skip} />
+      <SkipButton label={labels.skip} />
+    </form>
+  ) : !who ? (
+    <button type="button" onClick={() => setPinned((v) => !v)} className={cx(buttonClass({ variant: "primary", size: "sm" }), "rounded-full")}>
+      {labels.switchPerson}
+    </button>
+  ) : who && !who.isMe ? (
     switchForm(who, labels.switchTo, true, href)
-  ) : mine && !here ? (
+  ) : !here ? (
     <Link href={href} className={cx(buttonClass({ variant: "primary", size: "sm" }), "rounded-full")}>
       {labels.goThere}
     </Link>
-  ) : who ? (
+  ) : (
     <span className="rounded-full bg-brand/20 px-3 py-1.5 text-[13px] font-extrabold whitespace-nowrap text-brand">{labels.you}</span>
-  ) : null;
+  );
 
   return (
     <>
@@ -181,9 +188,9 @@ export function DemoGuidePanel({
               <div className="absolute top-full right-0 w-[min(calc(100vw-1.5rem),340px)] pt-2">
                 <div className="rounded-xl bg-ink p-4 text-white shadow-pop">
                   <p className="text-[15px] leading-relaxed text-white/90">{texts.body}</p>
-                  {!who && <div className="mt-3 grid grid-cols-3 gap-1.5">{people.map((p) => switchForm(p, p.name, !p.isMe, undefined, true))}</div>}
+                  {!who && !skip && <div className="mt-3 grid grid-cols-3 gap-1.5">{people.map((p) => switchForm(p, p.name, !p.isMe, undefined, true))}</div>}
                   <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/15 pt-3">
-                    <button type="button" onClick={replay} className="t-small font-bold text-white/70 underline underline-offset-2 hover:text-white">
+                    <button type="button" onClick={clearStory} className="t-small font-bold text-white/70 underline underline-offset-2 hover:text-white">
                       {labels.replay}
                     </button>
                     <button type="button" onClick={() => write("demoGuide", "closed")} className="t-small font-bold text-white/70 hover:text-white">
@@ -202,6 +209,16 @@ export function DemoGuidePanel({
         )}
       </aside>
     </>
+  );
+}
+
+/** Skipping runs other people's work and signs you in as HR, so it shows it's busy. */
+function SkipButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button disabled={pending} className={cx(buttonClass({ variant: "primary", size: "sm" }), "rounded-full")}>
+      {pending ? "…" : label}
+    </button>
   );
 }
 

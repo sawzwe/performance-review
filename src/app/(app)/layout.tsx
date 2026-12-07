@@ -8,6 +8,7 @@ import { PERSONAS } from "@/features/auth/demo";
 import { ViewAsMenu } from "@/features/auth/components/ViewAsMenu";
 import { getCycleProgress, cycleHref } from "@/features/cycles/progress.service";
 import { DemoGuide } from "@/features/demo/components/DemoGuide";
+import { DemoResetButton } from "@/features/demo/components/DemoResetButton";
 
 /**
  * App shell: a floating sidebar with the Performance module (the only one in this
@@ -74,6 +75,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </nav>
         {/* Who is signed in, and the controls that belong to them. */}
         <div className="mt-auto space-y-3 border-t-2 border-line pt-4">
+          {/* Demo only: start the story again, from any page and as anyone. */}
+          {env.demoMode && (
+            <DemoResetButton
+              labels={{ trigger: t("app.resetDemo"), title: t("calib.demo.resetTitle"), body: t("calib.demo.resetBody"), confirm: t("calib.demo.resetConfirm"), cancel: t("calib.cancel") }}
+            />
+          )}
           {viewAs && <ViewAsMenu {...viewAs} placement="up" block />}
           <div className="flex items-center gap-3 px-1">
             <Avatar name={user.fullName} size={40} />
