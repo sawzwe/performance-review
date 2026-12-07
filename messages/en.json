@@ -1306,13 +1306,13 @@
       }
     },
     "demo": {
-      "fill": "Complete missing reviews",
-      "signAll": "Sign off for every manager",
       "reset": "Reset demo data",
       "resetTitle": "Reset the demo data?",
       "resetBody": "Every change made in the demo is replaced with the starting story. Real companies don't have this button.",
       "resetConfirm": "Reset demo data",
-      "hint": "Demo only. Shortcuts that act for the other people in the story, and a reset back to the start."
+      "hint": "Demo only: put the fictional company back to its starting story.",
+      "signAllShort": "Demo: sign off for all managers",
+      "fillShort": "Demo: complete missing reviews"
     },
     "signedOn": "Signed {date}",
     "notSigned": "Not signed",

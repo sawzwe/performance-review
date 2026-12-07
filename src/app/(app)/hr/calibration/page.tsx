@@ -45,7 +45,12 @@ export default async function HrCalibrationPage() {
                 {t("next.start.blockedBody")}
               </Notice>
             ) : null}
-            <ActionForm action={startCalibrationAction} className="space-y-3">{hidden}<SubmitButton disabled={missing > 0}>{t("next.start.button")}</SubmitButton></ActionForm>
+            <div className="flex flex-wrap items-center gap-2">
+              <ActionForm action={startCalibrationAction}>{hidden}<SubmitButton disabled={missing > 0}>{t("next.start.button")}</SubmitButton></ActionForm>
+              {env.demoMode && missing > 0 && (
+                <ActionForm action={demoFillAction}>{hidden}<SubmitButton variant="soft" size="sm">{t("demo.fillShort")}</SubmitButton></ActionForm>
+              )}
+            </div>
           </div>
         )}
 
@@ -66,6 +71,10 @@ export default async function HrCalibrationPage() {
               <div className="flex flex-col gap-2 lg:w-64">
                 <ActionForm action={lockCalibrationAction} className="space-y-3">{hidden}<SubmitButton block disabled={!allSigned || pending > 0}>{t("next.lock.button")}</SubmitButton></ActionForm>
                 {!allSigned && <p className="t-small text-ink-3">{t("next.lock.waiting", { n: c.managers.length - c.signedCount })}</p>}
+                {/* Demo: one person plays every manager, so sign off for all of them here. */}
+                {env.demoMode && !allSigned && (
+                  <ActionForm action={demoSignOffAllAction}>{hidden}<SubmitButton variant="soft" size="sm" block>{t("demo.signAllShort")}</SubmitButton></ActionForm>
+                )}
                 {/* Rare way back, kept quiet: a manager found a mistake in a review. */}
                 <ActionDialog trigger={t("next.lock.reopen")} triggerVariant="ghost" title={t("next.lock.reopenTitle")} description={t("next.lock.reopenBody")} action={reopenReviewsAction} submitLabel={t("next.lock.reopen")} cancelLabel={t("cancel")}>
                   {hidden}
@@ -126,12 +135,6 @@ export default async function HrCalibrationPage() {
           <p className="t-small max-w-[60ch] text-ink-2">{t("demo.hint")}</p>
           <div className="flex flex-wrap items-center gap-2">
           {/* Shortcuts that act for other people, so one person can run the whole demo. */}
-          {status === "reviewing" && missing > 0 && (
-            <ActionForm action={demoFillAction}>{hidden}<SubmitButton variant="soft" size="sm">{t("demo.fill")}</SubmitButton></ActionForm>
-          )}
-          {status === "calibrating" && !allSigned && (
-            <ActionForm action={demoSignOffAllAction}>{hidden}<SubmitButton variant="soft" size="sm">{t("demo.signAll")}</SubmitButton></ActionForm>
-          )}
           {/* Closes itself when the reset is done; the page refreshes with the starting story. */}
           <ActionDialog trigger={t("demo.reset")} triggerVariant="secondary" title={t("demo.resetTitle")} action={resetDemoAction} submitLabel={t("demo.resetConfirm")} submitVariant="danger" cancelLabel={t("cancel")}>
             <p className="t-body">{t("demo.resetBody")}</p>
