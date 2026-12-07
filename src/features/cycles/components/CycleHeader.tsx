@@ -44,8 +44,9 @@ export async function CycleHeader(
   } else {
     next = nextForManager({ status, myLeft: p.myLeft, iSigned: p.iSigned, goalsToAgree: p.goalsToAgree });
     steps = [
-      { key: "write", label: t("mgr.write"), href: "/team", done: p.myLeft === 0,
-        meta: p.myLeft > 0 ? t("meta.left", { n: p.myLeft }) : t("meta.allSubmitted") },
+      // Before reviews open, step 1 is about agreeing goals.
+      { key: "write", label: t(after(["draft", "active"]) ? "mgr.goals" : "mgr.write"), href: "/team", done: !after(["draft", "active"]) && p.myLeft === 0,
+        meta: after(["draft", "active"]) ? (p.goalsToAgree > 0 ? t("meta.goalsToAgree", { n: p.goalsToAgree }) : t("meta.reviewsLater")) : p.myLeft > 0 ? t("meta.left", { n: p.myLeft }) : t("meta.allSubmitted") },
       { key: "calibrate", label: t("mgr.calibrate"), href: "/team/calibration", done: p.iSigned || after(["locked", "published"]),
         meta: status === "calibrating" ? t(p.iSigned ? "meta.signedOff" : "meta.signNeeded")
           : after(["locked", "published"]) ? t("meta.done")

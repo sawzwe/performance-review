@@ -13,7 +13,7 @@
     "submit": "Sign in",
     "restricted": "Access is restricted to Ridge employees. If you don't have an account, contact the People team.",
     "demoTitle": "Demo access",
-    "demoBody": "Use this HR account to explore the prototype. Once inside, use View as to see a manager's or an employee's side.",
+    "demoBody": "Sign in as Nattaya (HR) to try it with sample data: 11 people, with Krit's Engineering team and Anan's Sales team of four each. Inside, use View as to see a manager's or an employee's side.",
     "useDemo": "Use demo account",
     "invalid": "Email or password is incorrect.",
     "invalidEmail": "Enter a valid email address.",
@@ -61,7 +61,8 @@
     "mgr": {
       "write": "Write reviews",
       "calibrate": "Calibrate",
-      "results": "Results out"
+      "results": "Results out",
+      "goals": "Goals"
     },
     "meta": {
       "missing": "{n, plural, one {# review missing} other {# reviews missing}}",
@@ -81,7 +82,9 @@
       "afterPublish": "When HR publishes",
       "notStarted": "Opens when reviews start",
       "afterDecisions": "Starts when decisions are made",
-      "ready": "Ready to start"
+      "ready": "Ready to start",
+      "goalsToAgree": "{n, plural, one {# goal to agree} other {# goals to agree}}",
+      "reviewsLater": "Reviews open later"
     },
     "own": {
       "title": "{n, plural, one {You review # person yourself} other {You review # people yourself}}",
@@ -178,7 +181,9 @@
           "button": "Open"
         }
       }
-    }
+    },
+    "demoFillHint": "Demo only. Write the reviews you want to show yourself first (for example Thanakorn's self review and Krit's review of him), then fill in everyone else's: self, peer, upward and manager reviews. Anything already written stays.",
+    "demoFill": "Demo: fill in everyone else's reviews"
   },
   "rating": {
     "1": "Poor",
@@ -196,10 +201,10 @@
     "heading": "See the app as someone else",
     "hint": "Demo only. Each person shows a different part of the story.",
     "note": {
-      "E002": "Runs the review cycle",
-      "E010": "Engineering manager, reviews Thanakorn and Chanin",
-      "E011": "On Krit's team, self review done",
-      "E015": "On Krit's team, self review not done yet"
+      "E002": "HR: starts and runs the review cycle",
+      "E010": "Engineering manager, rates a little strictly",
+      "E011": "Senior engineer on Krit's team",
+      "E015": "Engineer on Krit's team"
     }
   },
   "notFound": {
@@ -1312,7 +1317,7 @@
       "resetConfirm": "Reset demo data",
       "hint": "Demo only: put the fictional company back to its starting story.",
       "signAllShort": "Demo: sign off for all managers",
-      "fillShort": "Demo: complete missing reviews"
+      "fillShort": "Demo: fill in everyone else's reviews"
     },
     "signedOn": "Signed {date}",
     "notSigned": "Not signed",
@@ -1365,9 +1370,10 @@
       "signed": "Signed off.",
       "withdrawn": "Sign-off withdrawn.",
       "demoOnly": "Only available in the demo.",
-      "filled": "{n, plural, one {# review} other {# reviews}} completed for the demo.",
+      "filled": "{n, plural, one {# review} other {# reviews}} filled in for the demo.",
       "signedAll": "{n, plural, one {# manager} other {# managers}} signed off for the demo.",
-      "reset": "Demo data reset to the starting story."
+      "reset": "Demo data reset to the starting story.",
+      "goalsFilled": "{n, plural, =0 {Everyone already has goals.} one {Goals and one-to-ones added for # person.} other {Goals and one-to-ones added for # people.}}"
     }
   },
   "result": {
@@ -1498,7 +1504,8 @@
       "body": "{people} people in the cycle: {agreed} goals agreed, {proposed} waiting for a manager. When the year's work is done, start reviews: self, peer, upward and manager reviews open, and peers are picked automatically.",
       "button": "Start reviews"
     },
-    "noReviewer": "{n, plural, one {# person has no reviewer. Assign one on their row before starting reviews.} other {# people have no reviewer. Assign one on their rows before starting reviews.}}"
+    "noReviewer": "{n, plural, one {# person has no reviewer. Assign one on their row before starting reviews.} other {# people have no reviewer. Assign one on their rows before starting reviews.}}",
+    "demoGoals": "Demo: add goals for everyone else"
   },
   "newCycle": {
     "back": "Review cycle",
@@ -1589,5 +1596,12 @@
         "short": "Openness"
       }
     }
+  },
+  "noCycleYet": {
+    "hrTitle": "No review cycle yet",
+    "hrBody": "This is a sample company of 11 people: you (Nattaya, HR), Krit's Engineering team and Anan's Sales team, four people each. Start the first review cycle to begin.",
+    "start": "Start a review cycle",
+    "title": "No review cycle yet",
+    "body": "HR hasn't started a review cycle yet. Your goals and reviews will show here once it starts."
   }
 }

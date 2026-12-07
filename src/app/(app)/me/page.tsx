@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
 import { inDays, today } from "@/shared/format";
-import { EmptyState } from "@/shared/ui";
 import { loadMyHome } from "@/features/people/service";
 import { journey } from "@/features/goals/journey";
 import { monthStrip } from "@/features/check-ins/cadence";
@@ -16,6 +15,7 @@ import { PeerReviews } from "@/features/me/components/PeerReviews";
 import { loadLatestLeadership, loadMyPeerReviews, loadMyUpward } from "@/features/reviews/service";
 import { UpwardCard } from "@/features/me/components/UpwardCard";
 import { LeadershipCard } from "@/features/people/components/LeadershipCard";
+import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 /**
  * My performance (everyone): where I am in the year and the one thing to do next,
@@ -26,7 +26,7 @@ export default async function MyPerformancePage() {
   const t = await getTranslations("me");
   const db = await createClient();
   const [h, peers, upward] = await Promise.all([loadMyHome(db, user.employeeId), loadMyPeerReviews(db, user.employeeId), loadMyUpward(db, user.employeeId)]);
-  if (!h.cycle) return <EmptyState title={t("noCycle")} />;
+  if (!h.cycle) return <NoCycleYet hr={false} />;
   // Managers see how their team rated them once results are out (averages only, latest
   // published cycle). Employees with no reports are skipped.
   const leadership = user.role !== "employee" ? await loadLatestLeadership(db, user.employeeId) : null;

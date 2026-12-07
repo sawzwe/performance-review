@@ -14,6 +14,7 @@ import { TeamDecision } from "@/features/fairness/components/TeamDecision";
 import { ManagerLink } from "@/features/fairness/components/ManagerLink";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
 import { CardSkeleton, LoadingRegion, TableSkeleton, TabsSkeleton } from "@/shared/ui/skeletons";
+import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 const TABS = ["managers", "everyone", "curve"] as const;
 type Tab = (typeof TABS)[number];
@@ -51,7 +52,7 @@ export default async function FairnessPage({ searchParams }: PageProps<"/hr/fair
 async function FairTabs({ tab }: { tab: Tab }) {
   const t = await getTranslations("fair");
   const b = await getBoard();
-  if (!b) return <EmptyState title={t("noCycle")} />;
+  if (!b) return <NoCycleYet hr />;
   return (
     <Tabs
       label={t("tabsLabel")}

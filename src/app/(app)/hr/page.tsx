@@ -3,7 +3,7 @@ import { cache, Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { buttonClass, EmptyState, InfoTip, Notice } from "@/shared/ui";
+import { buttonClass, InfoTip, Notice } from "@/shared/ui";
 import { loadHrDashboard } from "@/features/dashboard/service";
 import { getCycleProgress, getPendingDecisions } from "@/features/cycles/progress.service";
 import { nextForHr } from "@/features/cycles/next";
@@ -15,6 +15,7 @@ import { MoodTrend } from "@/features/dashboard/components/MoodTrend";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
 import { UrlSelect } from "@/features/dashboard/components/UrlSelect";
 import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkeleton";
+import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 const getDashboard = cache(async (dept: string | null) => loadHrDashboard(await createClient(), { department: dept }));
 
@@ -40,7 +41,7 @@ export default async function HrDashboardPage({ searchParams }: PageProps<"/hr">
 async function Dashboard({ f, viewerId }: { f: Filters; viewerId: string }) {
   const t = await getTranslations("dash");
   const [d, p, pending] = await Promise.all([getDashboard(f.dept), getCycleProgress(viewerId), getPendingDecisions()]);
-  if (!d) return <EmptyState title={t("noCycle")} />;
+  if (!d) return <NoCycleYet hr />;
 
   // Every link keeps the other filters.
   const link = (patch: Partial<Record<"box" | "person", string | null>>) => {

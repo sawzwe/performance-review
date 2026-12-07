@@ -167,13 +167,15 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
   ]);
   const person = people.get(opts.employeeId);
   const part = participants.find((p) => p.employee_id === opts.employeeId);
-  if (!person || !part) return null;
+  // A peer can't read a teammate's participant row (row-level security), and doesn't need
+  // it: peer access is checked against peer_assignments below.
+  if (!person || (!part && opts.kind !== "peer")) return null;
   // Peers: only the people assigned to review this person (RLS shows you only your own pairs).
   const isPeer =
     opts.kind === "peer" &&
     (await db.from("peer_assignments").select("peer_id").eq("cycle_id", cycle.id).eq("employee_id", opts.employeeId).eq("peer_id", opts.viewerId).maybeSingle()).data !== null;
   const allowed =
-    opts.kind === "self" ? opts.employeeId === opts.viewerId : opts.kind === "peer" ? isPeer : part.reviewer_id === opts.viewerId || part.secondary_reviewer_id === opts.viewerId;
+    opts.kind === "self" ? opts.employeeId === opts.viewerId : opts.kind === "peer" ? isPeer : !!part && (part.reviewer_id === opts.viewerId || part.secondary_reviewer_id === opts.viewerId);
   if (!allowed) return null;
 
   const mine = reviews.find((r) => r.kind === opts.kind && r.reviewer_id === opts.viewerId) ?? null;
@@ -213,8 +215,8 @@ export async function loadReviewForm(db: DbClient, opts: { employeeId: string; v
     person: { id: person.id, name: person.fullName, title: person.title, department: person.department },
     kind: opts.kind,
     status: (mine?.status ?? null) as "draft" | "submitted" | null,
-    editable: cycle.status === "reviewing" && mine?.status !== "submitted" && !part.excluded,
-    deadline: part.deadline_override ?? cycle.review_deadline,
+    editable: cycle.status === "reviewing" && mine?.status !== "submitted" && !part?.excluded,
+    deadline: part?.deadline_override ?? cycle.review_deadline,
     overall: mine?.overall_comment ?? "",
     mine: Object.fromEntries(byItem(mine)),
     self: self ? Object.fromEntries(byItem(self)) : null,

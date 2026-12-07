@@ -75,6 +75,12 @@ export async function demoFill(db: DbClient, cycleId: string) {
   return data ?? 0;
 }
 
+export async function demoFillGoals(db: DbClient, cycleId: string) {
+  const { data, error } = await db.rpc("demo_fill_goals", { p_cycle: cycleId });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
 export async function demoSignOffAll(db: DbClient, cycleId: string) {
   const { data, error } = await db.rpc("demo_sign_off_all", { p_cycle: cycleId });
   if (error) throw new Error(error.message);

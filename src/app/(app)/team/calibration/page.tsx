@@ -8,12 +8,13 @@ import { loadCalibration } from "@/features/cycles/calibration.service";
 import { signOffAction, withdrawSignOffAction } from "@/features/cycles/actions";
 import { AlignmentTable, RatingsTable } from "@/features/cycles/components/CalibrationParts";
 import { CycleHeader } from "@/features/cycles/components/CycleHeader";
+import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 export default async function ManagerCalibrationPage() {
   const user = await requireRole("manager");
   const [t, locale] = await Promise.all([getTranslations("calib"), getLocale()]);
   const c = await loadCalibration(await createClient(), user.employeeId);
-  if (!c) return <EmptyState title={t("noCycle")} />;
+  if (!c) return <NoCycleYet hr={false} />;
   const open = ["calibrating", "locked", "published"].includes(c.cycle.status);
 
   return (

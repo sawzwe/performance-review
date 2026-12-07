@@ -21,7 +21,11 @@ export default async function NewCyclePage() {
   const lastEnd = cycles.reduce((m, c) => (c.period_end > m ? c.period_end : m), `${new Date().getUTCFullYear() - 1}-12-31`);
   const start = shift(lastEnd, 1);
   const end = `${Number(start.slice(0, 4))}-12-31`;
-  const reviewDeadline = `${end.slice(0, 4)}-11-28`;
+  // Late November by default; if that has already passed (a cycle for this year started
+  // late, as in the demo), give people two weeks from today instead.
+  const today = iso(new Date());
+  const lateNov = `${end.slice(0, 4)}-11-28`;
+  const reviewDeadline = lateNov > today ? lateNov : shift(today, 14) < end ? shift(today, 14) : end;
   return (
     <div className="fade-in mx-auto max-w-3xl space-y-5">
       <BackLink href="/hr/reviews">{t("back")}</BackLink>

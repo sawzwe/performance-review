@@ -13,6 +13,7 @@ import { GoalsToAgree } from "@/features/goals/components/GoalsToAgree";
 import { monthStrip } from "@/features/check-ins/cadence";
 import { MonthStrip } from "@/features/check-ins/components/OneToOnes";
 import { LogOneToOne } from "@/features/check-ins/components/LogOneToOne";
+import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 type Show = "all" | "review" | "self" | "done";
 const SHOWS: Show[] = ["all", "review", "self", "done"];
@@ -29,10 +30,12 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
   const [t, locale] = await Promise.all([getTranslations("team"), getLocale()]);
   const db = await createClient();
   const [q, toAgree] = await Promise.all([loadTeamQueue(db, user.employeeId), loadGoalsToAgree(db, user.employeeId)]);
-  if (!q) return <EmptyState title={t("noCycle")} />;
+  if (!q) return <NoCycleYet hr={false} />;
   const p = q.pattern;
   const now = today();
   const reviewing = q.cycle.status === "reviewing";
+  // Before reviews open (draft, goal setting), the page is about goals and one-to-ones only.
+  const started = !["draft", "active"].includes(q.cycle.status);
   const match = (r: (typeof q.rows)[number], s: Show) =>
     s === "all" ? true : s === "review" ? r.mine !== "submitted" : s === "self" ? !r.selfIn : r.mine === "submitted";
   const counts = Object.fromEntries(SHOWS.map((s) => [s, q.rows.filter((r) => match(r, s)).length])) as Record<Show, number>;
@@ -60,8 +63,9 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
         <EmptyState title={t("emptyTitle")}>{t("empty")}</EmptyState>
       ) : (
         <>
-        {/* Filters (with counts) and, while reviews are open, one tap to remind everyone who's behind. */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Filters (with counts) and, while reviews are open, one tap to remind everyone who's behind.
+            Before reviews open there's nothing to filter by yet. */}
+        {started && <div className="flex flex-wrap items-center gap-2">
           <nav aria-label={t("filter.label")} className="flex flex-wrap gap-1.5">
             {SHOWS.map((s) => (
               <Link
@@ -84,7 +88,7 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
               <RemindSelfReview cycleId={q.cycle.id} employeeIds={selfMissing.map((r) => r.person.id)} label={t("remind.all", { n: selfMissing.length })} variant="secondary" />
             </div>
           )}
-        </div>
+        </div>}
 
         {rows.length === 0 ? (
           <p className="t-body rounded-xl bg-surface p-6 text-center text-ink-3 shadow-card">{t(`filter.empty.${show}`)}</p>
@@ -99,19 +103,21 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
               <div className="min-w-0 flex-1">
                 <p className="t-h3 truncate">{r.person.name}</p>
                 <p className="t-small truncate text-ink-3">{r.person.title}</p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {started && <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <Badge tone={r.mine === "submitted" ? "success" : r.mine === "draft" ? "warning" : "neutral"} dot>{t(`mine.${r.mine ?? "none"}`)}</Badge>
                   <Badge tone={r.selfIn ? "info" : "neutral"}>{t(r.selfIn ? "selfIn" : "selfNotIn")}</Badge>
                   {r.previousManager && <Badge tone="info">{t("previous", { months: r.months })}</Badge>}
                   {r.overdueDays > 0 ? <Badge tone="danger">{t("overdue", { days: r.overdueDays })}</Badge> : r.mine !== "submitted" && <Badge>{t("due", { date: fmtDate(r.deadline, locale) })}</Badge>}
-                </div>
+                </div>}
               </div>
               {/* Phone: actions on their own row so the name isn't squeezed. */}
               <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
                 {reviewing && !r.selfIn && (remindedToday(r.remindedAt) ? <Badge tone="success">{t("remind.done")}</Badge> : <RemindSelfReview cycleId={q.cycle.id} employeeIds={[r.person.id]} label={t("remind.one")} />)}
-                <PendingLink href={`/team/${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
-                  {t(r.mine === "submitted" ? "view" : r.mine === "draft" ? "continue" : "start")}
-                </PendingLink>
+                {started && (
+                  <PendingLink href={`/team/${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
+                    {t(r.mine === "submitted" ? "view" : r.mine === "draft" ? "continue" : "start")}
+                  </PendingLink>
+                )}
               </div>
               <div className="flex w-full items-center gap-3 border-t-2 border-line pt-3">
                 <div className="min-w-0 flex-1">

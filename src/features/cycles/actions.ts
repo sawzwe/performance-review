@@ -276,6 +276,18 @@ export async function demoFillAction(_: ActionResult, form: FormData): Promise<A
   });
 }
 
+/** Demo only: goals and one-to-ones for everyone who has none yet (goal setting). */
+export async function demoFillGoalsAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireRole("hr");
+  const t = await getTranslations("calib.msg");
+  return runAction(async () => {
+    if (!env.demoMode) throw new Error(t("demoOnly"));
+    const { cycleId } = cycleIdOnly.parse(fd(form));
+    const n = await calibration.demoFillGoals(await createClient(), cycleId);
+    return t("goalsFilled", { n });
+  });
+}
+
 /** Demo only: sign off calibration for every manager who hasn't. */
 export async function demoSignOffAllAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   await requireRole("hr");

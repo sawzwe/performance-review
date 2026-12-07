@@ -10,13 +10,14 @@ import { computeCycleFairness } from "@/features/fairness/service";
 import { resetDemoAction, demoFillAction, demoSignOffAllAction, lockCalibrationAction, publishResultsAction, reopenReviewsAction, startCalibrationAction, unlockCalibrationAction } from "@/features/cycles/actions";
 import { AlignmentTable, RatingsTable, SignOffList } from "@/features/cycles/components/CalibrationParts";
 import { CycleHeader } from "@/features/cycles/components/CycleHeader";
+import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 export default async function HrCalibrationPage() {
   const user = await requireRole("hr");
   const t = await getTranslations("calib");
   const db = await createClient();
   const c = await loadCalibration(db, user.employeeId);
-  if (!c) return <EmptyState title={t("noCycle")} />;
+  if (!c) return <NoCycleYet hr />;
   const status = c.cycle.status;
   const f = ["reviewing", "calibrating"].includes(status) ? await computeCycleFairness(db, c.cycle) : null;
   const missing = f ? f.engine.blockers.missingReviews + f.engine.blockers.needsReviewer : 0;
