@@ -287,11 +287,11 @@ function Pointer({ selectors, stepOf, action, gotIt, onDismiss }: { selectors: s
   const style: React.CSSProperties = below ? { top: rect.bottom + 14, left, width: W } : { top: rect.top - 14, left, width: W, transform: "translateY(-100%)" };
 
   return createPortal(
-    <div role="status" style={style} className="fixed z-50 rounded-xl bg-info p-3.5 text-white shadow-pop">
+    <div role="status" style={style} className="fixed z-50 rounded-xl bg-info px-4 pt-3.5 pb-4 text-white shadow-pop">
       <span aria-hidden style={{ left: arrowX - 7 }} className={cx("absolute h-3.5 w-3.5 rotate-45 bg-info", below ? "-top-1.5" : "-bottom-1.5")} />
       <p className="t-small font-extrabold text-white/80">{stepOf}</p>
       <p className="mt-0.5 text-[15px] leading-snug font-extrabold">{action}</p>
-      <button type="button" onClick={onDismiss} className="t-small mt-2 font-bold text-white/85 underline underline-offset-2 hover:text-white">
+      <button type="button" onClick={onDismiss} className="t-small mt-3 block font-bold text-white/85 underline underline-offset-2 hover:text-white">
         {gotIt}
       </button>
     </div>,
