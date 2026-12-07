@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
 import { env } from "@/shared/config/env";
-import { ActionDialog, buttonClass, Dialog, EmptyState, Notice } from "@/shared/ui";
+import { ActionDialog, Button, buttonClass, EmptyState, Notice } from "@/shared/ui";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { computeCycleFairness } from "@/features/fairness/service";
@@ -14,7 +14,7 @@ import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 export default async function HrCalibrationPage() {
   const user = await requireRole("hr");
-  const t = await getTranslations("calib");
+  const [t, tc] = await Promise.all([getTranslations("calib"), getTranslations("confirm")]);
   const db = await createClient();
   const c = await loadCalibration(db, user.employeeId);
   if (!c) return <NoCycleYet hr />;
@@ -47,9 +47,16 @@ export default async function HrCalibrationPage() {
               </Notice>
             ) : null}
             <div className="flex flex-wrap items-center gap-2">
-              <ActionForm action={startCalibrationAction}>{hidden}<SubmitButton disabled={missing > 0}>{t("next.start.button")}</SubmitButton></ActionForm>
+              {/* A big step, so it asks first and says what changes. Greyed out until it can be used. */}
+              {missing > 0 ? (
+                <Button disabled>{t("next.start.button")}</Button>
+              ) : (
+                <ActionDialog trigger={t("next.start.button")} triggerVariant="primary" triggerSize="md" demo="start-calibration" title={tc("startCalibration.title")} description={tc("startCalibration.body")} action={startCalibrationAction} submitLabel={t("next.start.button")} cancelLabel={t("cancel")}>
+                  {hidden}
+                </ActionDialog>
+              )}
               {env.demoMode && missing > 0 && (
-                <ActionForm action={demoFillAction}>{hidden}<SubmitButton variant="soft" size="sm">{t("demo.fillShort")}</SubmitButton></ActionForm>
+                <ActionForm action={demoFillAction}>{hidden}<SubmitButton variant="soft" size="sm" demo="demo-reviews">{t("demo.fillShort")}</SubmitButton></ActionForm>
               )}
             </div>
           </div>
@@ -70,11 +77,17 @@ export default async function HrCalibrationPage() {
               <SignOffList managers={c.managers} />
               {/* One action. It unlocks itself once every manager has signed off. */}
               <div className="flex flex-col gap-2 lg:w-64">
-                <ActionForm action={lockCalibrationAction} className="space-y-3">{hidden}<SubmitButton block disabled={!allSigned || pending > 0}>{t("next.lock.button")}</SubmitButton></ActionForm>
+                {!allSigned || pending > 0 ? (
+                  <Button block disabled>{t("next.lock.button")}</Button>
+                ) : (
+                  <ActionDialog trigger={t("next.lock.button")} triggerVariant="primary" triggerSize="md" triggerBlock demo="lock" title={tc("lock.title")} description={tc("lock.body")} action={lockCalibrationAction} submitLabel={t("next.lock.button")} cancelLabel={t("cancel")}>
+                    {hidden}
+                  </ActionDialog>
+                )}
                 {!allSigned && <p className="t-small text-ink-3">{t("next.lock.waiting", { n: c.managers.length - c.signedCount })}</p>}
                 {/* Demo: one person plays every manager, so sign off for all of them here. */}
                 {env.demoMode && !allSigned && (
-                  <ActionForm action={demoSignOffAllAction}>{hidden}<SubmitButton variant="soft" size="sm" block>{t("demo.signAllShort")}</SubmitButton></ActionForm>
+                  <ActionForm action={demoSignOffAllAction}>{hidden}<SubmitButton variant="soft" size="sm" block demo="demo-signoff">{t("demo.signAllShort")}</SubmitButton></ActionForm>
                 )}
                 {/* Rare way back, kept quiet: a manager found a mistake in a review. */}
                 <ActionDialog trigger={t("next.lock.reopen")} triggerVariant="ghost" title={t("next.lock.reopenTitle")} description={t("next.lock.reopenBody")} action={reopenReviewsAction} submitLabel={t("next.lock.reopen")} cancelLabel={t("cancel")}>
@@ -92,10 +105,9 @@ export default async function HrCalibrationPage() {
               <p className="t-body mt-1 max-w-[72ch] text-ink-2">{t("next.publish.body", { n: c.rows.length })}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Dialog trigger={t("next.publish.button")} triggerVariant="primary" cancelLabel={t("cancel")} title={t("next.publish.confirmTitle", { n: c.rows.length })}>
-                <p>{t("next.publish.confirmBody")}</p>
-                <ActionForm action={publishResultsAction} className="mt-4 space-y-3">{hidden}<SubmitButton block>{t("next.publish.confirm")}</SubmitButton></ActionForm>
-              </Dialog>
+              <ActionDialog trigger={t("next.publish.button")} triggerVariant="primary" triggerSize="md" demo="publish" title={t("next.publish.confirmTitle", { n: c.rows.length })} description={t("next.publish.confirmBody")} action={publishResultsAction} submitLabel={t("next.publish.confirm")} cancelLabel={t("cancel")}>
+                {hidden}
+              </ActionDialog>
               <ActionDialog trigger={t("next.publish.unlock")} triggerVariant="ghost" triggerSize="md" title={t("next.publish.unlockTitle")} description={t("next.publish.unlockBody")} action={unlockCalibrationAction} submitLabel={t("next.publish.unlock")} cancelLabel={t("cancel")}>
                 {hidden}
               </ActionDialog>

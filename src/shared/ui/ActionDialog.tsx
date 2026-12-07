@@ -21,6 +21,7 @@ export function ActionDialog({
   submitVariant,
   cancelLabel,
   children,
+  demo,
 }: {
   trigger: ReactNode;
   triggerVariant?: ButtonVariant;
@@ -35,6 +36,8 @@ export function ActionDialog({
   submitVariant?: ButtonVariant;
   cancelLabel: string;
   children: ReactNode;
+  /** Marks the trigger for the demo guide's highlight. */
+  demo?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { state, onSubmit, pending } = useFormAction(action);
@@ -43,7 +46,7 @@ export function ActionDialog({
   }, [state]);
   return (
     <>
-      <Button variant={triggerVariant} size={triggerSize} block={triggerBlock} onClick={(e) => { e.stopPropagation(); ref.current?.showModal(); }}>
+      <Button variant={triggerVariant} size={triggerSize} block={triggerBlock} data-demo={demo} onClick={(e) => { e.stopPropagation(); ref.current?.showModal(); }}>
         {trigger}
       </Button>
       <dialog

@@ -150,6 +150,7 @@ export type Database = {
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined };
       demo_fill_missing_reviews: { Args: { p_cycle: string }; Returns: number };
       demo_fill_goals: { Args: { p_cycle: string }; Returns: number };
+      demo_state: { Args: Record<string, never>; Returns: Json };
       demo_sign_off_all: { Args: { p_cycle: string }; Returns: number };
       submit_review: { Args: { p_review: string }; Returns: undefined };
     };

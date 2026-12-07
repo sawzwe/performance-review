@@ -33,7 +33,7 @@ export function UpdateGoalDialog({ goal }: { goal: { id: string; title: string; 
 export function AddGoalDialog({ cycleId, employeeId, defaultDue, variant = "primary", size = "sm", block }: { cycleId: string; employeeId: string; defaultDue: string; variant?: ButtonVariant; size?: ButtonSize; block?: boolean }) {
   const t = useTranslations("goalForm");
   return (
-    <ActionDialog trigger={t("add")} triggerVariant={variant} triggerSize={size} triggerBlock={block} title={t("addTitle")} description={t("addHint")} action={addGoalAction} submitLabel={t("addSubmit")} cancelLabel={t("cancel")}>
+    <ActionDialog trigger={t("add")} triggerVariant={variant} triggerSize={size} triggerBlock={block} demo="add-goal" title={t("addTitle")} description={t("addHint")} action={addGoalAction} submitLabel={t("addSubmit")} cancelLabel={t("cancel")}>
       <input type="hidden" name="cycleId" value={cycleId} />
       <input type="hidden" name="employeeId" value={employeeId} />
       <Field label={t("title")}>{(p) => <Input {...p} name="title" required minLength={3} placeholder={t("titleHint")} />}</Field>

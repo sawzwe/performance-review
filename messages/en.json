@@ -1603,5 +1603,105 @@
     "start": "Start a review cycle",
     "title": "No review cycle yet",
     "body": "HR hasn't started a review cycle yet. Your goals and reviews will show here once it starts."
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "openGoals": {
+      "title": "Open goal setting for {n} people?",
+      "body": "Everyone in the cycle can now add goals, and their managers agree them. The cycle can't go back to draft."
+    },
+    "startReviews": {
+      "title": "Start reviews for {n} people?",
+      "body": "Self, peer, upward and manager reviews open for everyone. Each person's peers are picked now, from their team. The cycle can't go back to goal setting."
+    },
+    "startCalibration": {
+      "title": "Start calibration?",
+      "body": "Reviews close: managers can't edit them any more. Every manager is asked to compare ratings across teams and sign off. If someone finds a mistake, you can reopen reviews, but all sign-offs start over."
+    },
+    "lock": {
+      "title": "Lock calibration?",
+      "body": "Every rating becomes final: no score or decision can change. Employees still see nothing until you publish. You can unlock again before publishing."
+    },
+    "signOff": {
+      "title": "Sign off on these ratings?",
+      "body": "You agree the ratings are fair across teams. HR can lock them once every manager has signed off. You can withdraw until HR locks."
+    }
+  },
+  "demoGuide": {
+    "label": "Demo guide",
+    "stepOf": "Step {n} of {total}",
+    "you": "That's you. Press the highlighted button.",
+    "switchTo": "Switch to {name}",
+    "goThere": "Take me there",
+    "hide": "Hide",
+    "show": "Demo guide",
+    "cast": "You play Nattaya (HR), Krit (manager) and Thanakorn (employee). The \"Demo:\" buttons do everyone else.",
+    "step": {
+      "startCycle": {
+        "title": "Start a review cycle",
+        "body": "Nattaya (HR) starts the year: press Start a review cycle, check the dates, then Create cycle."
+      },
+      "openGoals": {
+        "title": "Open goal setting",
+        "body": "Nattaya opens the cycle so people can set goals. Press Open goal setting and confirm."
+      },
+      "addGoal": {
+        "title": "Thanakorn proposes a goal",
+        "body": "On My performance, press Add goal. Any goal will do, for example \"Launch the new onboarding flow\"."
+      },
+      "agreeGoal": {
+        "title": "Krit agrees the goal",
+        "body": "On My team, press Agree on Thanakorn's goal. A goal only counts once the manager agrees it."
+      },
+      "fillGoals": {
+        "title": "Fill in everyone else's goals",
+        "body": "You won't play the other 7 people. Press Demo: add goals for everyone else."
+      },
+      "startReviews": {
+        "title": "Start reviews",
+        "body": "The year's work is done. Press Start reviews and confirm: self, peer, upward and manager reviews open."
+      },
+      "selfReview": {
+        "title": "Thanakorn reviews his year",
+        "body": "Press Start on the next-step card and answer the questions, then Send to my manager. Optional: a peer review, and Review your manager."
+      },
+      "managerReview": {
+        "title": "Krit reviews Thanakorn",
+        "body": "On My team, press Start review next to Thanakorn. Score each item 1 to 5, pick his potential, then Submit review."
+      },
+      "fillReviews": {
+        "title": "Fill in everyone else's reviews",
+        "body": "On Review cycle, press Demo: fill in everyone else's reviews. What you wrote stays."
+      },
+      "fairness": {
+        "title": "Make it fair",
+        "body": "Fairness check: open each manager on the left. Krit rates low, Anan high. Pick Correct the scores (or Keep), write a reason, and save."
+      },
+      "startCalibration": {
+        "title": "Start calibration",
+        "body": "On Calibrate and publish, press Start calibration and confirm. Managers now compare ratings across teams."
+      },
+      "signOff": {
+        "title": "Krit signs off",
+        "body": "On Calibrate (under My team), press Sign off and confirm: he agrees the ratings are fair across teams."
+      },
+      "signOthers": {
+        "title": "Sign off for the other manager",
+        "body": "You won't play Anan. Press Demo: sign off for all managers."
+      },
+      "lock": {
+        "title": "Lock the ratings",
+        "body": "Every manager has signed off. Press Lock calibration and confirm: ratings become final."
+      },
+      "publish": {
+        "title": "Publish results",
+        "body": "Press Publish results and confirm. Each person now sees their own result."
+      },
+      "results": {
+        "title": "See the results",
+        "body": "Look at it as each person: Thanakorn's result, how Krit's team sees him, and Nattaya's dashboard. To start again: Calibrate and publish, Reset demo data."
+      }
+    },
+    "youGo": "That's you. Go to the page first:"
   }
 }

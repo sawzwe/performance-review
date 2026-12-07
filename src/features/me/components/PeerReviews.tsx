@@ -31,7 +31,7 @@ export async function PeerReviews({ items, open, deadline }: { items: Item[]; op
             {p.status === "submitted" ? (
               <Badge tone="success" dot>{t("sent")}</Badge>
             ) : open ? (
-              <PendingLink href={`/me/peer/${p.id}`} className={cx(buttonClass({ variant: p.status === "draft" ? "secondary" : "soft", size: "sm" }), "shrink-0")}>
+              <PendingLink href={`/me/peer/${p.id}`} data-demo="peer-review" className={cx(buttonClass({ variant: p.status === "draft" ? "secondary" : "soft", size: "sm" }), "shrink-0")}>
                 {t(p.status === "draft" ? "continue" : "start")}
               </PendingLink>
             ) : (

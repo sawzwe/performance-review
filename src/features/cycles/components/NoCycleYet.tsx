@@ -11,7 +11,7 @@ export async function NoCycleYet({ hr }: { hr: boolean }) {
   return hr ? (
     <EmptyState
       title={t("hrTitle")}
-      action={<Link href="/hr/cycles/new" className={buttonClass({ variant: "primary" })}>{t("start")}</Link>}
+      action={<Link href="/hr/cycles/new" data-demo="start-cycle" className={buttonClass({ variant: "primary" })}>{t("start")}</Link>}
     >
       {t("hrBody")}
     </EmptyState>

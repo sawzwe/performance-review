@@ -46,7 +46,7 @@ export function NewCycleForm({ d }: { d: NewCycleDefaults }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="t-small max-w-[60ch] text-ink-3">{t("after")}</p>
-        <SubmitButton>{t("submit")}</SubmitButton>
+        <SubmitButton demo="create-cycle">{t("submit")}</SubmitButton>
       </div>
     </ActionForm>
   );

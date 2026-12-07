@@ -9,17 +9,22 @@ A working prototype of a Performance Management feature, built for the Gofive **
 - **Fairness:** the app spots managers who rate higher or lower than the company, checks that against facts the manager didn't score (goals done, peers' view), and HR decides once per manager, with a reason.
 - **Calibration:** every manager signs off on the ratings across teams; nobody sees a result until HR locks and publishes.
 
-> Sample data is fictional ("Ridge Co."). Not affiliated with anyone.
+> Sample data is fictional ("Lotus Ridge Co."). Not affiliated with or endorsed by Gofive.
 
 ## Where to start
 
 Sign in with **Use demo account**. You are **Nattaya, HR**. Password for every account: `Demo@2026`.
-Then follow the [guide](#guide-one-review-cycle-step-by-step) below, step by step. It takes about 15 minutes.
 
-Two things help along the way:
+Then follow the **Demo guide**, the dark panel at the bottom right of every page. It always shows:
 
-- **View as** (bottom left) switches to Krit (manager), Thanakorn or Chanin (employees on Krit's team).
-- The black **Next** bar at the top of HR's pages always says what to do next, and every (i) explains the number next to it.
+- **which step** you're on (1 to 8, the same steps as the [guide below](#guide-one-review-cycle-step-by-step));
+- **who** does it, with a *Switch to …* button if that's not you;
+- **where**, with *Take me there*;
+- **which button** to press: it blinks on the page.
+
+You only play three people: **Nattaya** (HR), **Krit** (manager) and **Thanakorn** (employee). Buttons starting with **Demo:** fill in the other people, so one person can run the whole year in about 15 minutes.
+
+The big steps (open goal setting, start reviews, start calibration, sign off, lock, publish) ask you to confirm and say what will change, because each one moves the whole company on.
 
 ## The big picture
 
@@ -121,7 +126,7 @@ flowchart TB
 
 - **Who:** Nattaya (HR)
 - **Where:** Dashboard → *Start a review cycle*
-- **Do:** check the dates and rules on the form → *Create cycle* → *Open goal setting*.
+- **Do:** check the dates and rules on the form → *Create cycle* → *Open goal setting* → confirm.
 - **Notice:** everyone with a manager is added automatically. Under *Rules* you can change the 70 / 30 split between goals and competencies, and the other fairness settings.
 
 ```mermaid
@@ -157,7 +162,7 @@ flowchart LR
 
 - **Who:** Nattaya
 - **Where:** Review cycle
-- **Do:** *Demo: add goals for everyone else* (goals and one-to-ones for the people you're not playing) → *Start reviews*.
+- **Do:** *Demo: add goals for everyone else* (goals and one-to-ones for the 7 people you're not playing) → *Start reviews* → confirm.
 - **Notice:** each person gets up to 3 teammates as peer reviewers, picked automatically.
 
 ```mermaid
@@ -171,7 +176,7 @@ flowchart LR
 
 - **Who:** Thanakorn, then Krit
 - **Where:** Thanakorn: *My performance*. Krit: *My team* → Thanakorn.
-- **Do:** as Thanakorn: self review, peer reviews, and *Review your manager*. As Krit: score each goal and competency 1 to 5, and rate potential.
+- **Do:** as Thanakorn: self review (the peer reviews and *Review your manager* are optional). Then as Krit: *Start review* next to Thanakorn, score each goal and competency 1 to 5, pick his potential, *Submit review*. Only Thanakorn: the next step fills in everyone else.
 - **Notice:** only the manager's review makes the score; self and peer scores are shown next to it for comparison. A 1 or a 5 needs a comment. Krit can't send his review until Thanakorn's self review is in, or the self-review deadline has passed.
 
 ```mermaid
@@ -233,7 +238,7 @@ flowchart TB
 
 - **Who:** Nattaya, and the managers
 - **Where:** Review cycle → step 3, *Calibrate and publish*. Krit: *My team* → *Calibrate*.
-- **Do:** *Start calibration* → each manager signs off (or *Demo: sign off for all managers*) → *Lock calibration* → *Publish results*.
+- **Do:** *Start calibration* → as Krit, *Sign off* → as Nattaya, *Demo: sign off for all managers* (for Anan) → *Lock calibration* → *Publish results*. Each of these asks you to confirm first.
 - **Notice:** nobody sees their own result until calibration is locked and HR publishes. This is checked in the database, not just hidden on screen.
 
 ```mermaid

@@ -114,7 +114,7 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
               <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
                 {reviewing && !r.selfIn && (remindedToday(r.remindedAt) ? <Badge tone="success">{t("remind.done")}</Badge> : <RemindSelfReview cycleId={q.cycle.id} employeeIds={[r.person.id]} label={t("remind.one")} />)}
                 {started && (
-                  <PendingLink href={`/team/${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
+                  <PendingLink href={`/team/${r.person.id}`} data-demo={`review-${r.person.id}`} className={buttonClass({ variant: r.mine === "submitted" ? "secondary" : "primary", size: "sm" })}>
                     {t(r.mine === "submitted" ? "view" : r.mine === "draft" ? "continue" : "start")}
                   </PendingLink>
                 )}

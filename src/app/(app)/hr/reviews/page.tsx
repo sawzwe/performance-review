@@ -51,7 +51,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/hr/revie
           <p className="t-small max-w-[70ch] text-ink-2">{tc("demoFillHint")}</p>
           <ActionForm action={demoFillAction}>
             <input type="hidden" name="cycleId" value={p.cycle.id} />
-            <SubmitButton variant="soft" size="sm">{tc("demoFill")}</SubmitButton>
+            <SubmitButton variant="soft" size="sm" demo="demo-reviews">{tc("demoFill")}</SubmitButton>
           </ActionForm>
         </section>
       )}

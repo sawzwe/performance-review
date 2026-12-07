@@ -18,7 +18,7 @@ export async function UpwardCard({ manager, status }: { manager: { name: string;
         {status === "submitted" ? (
           <Badge tone="success" dot>{t("sent")}</Badge>
         ) : (
-          <PendingLink href="/me/upward" className={cx(buttonClass({ variant: status === "draft" ? "secondary" : "soft", size: "sm" }), "shrink-0")}>
+          <PendingLink href="/me/upward" data-demo="upward" className={cx(buttonClass({ variant: status === "draft" ? "secondary" : "soft", size: "sm" }), "shrink-0")}>
             {t(status === "draft" ? "continue" : "start")}
           </PendingLink>
         )}

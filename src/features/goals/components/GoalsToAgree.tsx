@@ -52,7 +52,7 @@ export function GoalsToAgree({ items }: { items: Item[] }) {
                 <ActionForm action={decideGoalAction}>
                   <input type="hidden" name="goalId" value={g.id} />
                   <input type="hidden" name="decision" value="agree" />
-                  <SubmitButton size="sm">{t("agree")}</SubmitButton>
+                  <SubmitButton size="sm" demo="agree-goal">{t("agree")}</SubmitButton>
                 </ActionForm>
               </div>
             </div>

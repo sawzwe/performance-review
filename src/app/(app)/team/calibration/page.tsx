@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
 import { fmtDate } from "@/shared/format";
-import { EmptyState, Notice, Textarea } from "@/shared/ui";
+import { ActionDialog, EmptyState, Notice, Textarea } from "@/shared/ui";
 import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { signOffAction, withdrawSignOffAction } from "@/features/cycles/actions";
@@ -12,7 +12,7 @@ import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
 
 export default async function ManagerCalibrationPage() {
   const user = await requireRole("manager");
-  const [t, locale] = await Promise.all([getTranslations("calib"), getLocale()]);
+  const [t, tc, locale] = await Promise.all([getTranslations("calib"), getTranslations("confirm"), getLocale()]);
   const c = await loadCalibration(await createClient(), user.employeeId);
   if (!c) return <NoCycleYet hr={false} />;
   const open = ["calibrating", "locked", "published"].includes(c.cycle.status);
@@ -30,14 +30,14 @@ export default async function ManagerCalibrationPage() {
               <div className="space-y-3">
                 <h2 className="t-h2">{t("manager.signTitle")}</h2>
                 <p className="t-body max-w-[72ch] text-ink-2">{t("manager.signBody")}</p>
-                <ActionForm action={signOffAction} className="space-y-3">
+                {/* Signing off is the manager's agreement to the ratings: it asks first. */}
+                <ActionDialog trigger={t("manager.sign")} triggerVariant="primary" triggerSize="md" demo="sign-off" title={tc("signOff.title")} description={tc("signOff.body")} action={signOffAction} submitLabel={t("manager.sign")} cancelLabel={tc("cancel")}>
                   <input type="hidden" name="cycleId" value={c.cycle.id} />
-                  <label className="block max-w-xl space-y-1.5">
+                  <label className="block space-y-1.5">
                     <span className="t-small block">{t("manager.note")}</span>
                     <Textarea name="note" rows={2} className="min-h-[72px]" placeholder={t("manager.noteHint")} />
                   </label>
-                  <SubmitButton>{t("manager.sign")}</SubmitButton>
-                </ActionForm>
+                </ActionDialog>
               </div>
             )}
             {c.mySignOff && (

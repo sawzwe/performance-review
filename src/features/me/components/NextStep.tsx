@@ -60,7 +60,7 @@ export async function NextStep({ step, next, ctx }: { step: JourneyStep; next: N
         : ctx.deadline < ctx.today
           ? t("next.selfReview.late", { date: fmtDate(ctx.deadline, locale) })
           : t("next.selfReview.body", { date: fmtDate(ctx.deadline, locale) });
-      action = <PendingLink href="/me/review" className={buttonClass({ variant: "primary", ...big })}>{t(next.started ? "next.selfReview.continue" : "next.selfReview.start")}</PendingLink>;
+      action = <PendingLink href="/me/review" data-demo="self-review" className={buttonClass({ variant: "primary", ...big })}>{t(next.started ? "next.selfReview.continue" : "next.selfReview.start")}</PendingLink>;
       break;
     case "waitManager":
       title = t("next.waitManager.title", { manager: ctx.manager });

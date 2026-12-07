@@ -115,7 +115,7 @@ export function SelfReviewSteps({ data }: { data: ReviewFormData }) {
               </Button>
             )}
             {last ? (
-              <SubmitButton size="lg" block name="intent" value="submit" className="flex-1">{ts("submit")}</SubmitButton>
+              <SubmitButton size="lg" block name="intent" value="submit" className="flex-1" demo="submit-self">{ts("submit")}</SubmitButton>
             ) : (
               <Button size="lg" block className="flex-1" disabled={!canNext} onClick={() => setAt(at + 1)}>
                 {ts("next")}

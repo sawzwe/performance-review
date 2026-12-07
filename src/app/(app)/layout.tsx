@@ -7,6 +7,7 @@ import { env } from "@/shared/config/env";
 import { PERSONAS } from "@/features/auth/demo";
 import { ViewAsMenu } from "@/features/auth/components/ViewAsMenu";
 import { getCycleProgress, cycleHref } from "@/features/cycles/progress.service";
+import { DemoGuide } from "@/features/demo/components/DemoGuide";
 
 /**
  * App shell: a floating sidebar with the Performance module (the only one in this
@@ -113,7 +114,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           ))}
         </nav>
         )}
-        <main className="flex-1 px-1 pt-4 pb-10 sm:px-2 md:pt-2 lg:pl-0">{children}</main>
+        {/* Room at the bottom so the demo guide never covers the last buttons on a page. */}
+        <main className={`flex-1 px-1 pt-4 sm:px-2 md:pt-2 lg:pl-0 ${env.demoMode ? "pb-64" : "pb-10"}`}>{children}</main>
+        {env.demoMode && <DemoGuide user={user} />}
       </div>
     </div>
   );

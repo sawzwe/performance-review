@@ -49,7 +49,7 @@ export function TeamDecision({
           <Textarea name="reason" required minLength={5} rows={2} className="min-h-[72px]" defaultValue={initial?.reason} placeholder={labels.reasonHint} />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton size="sm">{labels.save}</SubmitButton>
+          <SubmitButton size="sm" demo="team-decision">{labels.save}</SubmitButton>
           {state?.error && <p role="alert" className="t-small text-danger">{state.error}</p>}
           {state?.ok && <p role="status" className="t-small text-success">{state.message}</p>}
         </div>

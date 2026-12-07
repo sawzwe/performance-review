@@ -25,12 +25,12 @@ export function useFormAction(action: FormAction) {
 }
 
 /** Submit button that shows a spinner while its form's server action runs. */
-export function SubmitButton({ children, variant = "primary", size = "md", block, className, name, value, disabled }: { children: ReactNode; variant?: ButtonVariant; size?: ButtonSize; block?: boolean; className?: string; name?: string; value?: string; disabled?: boolean }) {
+export function SubmitButton({ children, variant = "primary", size = "md", block, className, name, value, disabled, demo }: { children: ReactNode; variant?: ButtonVariant; size?: ButtonSize; block?: boolean; className?: string; name?: string; value?: string; disabled?: boolean; /** Marks the button for the demo guide's highlight. */ demo?: string }) {
   const status = useFormStatus().pending;
   const ctx = useContext(Pending);
   const pending = status || ctx;
   return (
-    <button type="submit" name={name} value={value} disabled={pending || disabled} aria-busy={pending || undefined} className={cx(buttonClass({ variant, size, block }), className)}>
+    <button type="submit" name={name} value={value} disabled={pending || disabled} aria-busy={pending || undefined} data-demo={demo} className={cx(buttonClass({ variant, size, block }), className)}>
       {pending && <span className="spinner" aria-hidden />}
       {children}
     </button>
