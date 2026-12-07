@@ -9,7 +9,7 @@ A working prototype of a Performance Management feature, built for the Gofive **
 - **Fairness:** the app spots managers who rate higher or lower than the company, checks that against facts the manager didn't score (goals done, peers' view), and HR decides once per manager, with a reason.
 - **Calibration:** every manager signs off on the ratings across teams; nobody sees a result until HR locks and publishes.
 
-> Sample data is fictional ("Lotus Ridge Co."). Not affiliated with or endorsed by Gofive.
+> Sample data is fictional ("Ridge Co."). Not affiliated with anyone.
 
 ## Where to start
 
