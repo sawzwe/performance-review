@@ -3,7 +3,6 @@
     "product": "Performance Review",
     "company": "Ridge",
     "signOut": "Sign out",
-    "prototype": "Prototype for the Gofive empeo Product Engineer exam. All people and data are fictional.",
     "resetDemo": "Reset demo"
   },
   "login": {
@@ -12,7 +11,6 @@
     "email": "Work email",
     "password": "Password",
     "submit": "Sign in",
-    "restricted": "Access is restricted to Ridge employees. If you don't have an account, contact the People team.",
     "demoTitle": "Demo access",
     "demoBody": "Sign in as Hannah (HR) to try it with sample data: Daniel's Engineering team, Sarah's Sales team, and a few messy cases (someone who left, a new joiner, a person with no manager). Inside, use View as to see a manager's or an employee's side.",
     "useDemo": "Use demo account",

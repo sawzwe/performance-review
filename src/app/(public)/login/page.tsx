@@ -19,7 +19,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <h1 className="t-display mt-4">{t("app.product")}</h1>
           <p className="mt-3 text-lg leading-relaxed font-semibold text-ink-2">{t("login.tagline")}</p>
         </div>
-        <p className="t-small max-w-md text-ink-2">{t("app.prototype")}</p>
+        {/* Keeps the text in the middle, with the logo at the top. */}
+        <span aria-hidden />
       </aside>
 
       {/* Right: sign in */}
@@ -41,9 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <div className="mt-8">
             <LoginForm demo={env.demoMode ? DEMO_ACCOUNT : null} />
           </div>
-          <p className="t-small mt-8 text-ink-3">{t("login.restricted")}</p>
         </div>
-        <p className="t-small text-ink-3 lg:hidden">{t("app.prototype")}</p>
       </main>
     </div>
   );
