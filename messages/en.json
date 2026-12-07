@@ -14,7 +14,7 @@
     "submit": "Sign in",
     "restricted": "Access is restricted to Ridge employees. If you don't have an account, contact the People team.",
     "demoTitle": "Demo access",
-    "demoBody": "Sign in as Hannah (HR) to try it with sample data: 11 people, with Daniel's Engineering team and Sarah's Sales team of four each. Inside, use View as to see a manager's or an employee's side.",
+    "demoBody": "Sign in as Hannah (HR) to try it with sample data: Daniel's Engineering team, Sarah's Sales team, and a few messy cases (someone who left, a new joiner, a person with no manager). Inside, use View as to see a manager's or an employee's side.",
     "useDemo": "Use demo account",
     "invalid": "Email or password is incorrect.",
     "invalidEmail": "Enter a valid email address.",
@@ -1047,7 +1047,16 @@
         }
       },
       "mid": "Mid {year}"
-    }
+    },
+    "need": {
+      "score": "Pick a score.",
+      "comment": "Add a comment: why this score?",
+      "potential": "Pick a potential.",
+      "overall": "Write a short summary of the year.",
+      "summary": "{n, plural, one {# thing is} other {# things are}} missing. They're marked in red."
+    },
+    "ruleManager": "Every item needs a score and a comment, plus potential and a summary.",
+    "commentsNeeded": "Every score needs a comment, and the summary can't be empty."
   },
   "team": {
     "title": "My team",
@@ -1600,7 +1609,7 @@
   },
   "noCycleYet": {
     "hrTitle": "No review cycle yet",
-    "hrBody": "This is a sample company of 11 people: you (Hannah, HR), Daniel's Engineering team and Sarah's Sales team, four people each. Start the first review cycle to begin.",
+    "hrBody": "This is a sample company: you (Hannah, HR), Daniel's Engineering team and Sarah's Sales team. Start the first review cycle to begin.",
     "start": "Start a review cycle",
     "title": "No review cycle yet",
     "body": "HR hasn't started a review cycle yet. Your goals and reviews will show here once it starts."
@@ -1663,10 +1672,16 @@
         "action": "Press Agree on Tom's goal"
       },
       "fillGoals": {
-        "title": "Skip: the other 7 set goals",
+        "title": "Skip: everyone else sets goals",
         "scene": "",
-        "body": "You won't play the other 7 people. Skip ahead: they set goals, the year passes, and you're back as Hannah.",
+        "body": "You won't play the other people. Skip ahead: they set goals, the year passes, and you're back as Hannah.",
         "action": ""
+      },
+      "assignReviewer": {
+        "title": "Nora has no reviewer",
+        "scene": "Nora's manager left in September, so nobody can review her. Reviews can't start until she has someone.",
+        "body": "In the list, press Assign reviewer on Nora's row and pick Sarah.",
+        "action": "Press Assign reviewer on Nora's row, pick Sarah"
       },
       "startReviews": {
         "title": "Start reviews",
@@ -1689,8 +1704,14 @@
       "fillReviews": {
         "title": "Skip: everyone else's reviews",
         "scene": "",
-        "body": "Skip ahead: the other reviews are written (Daniel scores low, Sarah high) and you're back as Hannah.",
+        "body": "Skip ahead: the other reviews are written (Daniel scores low, Sarah high). Sarah never writes Mia's. You're back as Hannah.",
         "action": ""
+      },
+      "closeLate": {
+        "title": "Mia's review never came",
+        "scene": "Sarah missed the deadline for Mia's review. HR closes it with a reason instead of waiting forever.",
+        "body": "Press Close on Mia's row, keep the reason, and confirm.",
+        "action": "Press Close on Mia's row, then confirm"
       },
       "fairness": {
         "title": "Make it fair",

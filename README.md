@@ -24,7 +24,7 @@ The app then walks you through the story itself, in three layers:
 - **Skip ahead.** When the next thing is other people's work (the other 7 people's goals, their reviews, Sarah's sign-off), the pill offers *Skip ahead* instead of making you play them. It does their part and hands you back to Hannah.
 - **Reset demo**, in the left menu above *View as*: clears everything and starts the story again from step 1, from any page and as anyone.
 
-You only play three people: **Hannah** (HR), **Daniel** (manager) and **Tom** (employee). *Skip ahead* does everyone else's part, so one person can run the whole year in about 15 minutes. The guide counts 13 small steps, one person at a time; the chapters below group them.
+You only play three people: **Hannah** (HR), **Daniel** (manager) and **Tom** (employee). *Skip ahead* does everyone else's part, so one person can run the whole year in about 15 minutes. The guide counts 15 small steps, one person at a time; the chapters below group them. Two of them are messy cases HR has to deal with (see *Messy cases in the story* below).
 
 The big steps (open goal setting, start reviews, start calibration, sign off, lock, publish) ask you to confirm and say what will change, because each one moves the whole company on.
 
@@ -128,7 +128,18 @@ flowchart LR
 
 ### 0. Meet the sample company
 
-The data starts with people only: no review has happened yet. 11 people: Hannah runs HR, and there are two teams of four. Two teams is the smallest setup where the app can compare managers (a manager is only judged with 4 or more reviews).
+The data starts with people only: no review has happened yet. Hannah runs HR, and there are two teams of four under Daniel and Sarah. Two teams is the smallest setup where the app can compare managers (a manager is only judged with 4 or more reviews).
+
+### Messy cases in the story
+
+The sample company also has people who don't fit the clean path. The app's own rules handle them when the cycle is created; two need HR to act, and the guide walks you through both.
+
+| Person | What's messy | What happens |
+|---|---|---|
+| Sam Rivera (Engineering) | Left in June | Left out of the cycle automatically, shown as *Excluded* |
+| Mia Wong (Sales) | Joined in October | Reviewed but not ranked (under 90 days) |
+| Nora Hayes (Sales) | Her manager, Paul, left in September | No reviewer. **Reviews can't start** until HR assigns one (guide step 5) |
+| Mia Wong | Sarah misses the deadline for her review | HR **closes it without a review**, with a reason: no rating, never a zero (guide step 9) |
 
 ```mermaid
 flowchart TB
@@ -146,6 +157,9 @@ flowchart TB
   A --> KO["Jack"]:::emp
   A --> B["Olivia"]:::emp
   A --> O["Chloe"]:::emp
+  A -.-> MI["Mia<br/>joined in Oct"]:::emp
+  K -.-> SA["Sam<br/>left in June"]:::emp
+  PA["Paul<br/>left in Sept"] -.-> NO["Nora<br/>no reviewer"]:::emp
 ```
 
 ### 1. Start a review cycle
@@ -298,18 +312,18 @@ To start over: *Reset demo* in the left menu.
 
 ## Edge cases: how the app handles them
 
-The sample data keeps to the main story. These cases are built in, and you can try most of them yourself.
+These cases are built in. The ones marked with a guide step are in the demo story itself.
 
 | Case | How the app handles it | Try it |
 |---|---|---|
-| A manager is late | Remind, or extend the deadline with a reason. If it still won't come in: close without a review (no rating, never a zero). Can be undone. | Review cycle → Collect, before the demo fill |
-| A manager leaves, or someone has no manager | Shown as "No reviewer". HR assigns one (usually the skip-level manager); reviews can't start until everyone has one. | Not in the sample data |
-| New joiner | Reviewed but not ranked when they joined less than 90 days before the cycle ends (a cycle setting). | *Ranking* → Review, don't rank |
-| Someone resigned | Left out of the cycle automatically if they left before it ends. | *Ranking* → Leave out |
+| A manager is late | Remind, or extend the deadline with a reason. If it still won't come in: close without a review (no rating, never a zero). Can be undone. | Guide step 9 (Mia) |
+| A manager leaves, or someone has no manager | Shown as "No reviewer". HR assigns one (usually the skip-level manager); reviews can't start until everyone has one. | Guide step 5 (Nora) |
+| New joiner | Reviewed but not ranked when they joined less than 90 days before the cycle ends (a cycle setting). | Mia, automatic |
+| Someone resigned | Left out of the cycle automatically if they left before it ends. | Sam, automatic |
 | Moved teams mid-year | Both managers' reviews count, weighted by months; in the fairness check they are decided one by one. | Not in the sample data |
 | A strict or generous manager | Flagged with a suggested correction that shrinks for small teams; HR decides per manager, with a reason. | Step 6 |
 | Missing self review | The manager waits until the self-review deadline, then can send. | Step 4 |
-| A 1 or a 5 with no reason | Can't be sent. | Any review |
+| A score with no reason | A manager's review can't be sent until every score has a comment, potential is picked and there's a summary; what's missing is marked in red. In self and peer reviews only a 1 or a 5 needs a comment. | Any review |
 | A mistake found during calibration | Reopen reviews; sign-offs start over. | Step 7 |
 
 ## How a cycle moves
@@ -345,7 +359,7 @@ npm run dev                  # http://localhost:3000
 
 ### Database
 
-Run the files in `supabase/migrations/` in order (0001 to 0027) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and press *Reset demo* (left menu) to load the sample company.
+Run the files in `supabase/migrations/` in order (0001 to 0028) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and press *Reset demo* (left menu) to load the sample company.
 
 ## Checks
 

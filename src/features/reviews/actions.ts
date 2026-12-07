@@ -42,6 +42,8 @@ export async function saveReviewAction(_: ActionResult, form: FormData): Promise
     await updateReviewComment(db, reviewId, meta.overall || null, meta.kind === "manager" ? (meta.potential ?? null) : undefined);
     await replaceScores(db, reviewId, scores);
     if (meta.intent === "submit") {
+      // A manager's review explains every score (the form says so too; this is the backstop).
+      if (meta.kind === "manager" && (scores.some((x) => !x.comment) || !meta.overall)) throw new Error((await getTranslations("form"))("commentsNeeded"));
       try {
         await submitReview(db, reviewId);
       } catch (e) {

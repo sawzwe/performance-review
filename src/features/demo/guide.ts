@@ -11,9 +11,13 @@ export type DemoState = {
   tkAgreed: number;
   withGoals: number;
   included: number;
+  /** People in the cycle with nobody to review them (Nora: her manager left). */
+  noReviewer: number;
   tkSelf: boolean;
   kritReviewedTk: boolean;
   missing: number;
+  /** Mia's review is the one the manager never writes: HR has to close it. */
+  lateOpen: boolean;
   signers: number;
   signed: number;
   kritSigned: boolean;
@@ -37,7 +41,7 @@ export type GuideStep = {
   skip?: Skip;
 };
 
-export const TOTAL = 13;
+export const TOTAL = 15;
 
 /**
  * The story follows each person's real journey: HR opens the year, Tom (employee) sets a
@@ -57,20 +61,22 @@ export function demoStep(s: DemoState, pending: number | null): GuideStep {
       if (s.tkAgreed === 0 && s.tkProposed === 0) return step(3, "addGoal", "E011", "/me", ["add-goal"]);
       if (s.tkProposed > 0) return step(4, "agreeGoal", "E010", "/team", ["agree-goal"]);
       if (s.withGoals < s.included) return step(5, "fillGoals", null, "/hr/reviews", [], "goals");
-      return step(5, "startReviews", "E002", "/hr/reviews", ["start-reviews"]);
+      if (s.noReviewer > 0) return step(5, "assignReviewer", "E002", "/hr/reviews", ["assign-reviewer"]);
+      return step(6, "startReviews", "E002", "/hr/reviews", ["start-reviews"]);
     case "reviewing":
-      if (!s.tkSelf) return step(6, "selfReview", "E011", "/me", ["self-review", "submit-self", "peer-review", "upward"]);
-      if (!s.kritReviewedTk) return step(7, "managerReview", "E010", "/team", [`review-${s.tkId}`, `submit-review-${s.tkId}`]);
-      if (s.missing > 0) return step(8, "fillReviews", null, "/hr/fairness", [], "reviews");
-      if (pending === null || pending > 0) return step(8, "fairness", "E002", "/hr/fairness", ["team-decision", "manager-pending"]);
-      return step(9, "startCalibration", "E002", "/hr/calibration", ["start-calibration"]);
+      if (!s.tkSelf) return step(7, "selfReview", "E011", "/me", ["self-review", "submit-self", "peer-review", "upward"]);
+      if (!s.kritReviewedTk) return step(8, "managerReview", "E010", "/team", [`review-${s.tkId}`, `submit-review-${s.tkId}`]);
+      if (s.missing > (s.lateOpen ? 1 : 0)) return step(9, "fillReviews", null, "/hr/reviews", [], "reviews");
+      if (s.lateOpen) return step(9, "closeLate", "E002", "/hr/reviews", ["close-review"]);
+      if (pending === null || pending > 0) return step(10, "fairness", "E002", "/hr/fairness", ["team-decision", "manager-pending", "person-decision"]);
+      return step(11, "startCalibration", "E002", "/hr/calibration", ["start-calibration"]);
     case "calibrating":
-      if (!s.kritSigned) return step(10, "signOff", "E010", "/team/calibration", ["sign-off"]);
-      if (s.signed < s.signers) return step(11, "signOthers", null, "/hr/calibration", [], "signoffs");
-      return step(11, "lock", "E002", "/hr/calibration", ["lock"]);
+      if (!s.kritSigned) return step(12, "signOff", "E010", "/team/calibration", ["sign-off"]);
+      if (s.signed < s.signers) return step(13, "signOthers", null, "/hr/calibration", [], "signoffs");
+      return step(13, "lock", "E002", "/hr/calibration", ["lock"]);
     case "locked":
-      return step(12, "publish", "E002", "/hr/calibration", ["publish"]);
+      return step(14, "publish", "E002", "/hr/calibration", ["publish"]);
     default:
-      return step(13, "results", null, "/me", []);
+      return step(15, "results", null, "/me", []);
   }
 }

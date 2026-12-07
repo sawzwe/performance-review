@@ -10,7 +10,7 @@ import * as calibration from "@/features/cycles/calibration.service";
 import type { Skip } from "./guide";
 
 /** After a skip it's HR's turn, on this page. */
-const NEXT: Record<Skip, string> = { goals: "/hr/reviews", reviews: "/hr/fairness", signoffs: "/hr/calibration" };
+const NEXT: Record<Skip, string> = { goals: "/hr/reviews", reviews: "/hr/reviews", signoffs: "/hr/calibration" };
 
 /** The demo shortcuts are HR-only in the database, so a skip or reset continues as HR. */
 async function signInAsHr() {

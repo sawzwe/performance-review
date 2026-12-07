@@ -49,8 +49,8 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
   const noRating = (r: BoardRow) => r.status === "waiting";
   const waiting = rows.filter(noRating);
   // The dialog to stop waiting: one person (from a row) or everyone still waiting (banner).
-  const closeDialog = (ids: string[], trigger: string, variant: "ghost" | "primary", title: string) => (
-    <ActionDialog trigger={trigger} triggerVariant={variant} title={title} description={t("close.hint")} action={closeWithoutReviewAction} submitLabel={t("close.submit", { n: ids.length })} cancelLabel={t("cancel")}>
+  const closeDialog = (ids: string[], trigger: string, variant: "ghost" | "primary", title: string, demo?: string) => (
+    <ActionDialog demo={demo} trigger={trigger} triggerVariant={variant} title={title} description={t("close.hint")} action={closeWithoutReviewAction} submitLabel={t("close.submit", { n: ids.length })} cancelLabel={t("cancel")}>
       {ids.map((id) => <input key={id} type="hidden" name="participantId" value={id} />)}
       <Field label={t("close.reason")}>{(p) => <Textarea {...p} name="note" rows={2} required className="min-h-[72px]" defaultValue={t("close.defaultReason")} />}</Field>
     </ActionDialog>
@@ -177,7 +177,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
                 <Td>
                   <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                     {r.needsReviewer && (
-                      <ActionDialog trigger={t("assign.open")} title={t("assign.title", { name: r.person.name })} description={t("assign.hint")} action={assignReviewerAction} submitLabel={t("assign.submit")} cancelLabel={t("cancel")}>
+                      <ActionDialog demo="assign-reviewer" trigger={t("assign.open")} title={t("assign.title", { name: r.person.name })} description={t("assign.hint")} action={assignReviewerAction} submitLabel={t("assign.submit")} cancelLabel={t("cancel")}>
                         <input type="hidden" name="participantId" value={r.participantId} />
                         <Field label={t("assign.reviewer")}>
                           {(p) => (
@@ -199,7 +199,7 @@ export function ReviewsBoard({ cycleId, cycleName, rows, managers, today, open, 
                         alreadyLabel={r.remindedAt && r.remindedAt.slice(0, 10) === today ? t("remindedToday") : undefined}
                       />
                     )}
-                    {open && noRating(r) && closeDialog([r.participantId], t("close.one"), "ghost", t("close.titleOne", { name: r.person.name }))}
+                    {open && noRating(r) && closeDialog([r.participantId], t("close.one"), "ghost", t("close.titleOne", { name: r.person.name }), "close-review")}
                     {open && r.status === "closed" && (
                       <ActionForm action={reopenParticipantAction}>
                         <input type="hidden" name="participantId" value={r.participantId} />
