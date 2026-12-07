@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -63,7 +63,8 @@ export type GuideTexts = {
  * Story mode for the demo. Three layers, all driven by the real state of the cycle:
  * - a scene card when it's your turn: who you are now, what has happened, what to do;
  * - a pointer with an arrow on the exact button to press;
- * - this panel, bottom right: the step, who's next (one click to switch) and where.
+ * - a pill at the top right: the step, and the one thing to do next (switch person, go to
+ *   the page, or press the button). Hover it for the details.
  */
 export function DemoGuidePanel({
   stepKey,
@@ -84,7 +85,7 @@ export function DemoGuidePanel({
   href: string;
   targets: string[];
   people: Person[];
-  labels: { guide: string; stepOf: string; you: string; youGo: string; switchTo: string; goThere: string; hide: string; show: string; cast: string; letsGo: string; gotIt: string; replay: string; youAre: string; whatToDo: string };
+  labels: { guide: string; stepOf: string; you: string; switchTo: string; goThere: string; hide: string; show: string; more: string; letsGo: string; gotIt: string; replay: string; youAre: string };
 }) {
   const pathname = usePathname();
   const open = useStored("demoGuide") !== "closed";
@@ -97,17 +98,30 @@ export function DemoGuidePanel({
   // stage starts (fairness, calibration, publish). Smaller steps go straight to the pointer.
   const lastWho = useStored("demoLastWho");
   const showScene = open && !!who && who.isMe && !sceneSeen && (lastWho !== who.code || CHAPTERS.has(stepKey));
-  // When the button to press sits where the panel is (bottom right), the panel moves left.
-  const [moveLeft, setMoveLeft] = useState(false);
   const pointerOn = open && mine && here && !showScene && !tipDismissed && !!selector;
+  // The details open on hover (or a tap on the arrow, for touch screens).
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const expanded = hover || pinned;
 
-  const switchForm = (p: Person, label: string, primary?: boolean, next?: string) => (
+  const switchForm = (p: Person, label: string, primary?: boolean, next?: string, block?: boolean) => (
     <form key={p.code} action={switchPersonaAction}>
       <input type="hidden" name="code" value={p.code} />
       {next && <input type="hidden" name="next" value={next} />}
-      <button className={cx(buttonClass({ variant: primary ? "primary" : "secondary", size: "sm" }), "w-full")}>{label}</button>
+      <button className={cx(buttonClass({ variant: primary ? "primary" : "secondary", size: "sm" }), "rounded-full", block && "w-full")}>{label}</button>
     </form>
   );
+
+  // The one thing to do next, right in the pill: switch person, go to the page, or press the button.
+  const cta = who && !who.isMe ? (
+    switchForm(who, labels.switchTo, true, href)
+  ) : mine && !here ? (
+    <Link href={href} className={cx(buttonClass({ variant: "primary", size: "sm" }), "rounded-full")}>
+      {labels.goThere}
+    </Link>
+  ) : who ? (
+    <span className="rounded-full bg-brand/20 px-3 py-1.5 text-[13px] font-extrabold whitespace-nowrap text-brand">{labels.you}</span>
+  ) : null;
 
   return (
     <>
@@ -137,47 +151,51 @@ export function DemoGuidePanel({
           action={texts.action}
           gotIt={labels.gotIt}
           onDismiss={() => write(`demoTip:${stepKey}`, "1")}
-          onRect={(r) => setMoveLeft(!!r && r.right > window.innerWidth - 400 && r.bottom > window.innerHeight - 420)}
         />
       )}
 
-      <aside aria-label={labels.guide} className={cx("fixed bottom-3 z-40 w-[min(calc(100vw-1.5rem),360px)] sm:bottom-5", pointerOn && moveLeft ? "left-3 sm:left-5 md:left-[18.5rem]" : "right-3 sm:right-5")}>
+      {/* Floats at the top right of the page and stays there while you scroll. */}
+      <aside aria-label={labels.guide} className="pointer-events-none sticky top-2 z-40 flex justify-end px-1 pt-1 sm:px-2">
         {open ? (
-          <div className="rounded-xl bg-ink p-4 text-white shadow-pop">
-            <div className="flex items-center gap-2">
-              <p className="t-small flex-1 font-extrabold text-white/70">
-                {labels.guide} · {labels.stepOf}
-              </p>
-              <button type="button" onClick={() => write("demoGuide", "closed")} className="t-small rounded-full px-2 py-1 font-bold text-white/70 hover:bg-white/10 hover:text-white">
-                {labels.hide}
+          <div className="pointer-events-auto relative w-full sm:w-auto" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+            <div className="flex w-full items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-white shadow-pop ring-4 ring-brand/15">
+              <span className="hidden shrink-0 flex-col gap-1 sm:flex">
+                <span className="text-[12px] leading-none font-extrabold text-white/60">{labels.stepOf}</span>
+                <Progress n={n} total={total} dark />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold sm:flex-none">{texts.title}</span>
+              {cta}
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-label={labels.more}
+                onClick={() => setPinned((v) => !v)}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+              >
+                <svg aria-hidden viewBox="0 0 16 16" className={cx("h-4 w-4 transition-transform", expanded && "rotate-180")}>
+                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             </div>
-            <div aria-hidden className="mt-2 flex gap-1">
-              {Array.from({ length: total }, (_, i) => (
-                <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < n ? "bg-brand" : "bg-white/20")} />
-              ))}
-            </div>
-            <p className="mt-3 text-[17px] leading-snug font-extrabold">{texts.title}</p>
-            <p className="mt-1 text-[15px] leading-relaxed text-white/85">{texts.body}</p>
-            <div className="mt-3 space-y-2">
-              {who && !who.isMe && switchForm(who, labels.switchTo, true, href)}
-              {who && who.isMe && <p className="text-[14px] font-bold text-brand">{here ? labels.you : labels.youGo}</p>}
-              {mine && !here && (
-                <Link href={href} className={cx(buttonClass({ variant: "primary", size: "sm" }), "w-full")}>
-                  {labels.goThere}
-                </Link>
-              )}
-              {!who && <div className="grid grid-cols-3 gap-1.5">{people.map((p) => switchForm(p, p.name, !p.isMe))}</div>}
-            </div>
-            <div className="mt-3 flex items-start justify-between gap-3 border-t border-white/15 pt-2">
-              <p className="t-small text-white/60">{labels.cast}</p>
-              <button type="button" onClick={replay} className="t-small shrink-0 font-bold text-white/70 underline underline-offset-2 hover:text-white">
-                {labels.replay}
-              </button>
-            </div>
+            {expanded && (
+              <div className="absolute top-full right-0 w-[min(calc(100vw-1.5rem),340px)] pt-2">
+                <div className="rounded-xl bg-ink p-4 text-white shadow-pop">
+                  <p className="text-[15px] leading-relaxed text-white/90">{texts.body}</p>
+                  {!who && <div className="mt-3 grid grid-cols-3 gap-1.5">{people.map((p) => switchForm(p, p.name, !p.isMe, undefined, true))}</div>}
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/15 pt-3">
+                    <button type="button" onClick={replay} className="t-small font-bold text-white/70 underline underline-offset-2 hover:text-white">
+                      {labels.replay}
+                    </button>
+                    <button type="button" onClick={() => write("demoGuide", "closed")} className="t-small font-bold text-white/70 hover:text-white">
+                      {labels.hide}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
-          <button type="button" onClick={() => write("demoGuide", "open")} className="ml-auto flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-extrabold text-white shadow-pop">
+          <button type="button" onClick={() => write("demoGuide", "open")} className="pointer-events-auto flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-extrabold text-white shadow-pop">
             <span aria-hidden className="h-2 w-2 rounded-full bg-brand" />
             {labels.show} · {labels.stepOf}
           </button>
@@ -187,29 +205,38 @@ export function DemoGuidePanel({
   );
 }
 
-/** Your turn: who you are now, what has happened so far, and what to do. Once per step. */
-function SceneCard({ n, total, texts, who, labels, onGo }: { n: number; total: number; texts: GuideTexts; who: Person; labels: { stepOf: string; letsGo: string; youAre: string; whatToDo: string }; onGo: () => void }) {
+function Progress({ n, total, dark }: { n: number; total: number; dark?: boolean }) {
+  return (
+    <span aria-hidden className="flex gap-0.5">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={cx("h-1.5 w-3 rounded-full", i < n ? "bg-brand" : dark ? "bg-white/20" : "bg-line")} />
+      ))}
+    </span>
+  );
+}
+
+/** A new chapter: who you are now, what's happening, what to do. Once per step. */
+function SceneCard({ n, total, texts, who, labels, onGo }: { n: number; total: number; texts: GuideTexts; who: Person; labels: { stepOf: string; letsGo: string; youAre: string }; onGo: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="demo-scene-title" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
-      <div className="w-[min(100%,480px)] rounded-xl bg-surface p-6 text-ink shadow-pop">
+      <div className="w-[min(100%,420px)] rounded-xl bg-surface p-6 text-ink shadow-pop">
         <div aria-hidden className="flex gap-1">
           {Array.from({ length: total }, (_, i) => (
             <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < n ? "bg-brand" : "bg-line")} />
           ))}
         </div>
         <p className="t-small mt-3 font-extrabold text-ink-3">{labels.stepOf}</p>
-        {texts.welcome && <p className="t-body mt-2 text-ink-2">{texts.welcome}</p>}
-        <div className="mt-4 flex items-center gap-3 rounded-lg bg-sunken p-3">
-          <Avatar name={who.name} size={44} />
-          <div className="min-w-0">
+        {texts.welcome && <p className="t-body mt-1 text-ink-2">{texts.welcome}</p>}
+        <div className="mt-4 flex items-center gap-3">
+          <Avatar name={who.name} size={40} />
+          <div className="min-w-0 leading-tight">
             <p className="t-small text-ink-3">{labels.youAre}</p>
             <p className="font-extrabold">{texts.whoLine}</p>
           </div>
         </div>
-        <h2 id="demo-scene-title" className="t-h2 mt-4">{texts.title}</h2>
+        <h2 id="demo-scene-title" className="t-h2 mt-5">{texts.title}</h2>
         <p className="t-body mt-1 text-ink-2">{texts.scene}</p>
-        <p className="t-small mt-4 font-extrabold text-ink-3">{labels.whatToDo}</p>
-        <p className="t-body mt-1">{texts.body}</p>
+        <p className="t-body mt-3 font-bold">{texts.body}</p>
         <button type="button" autoFocus onClick={onGo} className={cx(buttonClass({ variant: "primary" }), "mt-5 w-full")}>
           {labels.letsGo}
         </button>
@@ -223,13 +250,9 @@ function SceneCard({ n, total, texts, who, labels, onGo }: { n: number; total: n
  * the page to load the button, follows it on scroll and resize, and steps aside while a
  * dialog is open.
  */
-function Pointer({ selectors, stepOf, action, gotIt, onDismiss, onRect }: { selectors: string[]; stepOf: string; action: string; gotIt: string; onDismiss: () => void; onRect: (r: DOMRect | null) => void }) {
+function Pointer({ selectors, stepOf, action, gotIt, onDismiss }: { selectors: string[]; stepOf: string; action: string; gotIt: string; onDismiss: () => void }) {
   const key = selectors.join(",");
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const onRectRef = useRef(onRect);
-  useEffect(() => {
-    onRectRef.current = onRect;
-  });
 
   useEffect(() => {
     let timer = 0;
@@ -250,7 +273,6 @@ function Pointer({ selectors, stepOf, action, gotIt, onDismiss, onRect }: { sele
       }
       const r = el && !dialogOpen ? el.getBoundingClientRect() : null;
       setRect(r);
-      onRectRef.current(r);
       timer = window.setTimeout(tick, 250);
     };
     timer = window.setTimeout(tick, 0);

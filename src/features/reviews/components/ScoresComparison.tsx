@@ -88,7 +88,7 @@ export function ScoresComparison({ rows, peers, showNames }: { rows: CompareRow[
           <h3 className="t-small mt-6 mb-2 font-extrabold text-ink-2">{t("responses")}</h3>
           <div className="divide-y-2 divide-line">
             {rows.map((r) => {
-              // Group the answers by score, highest first: "Great: Krit, Mali".
+              // Group the answers by score, highest first: "Great: Daniel, Mali".
               const scores = [...new Set(r.answers.map((a) => a.score))].sort((a, b) => b - a);
               return (
                 <div key={r.code} className="grid gap-2 py-3 sm:grid-cols-[180px_minmax(0,1fr)]">

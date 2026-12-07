@@ -9,13 +9,13 @@ describe("demo guide", () => {
     expect(at({ status: null })).toMatchObject({ n: 1, who: "E002", key: "startCycle" });
     expect(at({ status: "draft" }).key).toBe("openGoals");
   });
-  it("goals: Thanakorn proposes, Krit agrees, HR fills the rest and opens reviews", () => {
+  it("goals: Tom proposes, Daniel agrees, HR fills the rest and opens reviews", () => {
     expect(at({})).toMatchObject({ n: 2, who: "E011", key: "addGoal" });
     expect(at({ tkProposed: 1 })).toMatchObject({ who: "E010", key: "agreeGoal" });
     expect(at({ tkAgreed: 1, withGoals: 1 })).toMatchObject({ n: 3, key: "fillGoals" });
     expect(at({ tkAgreed: 1, withGoals: 8 }).key).toBe("startReviews");
   });
-  it("reviews: self first, then Krit, then the demo fill, then fairness", () => {
+  it("reviews: self first, then Daniel, then the demo fill, then fairness", () => {
     const r = { status: "reviewing" as const };
     expect(at(r)).toMatchObject({ n: 4, who: "E011", key: "selfReview" });
     expect(at({ ...r, tkSelf: true })).toMatchObject({ who: "E010", targets: ["review-tk", "submit-review-tk"] });
@@ -24,7 +24,7 @@ describe("demo guide", () => {
     expect(at({ ...r, tkSelf: true, kritReviewedTk: true, missing: 0 }, null).key).toBe("fairness"); // not HR: can't tell, HR's turn
     expect(at({ ...r, tkSelf: true, kritReviewedTk: true, missing: 0 }, 0)).toMatchObject({ n: 7, key: "startCalibration" });
   });
-  it("calibration: Krit signs, demo signs the rest, lock, publish, results", () => {
+  it("calibration: Daniel signs, demo signs the rest, lock, publish, results", () => {
     const c = { status: "calibrating" as const };
     expect(at(c)).toMatchObject({ who: "E010", key: "signOff" });
     expect(at({ ...c, kritSigned: true, signed: 1 }).key).toBe("signOthers");

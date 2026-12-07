@@ -1,6 +1,6 @@
 # Demo script
 
-The step-by-step walkthrough lives in the [README](../README.md#guide-one-review-cycle-step-by-step): sign in as Nattaya (HR) with the demo account and follow steps 0 to 8. The sample company is 11 people: Nattaya (HR), Krit's Engineering team and Anan's Sales team, four people each. To start over: Review cycle → Calibrate and publish → *Reset demo data*.
+The step-by-step walkthrough lives in the [README](../README.md#guide-one-review-cycle-step-by-step): sign in as Hannah (HR) with the demo account and follow steps 0 to 8. The sample company is 11 people: Hannah (HR), Daniel's Engineering team and Sarah's Sales team, four people each. To start over: Review cycle → Calibrate and publish → *Reset demo data*.
 
 What to say at each step:
 

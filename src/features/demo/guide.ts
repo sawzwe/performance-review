@@ -18,7 +18,7 @@ export type DemoState = {
   kritSigned: boolean;
 };
 
-/** Demo personas: Nattaya (HR), Krit (manager), Thanakorn (employee). */
+/** Demo personas: Hannah (HR), Daniel (manager), Tom (employee). */
 export type Who = "E002" | "E010" | "E011" | null;
 
 export type GuideStep = {

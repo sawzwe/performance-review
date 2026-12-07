@@ -114,9 +114,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           ))}
         </nav>
         )}
-        {/* Room at the bottom so the demo guide never covers the last buttons on a page. */}
-        <main className={`flex-1 px-1 pt-4 sm:px-2 md:pt-2 lg:pl-0 ${env.demoMode ? "pb-[28rem]" : "pb-10"}`}>{children}</main>
+        {/* Demo only: the guide pill floats at the top right, above the page. */}
         {env.demoMode && <DemoGuide user={user} />}
+        <main className="flex-1 px-1 pt-4 pb-10 sm:px-2 md:pt-2 lg:pl-0">{children}</main>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { demoStep, type DemoState } from "../guide";
 import { DemoGuidePanel } from "./DemoGuidePanel";
 
 /**
- * Demo mode only: a small panel on every page saying which step of the story you're on,
+ * Demo mode only: a small pill on every page saying which step of the story you're on,
  * who does it, where, and which button to press (highlighted on the page). Anyone can
  * follow the whole year without reading the README first.
  */
@@ -42,17 +42,15 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
         guide: t("label"),
         stepOf: t("stepOf", { n: step.n, total: 8 }),
         you: t("you"),
-        youGo: t("youGo"),
         switchTo: t("switchTo", { name: step.who ? name(step.who) : "" }),
         goThere: t("goThere"),
         hide: t("hide"),
         show: t("show"),
-        cast: t("cast"),
+        more: t("more"),
         letsGo: t("letsGo"),
         gotIt: t("gotIt"),
         replay: t("replay"),
         youAre: t("youAre"),
-        whatToDo: t("whatToDo"),
       }}
     />
   );

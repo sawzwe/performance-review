@@ -49,7 +49,7 @@ We have **self + manager** today. Upward and peer reviews don't exist yet (see 2
 
 ### 2.2 Responses comparison (per person) — Priority: should
 
-- **What:** per competency, each answer as a simple word with who gave it (avatar + name), e.g. "Great: Krit, Somchai".
+- **What:** per competency, each answer as a simple word with who gave it (avatar + name), e.g. "Great: Daniel, Somchai".
 - **Words (Decide):** one 5-step scale used everywhere: **1 Poor, 2 Fair, 3 Good, 4 Great, 5 Excellent**. Replaces "Below what was expected / Outstanding" style labels in the form and the results.
 - **Where:** under the scores table. Option "Hide reviewer names" for when peers/upward exist (anonymous).
 - **Data:** exists. Label change = messages only, plus the rating names on results.

@@ -11,9 +11,9 @@ const employee = (over: Partial<EmployeeResult> = {}): EmployeeResult => ({
 
 describe("explanations", () => {
   it("names the manager whose pattern moves the score, with the right direction", () => {
-    const lines = explainEmployee(employee(), { goalWeight: 0.7, reviewers: [{ stats: reviewer(), name: "Krit" }], transfer: null });
+    const lines = explainEmployee(employee(), { goalWeight: 0.7, reviewers: [{ stats: reviewer(), name: "Daniel" }], transfer: null });
     expect(lines.map((l) => l.key)).toEqual(["employee.formula", "employee.reviewerLow", "employee.pending"]);
-    expect(lines[1].values).toMatchObject({ name: "Krit", bias: "0.70", correction: "0.56" });
+    expect(lines[1].values).toMatchObject({ name: "Daniel", bias: "0.70", correction: "0.56" });
   });
 
   it("explains a transfer split by months", () => {

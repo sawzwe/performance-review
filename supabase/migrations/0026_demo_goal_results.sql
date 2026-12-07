@@ -1,5 +1,5 @@
 -- Demo: "add goals for everyone else" also plays out the year for goals that were
--- already agreed (Thanakorn's own goal in the guide), so no reviewed goal is left
+-- already agreed (Tom's own goal in the guide), so no reviewed goal is left
 -- "Not started". Same function as 0023 plus the update at the top.
 
 create or replace function public.demo_fill_goals(p_cycle uuid) returns int
@@ -13,7 +13,7 @@ begin
     raise exception 'Goal setting is not open in this cycle';
   end if;
 
-  -- The year passes: goals people set and agreed themselves (in the demo, Thanakorn's)
+  -- The year passes: goals people set and agreed themselves (in the demo, Tom's)
   -- get a result too, following the same level as everyone else. Without this his only
   -- goal would still read "Not started" when his review comes in.
   update public.goals g

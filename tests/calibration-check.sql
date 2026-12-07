@@ -18,18 +18,18 @@ update cycles set status = 'calibrating' where id = (select id from c);
 insert into calibration_ratings (cycle_id, employee_id, reviewer_id, final_score, rating)
 select p.cycle_id, p.employee_id, p.reviewer_id, 3.5, 3 from participants p where p.cycle_id = (select id from c) and not p.excluded;
 
-\echo '--- 2. Krit (manager) sees other teams, but not himself and not peer managers he does not review'
-select pg_temp.as_user('krit@lotusridge.test'); set role authenticated;
+\echo '--- 2. Daniel (manager) sees other teams, but not himself and not peer managers he does not review'
+select pg_temp.as_user('daniel@ridgeco.test'); set role authenticated;
 select (select count(*) from calibration_ratings) visible,
-       (select count(*) from calibration_ratings r join employees e on e.id = r.employee_id where e.email = 'krit@lotusridge.test') own_row,
-       (select count(*) from calibration_ratings r join employees e on e.id = r.employee_id where e.email = 'anan@lotusridge.test') anan_row,
-       (select count(*) from calibration_ratings r join employees e on e.id = r.employee_id where e.email = 'korn@lotusridge.test') korn_other_team;
-\echo '--- 3. Krit signs off (expect INSERT 0 1)'
+       (select count(*) from calibration_ratings r join employees e on e.id = r.employee_id where e.email = 'daniel@ridgeco.test') own_row,
+       (select count(*) from calibration_ratings r join employees e on e.id = r.employee_id where e.email = 'sarah@ridgeco.test') anan_row,
+       (select count(*) from calibration_ratings r join employees e on e.id = r.employee_id where e.email = 'jack@ridgeco.test') korn_other_team;
+\echo '--- 3. Daniel signs off (expect INSERT 0 1)'
 insert into calibration_signoffs (cycle_id, manager_id) values ((select id from c), (select employee_id from profiles where user_id = auth.uid()));
 reset role;
 
-\echo '--- 4. Thanakorn (employee) sees nothing and cannot sign off (expect 0, then RLS error)'
-select pg_temp.as_user('thanakorn@lotusridge.test'); set role authenticated;
+\echo '--- 4. Tom (employee) sees nothing and cannot sign off (expect 0, then RLS error)'
+select pg_temp.as_user('tom@ridgeco.test'); set role authenticated;
 select count(*) employee_visible from calibration_ratings;
 insert into calibration_signoffs (cycle_id, manager_id) values ((select id from c), (select employee_id from profiles where user_id = auth.uid()));
 reset role;
@@ -57,8 +57,8 @@ insert into adjustments (cycle_id, employee_id, raw_score, suggested_score, fina
 select (select id from c), employee_id, 3, 3, 4, 'override', 'too late', employee_id from participants where cycle_id = (select id from c) limit 1;
 reset role;
 
-\echo '--- 9. Before publish, Thanakorn still has no result for this cycle (expect 0)'
-select pg_temp.as_user('thanakorn@lotusridge.test'); set role authenticated;
+\echo '--- 9. Before publish, Tom still has no result for this cycle (expect 0)'
+select pg_temp.as_user('tom@ridgeco.test'); set role authenticated;
 select count(*) own_results_this_cycle from results where cycle_id = (select id from c);
 reset role;
 

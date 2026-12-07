@@ -8,10 +8,10 @@ export const DEMO_ACCOUNT = { email: "hr@example.com", password: DEMO_PASSWORD }
  * tried end to end). Fixed list: the switcher can never sign in as an arbitrary account.
  */
 export const PERSONAS = [
-  { code: "E002", name: "Nattaya Srisuk", email: "hr@example.com", role: "hr" },
-  { code: "E010", name: "Krit Wongsakul", email: "krit@lotusridge.test", role: "manager" },
-  { code: "E011", name: "Thanakorn Jaidee", email: "thanakorn@lotusridge.test", role: "employee" },
-  { code: "E015", name: "Chanin Siriwat", email: "chanin@lotusridge.test", role: "employee" },
+  { code: "E002", name: "Hannah Reed", email: "hr@example.com", role: "hr" },
+  { code: "E010", name: "Daniel Moore", email: "daniel@ridgeco.test", role: "manager" },
+  { code: "E011", name: "Tom Baker", email: "tom@ridgeco.test", role: "employee" },
+  { code: "E015", name: "Ben Carter", email: "ben@ridgeco.test", role: "employee" },
 ] as const;
 
 export type Persona = (typeof PERSONAS)[number];

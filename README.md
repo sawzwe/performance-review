@@ -13,21 +13,21 @@ A working prototype of a Performance Management feature, built for the Gofive **
 
 ## Where to start
 
-Sign in with **Use demo account**. You are **Nattaya, HR**. Password for every account: `Demo@2026`.
+Sign in with **Use demo account**. You are **Hannah, HR**. Password for every account: `Demo@2026`.
 
 The app then walks you through the story itself, in three layers:
 
-- **Scene cards.** When it's a new person's turn, or a big stage starts (fairness, calibration, publishing), a card says who you are now (for example "Krit Wongsakul, Engineering Manager"), what has happened so far, and what to do. Press *Show me*.
+- **Scene cards.** When it's a new person's turn, or a big stage starts (fairness, calibration, publishing), a card says who you are now (for example "Daniel Moore, Engineering Manager"), what has happened so far, and what to do. Press *Show me*.
 - **A pointer.** A blue speech bubble with an arrow sits next to the exact button to press, and the button blinks.
-- **The guide panel**, bottom right on every page: which of the 8 steps you're on, who does it next (*Switch to Krit* signs you in as him and opens the page his step is on) and *Take me there*. *Hide* folds it away; *Replay the story* shows the scene cards again.
+- **The guide pill**, top right on every page: the step you're on and the one thing to do next (*Switch to Daniel* signs you in as him and opens his page, *Take me there*, or *Your turn*). Hover it for details, *Replay the story* or *Hide guide*.
 
-You only play three people: **Nattaya** (HR), **Krit** (manager) and **Thanakorn** (employee). Buttons starting with **Demo:** fill in the other people, so one person can run the whole year in about 15 minutes.
+You only play three people: **Hannah** (HR), **Daniel** (manager) and **Tom** (employee). Buttons starting with **Demo:** fill in the other people, so one person can run the whole year in about 15 minutes.
 
 The big steps (open goal setting, start reviews, start calibration, sign off, lock, publish) ask you to confirm and say what will change, because each one moves the whole company on.
 
 ## What's in the app
 
-**HR (Nattaya)**
+**HR (Hannah)**
 - Review cycles: create one with dates and scoring rules, then move it through goal setting, reviews, calibration and publishing.
 - Collect reviews: who is waiting and why; remind, extend a deadline, assign a reviewer, close without a review, and choose who is ranked. Participation and heatmap views.
 - Fairness check, per manager: how far they rate from the company, the facts they didn't score (goals done, peers, their own reports' view), and one decision for the team with a reason.
@@ -35,12 +35,12 @@ The big steps (open goal setting, start reviews, start calibration, sign off, lo
 - Dashboard: 9-box (performance × potential), rating spread, check-in mood, everyone with their reason.
 - People: directory and profiles with growth across years, scores compared (manager, self, peers), what stands out and what to learn, and how a manager's team sees them.
 
-**Managers (Krit)**
+**Managers (Daniel)**
 - Agree goals or send them back with a note; log one-to-ones; remind people about their self review.
 - Write reviews next to the evidence (goals, the person's self review, peers' average) and rate potential.
 - Calibrate: compare ratings across teams and sign off. After results: how their team sees them (upward averages).
 
-**Employees (Thanakorn)**
+**Employees (Tom)**
 - One next step at a time; goals; one-to-ones with mood and blockers.
 - Self review, peer reviews and an anonymous review of their manager.
 - Their result with reasons and learning suggestions, and a way to ask HR to explain. Never a ranking against colleagues.
@@ -125,29 +125,29 @@ flowchart LR
 
 ### 0. Meet the sample company
 
-The data starts with people only: no review has happened yet. 11 people: Nattaya runs HR, and there are two teams of four. Two teams is the smallest setup where the app can compare managers (a manager is only judged with 4 or more reviews).
+The data starts with people only: no review has happened yet. 11 people: Hannah runs HR, and there are two teams of four. Two teams is the smallest setup where the app can compare managers (a manager is only judged with 4 or more reviews).
 
 ```mermaid
 flowchart TB
   classDef hr fill:#FFE8D9,stroke:#C2410C,color:#1F1A17
   classDef mgr fill:#DCEBFF,stroke:#1D4ED8,color:#0F172A
   classDef emp fill:#DDF5E6,stroke:#15803D,color:#052E16
-  N["Nattaya Srisuk<br/>Head of People (HR)"]:::hr
-  K["Krit Wongsakul<br/>Engineering Manager"]:::mgr
-  A["Anan Rattanakul<br/>Sales Manager"]:::mgr
-  K --> T["Thanakorn"]:::emp
-  K --> C["Chanin"]:::emp
-  K --> S["Supansa"]:::emp
-  K --> P["Pongsakorn"]:::emp
-  A --> W["Wanida"]:::emp
-  A --> KO["Korn"]:::emp
-  A --> B["Benjamas"]:::emp
-  A --> O["Orawan"]:::emp
+  N["Hannah Reed<br/>Head of People (HR)"]:::hr
+  K["Daniel Moore<br/>Engineering Manager"]:::mgr
+  A["Sarah Mitchell<br/>Sales Manager"]:::mgr
+  K --> T["Tom"]:::emp
+  K --> C["Ben"]:::emp
+  K --> S["Lucy"]:::emp
+  K --> P["Ryan"]:::emp
+  A --> W["Emma"]:::emp
+  A --> KO["Jack"]:::emp
+  A --> B["Olivia"]:::emp
+  A --> O["Chloe"]:::emp
 ```
 
 ### 1. Start a review cycle
 
-- **Who:** Nattaya (HR)
+- **Who:** Hannah (HR)
 - **Where:** Dashboard → *Start a review cycle*
 - **Do:** check the dates and rules on the form → *Create cycle* → *Open goal setting* → confirm.
 - **Notice:** everyone with a manager is added automatically. Under *Rules* you can change the 70 / 30 split between goals and competencies, and the other fairness settings.
@@ -162,9 +162,9 @@ flowchart LR
 
 ### 2. Set and agree goals
 
-- **Who:** Thanakorn, then Krit (View as)
-- **Where:** Thanakorn: *My performance*. Krit: *My team*.
-- **Do:** as Thanakorn, add a goal (what, how it's measured, due date, priority). As Krit, agree it or ask for a change, and log a one-to-one.
+- **Who:** Tom, then Daniel (View as)
+- **Where:** Tom: *My performance*. Daniel: *My team*.
+- **Do:** as Tom, add a goal (what, how it's measured, due date, priority). As Daniel, agree it or ask for a change, and log a one-to-one.
 - **Notice:** a goal only counts once the manager agrees it. If the employee changes it later, it goes back for approval.
 
 ```mermaid
@@ -183,7 +183,7 @@ flowchart LR
 
 ### 3. Fast-forward the year and open reviews
 
-- **Who:** Nattaya
+- **Who:** Hannah
 - **Where:** Review cycle
 - **Do:** *Demo: add goals for everyone else* (goals and one-to-ones for the 7 people you're not playing) → *Start reviews* → confirm.
 - **Notice:** each person gets up to 3 teammates as peer reviewers, picked automatically.
@@ -197,10 +197,10 @@ flowchart LR
 
 ### 4. Write reviews
 
-- **Who:** Thanakorn, then Krit
-- **Where:** Thanakorn: *My performance*. Krit: *My team* → Thanakorn.
-- **Do:** as Thanakorn: self review (the peer reviews and *Review your manager* are optional). Then as Krit: *Start review* next to Thanakorn, score each goal and competency 1 to 5, pick his potential, *Submit review*. Only Thanakorn: the next step fills in everyone else.
-- **Notice:** only the manager's review makes the score; self and peer scores are shown next to it for comparison. A 1 or a 5 needs a comment. Krit can't send his review until Thanakorn's self review is in, or the self-review deadline has passed.
+- **Who:** Tom, then Daniel
+- **Where:** Tom: *My performance*. Daniel: *My team* → Tom.
+- **Do:** as Tom: self review (the peer reviews and *Review your manager* are optional). Then as Daniel: *Start review* next to Tom, score each goal and competency 1 to 5, pick his potential, *Submit review*. Only Tom: the next step fills in everyone else.
+- **Notice:** only the manager's review makes the score; self and peer scores are shown next to it for comparison. A 1 or a 5 needs a comment. Daniel can't send his review until Tom's self review is in, or the self-review deadline has passed.
 
 ```mermaid
 flowchart TB
@@ -219,7 +219,7 @@ flowchart TB
 
 ### 5. Collect reviews
 
-- **Who:** Nattaya
+- **Who:** Hannah
 - **Where:** Review cycle → step 1, *Collect reviews*
 - **Do:** look at who is still waiting, then *Demo: fill in everyone else's reviews*.
 - **Notice:** for anyone still waiting, HR can remind, extend the deadline, assign a reviewer, or close without a review. *Ranking* lets HR review someone without ranking them, or leave them out, always with a reason.
@@ -236,10 +236,10 @@ flowchart LR
 
 ### 6. Make it fair
 
-- **Who:** Nattaya
+- **Who:** Hannah
 - **Where:** Review cycle → step 2, *Fairness check*
-- **Do:** open Krit, then Anan. For each, decide once for the whole team: *Correct the scores* or *Keep the scores*, with a reason.
-- **Notice:** Krit rates below the company and Anan above. Next to that, the card shows facts the manager didn't score: the team's goals done, the peers' average, and how the manager's own reports rate them. Each person shows whether their rating word changes (Great → Good).
+- **Do:** open Daniel, then Sarah. For each, decide once for the whole team: *Correct the scores* or *Keep the scores*, with a reason.
+- **Notice:** Daniel rates below the company and Sarah above. Next to that, the card shows facts the manager didn't score: the team's goals done, the peers' average, and how the manager's own reports rate them. Each person shows whether their rating word changes (Great → Good).
 
 ```mermaid
 flowchart TB
@@ -259,9 +259,9 @@ flowchart TB
 
 ### 7. Calibrate, lock and publish
 
-- **Who:** Nattaya, and the managers
-- **Where:** Review cycle → step 3, *Calibrate and publish*. Krit: *My team* → *Calibrate*.
-- **Do:** *Start calibration* → as Krit, *Sign off* → as Nattaya, *Demo: sign off for all managers* (for Anan) → *Lock calibration* → *Publish results*. Each of these asks you to confirm first.
+- **Who:** Hannah, and the managers
+- **Where:** Review cycle → step 3, *Calibrate and publish*. Daniel: *My team* → *Calibrate*.
+- **Do:** *Start calibration* → as Daniel, *Sign off* → as Hannah, *Demo: sign off for all managers* (for Sarah) → *Lock calibration* → *Publish results*. Each of these asks you to confirm first.
 - **Notice:** nobody sees their own result until calibration is locked and HR publishes. This is checked in the database, not just hidden on screen.
 
 ```mermaid
@@ -278,7 +278,7 @@ flowchart LR
 
 - **Who:** everyone
 - **Where:** their own home page
-- **Do:** as Thanakorn, open his result. As Krit, see how his team rates him. As Nattaya, open the Dashboard and a person's profile.
+- **Do:** as Tom, open his result. As Daniel, see how his team rates him. As Hannah, open the Dashboard and a person's profile.
 - **Notice:** employees see their own rating and the reasons, never a ranking against colleagues. HR sees the 9-box (performance × potential), the rating spread and the high and low performers.
 
 ```mermaid
@@ -342,7 +342,7 @@ npm run dev                  # http://localhost:3000
 
 ### Database
 
-Run the files in `supabase/migrations/` in order (0001 to 0026) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and use *Reset demo data* to load the sample company.
+Run the files in `supabase/migrations/` in order (0001 to 0027) in the Supabase **SQL Editor**, or with `supabase db push`. Then sign in as HR and use *Reset demo data* to load the sample company.
 
 ## Checks
 

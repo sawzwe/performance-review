@@ -79,17 +79,17 @@ flowchart TB
   classDef hr fill:#FFE8D9,stroke:#C2410C,color:#1F1A17
   classDef mgr fill:#DCEBFF,stroke:#1D4ED8,color:#0F172A
   classDef emp fill:#DDF5E6,stroke:#15803D,color:#052E16
-  N["Nattaya Srisuk<br/>Head of People (HR)"]:::hr
-  K["Krit Wongsakul<br/>Engineering Manager"]:::mgr
-  A["Anan Rattanakul<br/>Sales Manager"]:::mgr
-  K --> T["Thanakorn"]:::emp
-  K --> C["Chanin"]:::emp
-  K --> S["Supansa"]:::emp
-  K --> P["Pongsakorn"]:::emp
-  A --> W["Wanida"]:::emp
-  A --> KO["Korn"]:::emp
-  A --> B["Benjamas"]:::emp
-  A --> O["Orawan"]:::emp
+  N["Hannah Reed<br/>Head of People (HR)"]:::hr
+  K["Daniel Moore<br/>Engineering Manager"]:::mgr
+  A["Sarah Mitchell<br/>Sales Manager"]:::mgr
+  K --> T["Tom"]:::emp
+  K --> C["Ben"]:::emp
+  K --> S["Lucy"]:::emp
+  K --> P["Ryan"]:::emp
+  A --> W["Emma"]:::emp
+  A --> KO["Jack"]:::emp
+  A --> B["Olivia"]:::emp
+  A --> O["Chloe"]:::emp
 ```
 
 ## 1. Start a review cycle

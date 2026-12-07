@@ -66,10 +66,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const team = [
-  { name: "Krit Wongsa", dept: "Engineering", goals: "6 / 7", score: "3.1", adjusted: "3.8", flag: <Badge tone="warning" dot>Harsh rater</Badge> },
-  { name: "Anan Chaiyo", dept: "Sales", goals: "4 / 8", score: "4.6", adjusted: "3.8", flag: <Badge tone="warning" dot>Lenient rater</Badge> },
+  { name: "Daniel Moore", dept: "Engineering", goals: "6 / 7", score: "3.1", adjusted: "3.8", flag: <Badge tone="warning" dot>Harsh rater</Badge> },
+  { name: "Sarah Mitchell", dept: "Sales", goals: "4 / 8", score: "4.6", adjusted: "3.8", flag: <Badge tone="warning" dot>Lenient rater</Badge> },
   { name: "Pimchanok Rattana", dept: "Marketing", goals: "5 / 6", score: "3.9", adjusted: "3.9", flag: <Badge tone="info">Weighted 7/12</Badge> },
-  { name: "Nuttapong Sae-Tang", dept: "Engineering", goals: "1 / 2", score: "–", adjusted: "–", flag: <Badge>Not ranked</Badge> },
+  { name: "Nick Sae-Tang", dept: "Engineering", goals: "1 / 2", score: "–", adjusted: "–", flag: <Badge>Not ranked</Badge> },
 ];
 
 export default async function DesignPage({ searchParams }: PageProps<"/design">) {
@@ -153,7 +153,7 @@ export default async function DesignPage({ searchParams }: PageProps<"/design">)
             {(p) => <Input {...p} type="date" defaultValue="2026-06-30" />}
           </Field>
           <Field label="Work email" error="Enter a valid email address.">
-            {(p) => <Input {...p} type="email" defaultValue="krit@lotusridge" />}
+            {(p) => <Input {...p} type="email" defaultValue="daniel@ridgeco" />}
           </Field>
           <Field label="Reviewer">{(p) => <Input {...p} disabled defaultValue="Assigned by HR" />}</Field>
           <Field label="Status">
@@ -250,10 +250,10 @@ export default async function DesignPage({ searchParams }: PageProps<"/design">)
 
       <Section title="Explain" note="Every number the system produces can open to show how it was worked out.">
         <div className="max-w-2xl space-y-3">
-          <Explain summary="Why is Anan's team adjusted down?">
-            Anan&apos;s average rating is 4.6, which is 1.1 above the company average. His team finished 4 of 8 goals, so the high scores are not backed by results. With 6 people in the team, the system trusts the pattern 75% and moves scores down by 0.8. HR can override this.
+          <Explain summary="Why is Sarah's team adjusted down?">
+            Sarah&apos;s average rating is 4.6, which is 1.1 above the company average. Her team finished 4 of 8 goals, so the high scores are not backed by results. With 6 people in the team, the system trusts the pattern 75% and moves scores down by 0.8. HR can override this.
           </Explain>
-          <Explain summary="Why is Nuttapong not ranked?">He joined in October, less than 3 months before the cycle closed. He gets feedback but is left out of the ranking.</Explain>
+          <Explain summary="Why is Nick not ranked?">He joined in October, less than 3 months before the cycle closed. He gets feedback but is left out of the ranking.</Explain>
         </div>
       </Section>
 
@@ -305,7 +305,7 @@ export default async function DesignPage({ searchParams }: PageProps<"/design">)
           <div className="space-y-3">
             <Notice tone="info" title="Calibration is open">Managers can compare ratings across teams until Friday.</Notice>
             <Notice tone="success">Review submitted. Your manager has been told.</Notice>
-            <Notice tone="warning" title="Krit rates lower than other managers" action={<Button variant="secondary" size="sm">See reasons</Button>}>
+            <Notice tone="warning" title="Daniel rates lower than other managers" action={<Button variant="secondary" size="sm">See reasons</Button>}>
               His team&apos;s average is 0.9 below the company. Check before results are published.
             </Notice>
             <Notice tone="danger" title="Couldn't publish results">Three reviews are still in draft. Finish them first.</Notice>
@@ -341,14 +341,14 @@ export default async function DesignPage({ searchParams }: PageProps<"/design">)
       <Section title="People">
         <Card className="space-y-3 p-6">
           <div className="flex flex-wrap items-end gap-3">
-            <Avatar name="Nattaya Srisuk" size={56} />
-            <Avatar name="Krit Wongsa" size={44} />
-            <Avatar name="Anan Chaiyo" size={36} />
+            <Avatar name="Hannah Reed" size={56} />
+            <Avatar name="Daniel Moore" size={44} />
+            <Avatar name="Sarah Mitchell" size={36} />
             <Avatar name="Pimchanok Rattana" size={28} />
           </div>
-          <ListRow leading={<Avatar name="Krit Wongsa" />} title="Krit Wongsa" subtitle="Engineering Manager, 8 reports" trailing={<Badge tone="warning" dot>Harsh rater</Badge>} />
+          <ListRow leading={<Avatar name="Daniel Moore" />} title="Daniel Moore" subtitle="Engineering Manager, 8 reports" trailing={<Badge tone="warning" dot>Harsh rater</Badge>} />
           <ListRow leading={<Avatar name="Pimchanok Rattana" />} title="Pimchanok Rattana" subtitle="Moved from Sales to Marketing in May" trailing={<Badge tone="info">Weighted 7/12</Badge>} />
-          <ListRow leading={<Avatar name="Nuttapong Sae-Tang" />} title="Nuttapong Sae-Tang" subtitle="Joined in October" trailing={<Badge>Not ranked</Badge>} />
+          <ListRow leading={<Avatar name="Nick Sae-Tang" />} title="Nick Sae-Tang" subtitle="Joined in October" trailing={<Badge>Not ranked</Badge>} />
         </Card>
       </Section>
 
