@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { ActionDialog } from "@/shared/ui";
-import { advanceCycleAction, demoFillGoalsAction } from "../actions";
-import { env } from "@/shared/config/env";
+import { advanceCycleAction } from "../actions";
 
 /**
  * Before reviews: the one button that moves the cycle on. Draft -> goal setting (people set
@@ -34,13 +32,6 @@ export async function StagePanel({ cycleId, status, people, goals, noReviewer = 
           <input type="hidden" name="cycleId" value={cycleId} />
           <input type="hidden" name="to" value={status === "draft" ? "active" : "reviewing"} />
         </ActionDialog>
-        {/* Demo: one person can't play every employee, so fill in everyone else's year. */}
-        {env.demoMode && status === "active" && (
-          <ActionForm action={demoFillGoalsAction} className="space-y-3">
-            <input type="hidden" name="cycleId" value={cycleId} />
-            <SubmitButton variant="soft" demo="demo-goals">{t("demoGoals")}</SubmitButton>
-          </ActionForm>
-        )}
       </div>
     </section>
   );

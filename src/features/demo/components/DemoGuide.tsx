@@ -55,6 +55,8 @@ export async function DemoGuide({ user }: { user: CurrentUser }) {
         youAre: t("youAre"),
         skip: t("skip"),
         switchPerson: t("switchPerson"),
+        turnOf: t("turnOf", { name: step.who ? name(step.who) : "" }),
+        notNow: t("notNow"),
       }}
     />
   );

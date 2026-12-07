@@ -5,7 +5,7 @@ export const GUIDE_EVENT = "demoGuide";
 export function clearStory() {
   try {
     Object.keys(localStorage)
-      .filter((k) => k.startsWith("demoScene:") || k.startsWith("demoTip:") || k === "demoLastWho")
+      .filter((k) => k.startsWith("demoScene:") || k.startsWith("demoTip:") || k.startsWith("demoHandoff:") || k === "demoLastWho")
       .forEach((k) => localStorage.removeItem(k));
     localStorage.setItem("demoGuide", "open");
   } catch {}

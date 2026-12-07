@@ -2,12 +2,10 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { env } from "@/shared/config/env";
 import { ActionDialog, Button, buttonClass, EmptyState, Notice } from "@/shared/ui";
-import { ActionForm, SubmitButton } from "@/shared/ui/forms";
 import { loadCalibration } from "@/features/cycles/calibration.service";
 import { computeCycleFairness } from "@/features/fairness/service";
-import { demoFillAction, demoSignOffAllAction, lockCalibrationAction, publishResultsAction, reopenReviewsAction, startCalibrationAction, unlockCalibrationAction } from "@/features/cycles/actions";
+import { lockCalibrationAction, publishResultsAction, reopenReviewsAction, startCalibrationAction, unlockCalibrationAction } from "@/features/cycles/actions";
 import { AlignmentTable, RatingsTable, SignOffList } from "@/features/cycles/components/CalibrationParts";
 import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 import { NoCycleYet } from "@/features/cycles/components/NoCycleYet";
@@ -55,9 +53,6 @@ export default async function HrCalibrationPage() {
                   {hidden}
                 </ActionDialog>
               )}
-              {env.demoMode && missing > 0 && (
-                <ActionForm action={demoFillAction}>{hidden}<SubmitButton variant="soft" size="sm" demo="demo-reviews">{t("demo.fillShort")}</SubmitButton></ActionForm>
-              )}
             </div>
           </div>
         )}
@@ -85,10 +80,6 @@ export default async function HrCalibrationPage() {
                   </ActionDialog>
                 )}
                 {!allSigned && <p className="t-small text-ink-3">{t("next.lock.waiting", { n: c.managers.length - c.signedCount })}</p>}
-                {/* Demo: one person plays every manager, so sign off for all of them here. */}
-                {env.demoMode && !allSigned && (
-                  <ActionForm action={demoSignOffAllAction}>{hidden}<SubmitButton variant="soft" size="sm" block demo="demo-signoff">{t("demo.signAllShort")}</SubmitButton></ActionForm>
-                )}
                 {/* Rare way back, kept quiet: a manager found a mistake in a review. */}
                 <ActionDialog trigger={t("next.lock.reopen")} triggerVariant="ghost" title={t("next.lock.reopenTitle")} description={t("next.lock.reopenBody")} action={reopenReviewsAction} submitLabel={t("next.lock.reopen")} cancelLabel={t("cancel")}>
                   {hidden}

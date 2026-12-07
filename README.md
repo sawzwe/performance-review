@@ -20,6 +20,7 @@ The app then walks you through the story itself, in three layers:
 - **Scene cards.** When it's a new person's turn, or a big stage starts (fairness, calibration, publishing), a card says who you are now (for example "Daniel Moore, Engineering Manager"), what has happened so far, and what to do. Press *Show me*.
 - **A pointer.** A blue speech bubble with an arrow sits next to the exact button to press, and the button blinks.
 - **The guide pill**, top right on every page: the step you're on and the one thing to do next (*Switch to Daniel* signs you in as him and opens his page, *Take me there*, or *Your turn*). Hover it for details, *Replay the story* or *Hide guide*.
+- **Hand-over cards.** When your part is done, a card says whose turn it is ("Daniel's turn") with one button: *Switch to Daniel*. At the end, a last card lets you see the year as each person.
 - **Skip ahead.** When the next thing is other people's work (the other 7 people's goals, their reviews, Sarah's sign-off), the pill offers *Skip ahead* instead of making you play them. It does their part and hands you back to Hannah.
 - **Reset demo**, in the left menu above *View as*: clears everything and starts the story again from step 1, from any page and as anyone.
 

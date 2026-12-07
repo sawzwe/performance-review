@@ -1730,8 +1730,8 @@
       },
       "results": {
         "title": "See the results",
-        "scene": "The year is done.",
-        "body": "See it as each person. Reset demo (left menu) starts over.",
+        "scene": "That's the year: goals, reviews, a fairness check, calibration and results.",
+        "body": "See it as each person. Reset demo, in the left menu, starts over.",
         "action": ""
       }
     },
@@ -1746,6 +1746,8 @@
     "replay": "Replay the story",
     "youAre": "You are",
     "skip": "Skip ahead",
-    "switchPerson": "Switch person"
+    "switchPerson": "Switch person",
+    "turnOf": "{name}'s turn",
+    "notNow": "Not now"
   }
 }

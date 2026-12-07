@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal, useFormStatus } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Avatar, buttonClass, cx } from "@/shared/ui";
 import { switchPersonaAction } from "@/features/auth/actions";
 import { demoSkipAction } from "../actions";
@@ -81,9 +81,10 @@ export function DemoGuidePanel({
   people: Person[];
   /** The next thing is other people's work: offer "Skip ahead". */
   skip?: Skip;
-  labels: { guide: string; stepOf: string; you: string; switchTo: string; goThere: string; hide: string; show: string; more: string; letsGo: string; gotIt: string; replay: string; youAre: string; skip: string; switchPerson: string };
+  labels: { guide: string; stepOf: string; you: string; switchTo: string; goThere: string; hide: string; show: string; more: string; letsGo: string; gotIt: string; replay: string; youAre: string; skip: string; switchPerson: string; turnOf: string; notNow: string };
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const open = useStored("demoGuide") !== "closed";
   const sceneSeen = useStored(`demoScene:${stepKey}`) === "1";
   const tipDismissed = useStored(`demoTip:${stepKey}`) === "1";
@@ -95,15 +96,19 @@ export function DemoGuidePanel({
   const lastWho = useStored("demoLastWho");
   const showScene = open && !!who && who.isMe && !sceneSeen && (lastWho !== who.code || CHAPTERS.has(stepKey));
   const pointerOn = open && mine && here && !showScene && !tipDismissed && !!selector;
-  // The details open on hover (or a tap on the arrow, for touch screens). A skip and the
-  // results start open, since what they do needs a sentence.
+  // Your part is done and someone else is next (or the people you don't play): say so in
+  // the middle of the screen, with the one button that carries on. Once per step.
+  const handoffSeen = useStored(`demoHandoff:${stepKey}`) === "1";
+  const showHandoff = open && !handoffSeen && (!!skip || (!!who && !who.isMe));
+  // The end of the year: one card to say so, and where to look.
+  const showFinale = open && !handoffSeen && !who && !skip;
+  // The details open on hover (or a tap on the arrow, for touch screens).
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const startsOpen = !!skip || (!who && !skip);
-  const expanded = hover || (startsOpen ? !pinned : pinned);
+  const expanded = hover || pinned;
 
-  const switchForm = (p: Person, label: string, primary?: boolean, next?: string, block?: boolean) => (
-    <form key={p.code} action={switchPersonaAction}>
+  const switchForm = (p: Person, label: string, primary?: boolean, next?: string, block?: boolean, onSubmit?: () => void) => (
+    <form key={p.code} action={switchPersonaAction} onSubmit={onSubmit}>
       <input type="hidden" name="code" value={p.code} />
       {next && <input type="hidden" name="next" value={next} />}
       <button className={cx(buttonClass({ variant: primary ? "primary" : "secondary", size: "sm" }), "rounded-full", block && "w-full")}>{label}</button>
@@ -137,6 +142,59 @@ export function DemoGuidePanel({
         <style>{`${selector}{outline:3px solid var(--color-info);outline-offset:3px;animation:demo-pulse 1.6s ease-in-out infinite}@keyframes demo-pulse{50%{outline-color:transparent}}`}</style>
       )}
 
+      {showHandoff && (
+        <Modal labelledBy="demo-handoff-title">
+          <Progress n={n} total={total} wide />
+          <p className="t-small mt-3 font-extrabold text-ink-3">{labels.stepOf}</p>
+          {who && !skip ? (
+            <>
+              <div className="mt-4 flex items-center gap-3">
+                <Avatar name={who.name} size={48} />
+                <div className="min-w-0 leading-tight">
+                  <h2 id="demo-handoff-title" className="t-h2">{labels.turnOf}</h2>
+                  <p className="t-small mt-0.5 text-ink-3">{texts.whoLine}</p>
+                </div>
+              </div>
+              <p className="t-body mt-4 font-bold">{texts.title}</p>
+              <p className="t-body mt-1 text-ink-2">{texts.scene}</p>
+              {/* This card already set the scene, so after switching it goes straight to the pointer. */}
+              <div className="mt-5">
+                {switchForm(who, labels.switchTo, true, href, true, () => {
+                  write(`demoScene:${stepKey}`, "1");
+                  write("demoLastWho", who.code);
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 id="demo-handoff-title" className="t-h2 mt-3">{texts.title}</h2>
+              <p className="t-body mt-1 text-ink-2">{texts.body}</p>
+              <form action={demoSkipAction} className="mt-5">
+                <input type="hidden" name="kind" value={skip} />
+                <SkipButton label={labels.skip} block />
+              </form>
+            </>
+          )}
+          <button type="button" onClick={() => write(`demoHandoff:${stepKey}`, "1")} className="t-small mt-3 w-full py-1 font-bold text-ink-3 hover:text-ink">
+            {labels.notNow}
+          </button>
+        </Modal>
+      )}
+
+      {showFinale && (
+        <Modal labelledBy="demo-finale-title">
+          <Progress n={n} total={total} wide />
+          <p className="t-small mt-3 font-extrabold text-ink-3">{labels.stepOf}</p>
+          <h2 id="demo-finale-title" className="t-h2 mt-3">{texts.title}</h2>
+          <p className="t-body mt-1 text-ink-2">{texts.scene}</p>
+          <p className="t-body mt-3 font-bold">{texts.body}</p>
+          <div className="mt-5 grid grid-cols-3 gap-2">{people.map((p) => switchForm(p, p.name, !p.isMe, undefined, true, () => write(`demoHandoff:${stepKey}`, "1")))}</div>
+          <button type="button" onClick={() => write(`demoHandoff:${stepKey}`, "1")} className="t-small mt-3 w-full py-1 font-bold text-ink-3 hover:text-ink">
+            {labels.notNow}
+          </button>
+        </Modal>
+      )}
+
       {showScene && (
         <SceneCard
           n={n}
@@ -145,6 +203,7 @@ export function DemoGuidePanel({
           who={who!}
           labels={labels}
           onGo={() => {
+            if (!here) router.push(href);
             write(`demoScene:${stepKey}`, "1");
             write("demoLastWho", who!.code);
           }}
@@ -213,22 +272,31 @@ export function DemoGuidePanel({
 }
 
 /** Skipping runs other people's work and signs you in as HR, so it shows it's busy. */
-function SkipButton({ label }: { label: string }) {
+function SkipButton({ label, block }: { label: string; block?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button disabled={pending} className={cx(buttonClass({ variant: "primary", size: "sm" }), "rounded-full")}>
+    <button disabled={pending} className={cx(buttonClass({ variant: "primary", size: block ? "md" : "sm" }), block ? "w-full" : "rounded-full")}>
       {pending ? "…" : label}
     </button>
   );
 }
 
-function Progress({ n, total, dark }: { n: number; total: number; dark?: boolean }) {
+function Progress({ n, total, dark, wide }: { n: number; total: number; dark?: boolean; wide?: boolean }) {
   return (
     <span aria-hidden className="flex gap-0.5">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cx("h-1.5 w-3 rounded-full", i < n ? "bg-brand" : dark ? "bg-white/20" : "bg-line")} />
+        <span key={i} className={cx("h-1.5 rounded-full", wide ? "flex-1" : "w-3", i < n ? "bg-brand" : dark ? "bg-white/20" : "bg-line")} />
       ))}
     </span>
+  );
+}
+
+/** A centred card over a dimmed page: scene cards and hand-overs. */
+function Modal({ labelledBy, children }: { labelledBy: string; children: React.ReactNode }) {
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby={labelledBy} className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
+      <div className="w-[min(100%,420px)] rounded-xl bg-surface p-6 text-ink shadow-pop">{children}</div>
+    </div>
   );
 }
 
