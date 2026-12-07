@@ -3,83 +3,73 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/shared/auth/session";
 import { createClient } from "@/shared/supabase/server";
-import { Avatar, Badge, buttonClass, Card, EmptyState, Explain, ListRow, Notice, Stat, Table, Tabs, Td, Th } from "@/shared/ui";
+import { Avatar, Badge, Card, cx, EmptyState, Explain, InfoTip, ListRow, Table, Tabs, Td, Th } from "@/shared/ui";
 import { loadFairnessBoard, type FairnessBoard } from "@/features/fairness/service";
+import { loadLeadership } from "@/features/reviews/service";
+import { ratingFor } from "@/features/fairness/engine";
 import { CycleHeader } from "@/features/cycles/components/CycleHeader";
 import type { Line } from "@/features/fairness/explain";
 import { DecisionForm } from "@/features/fairness/components/DecisionForm";
 import { TeamDecision } from "@/features/fairness/components/TeamDecision";
 import { RatingSpread } from "@/features/dashboard/components/RatingSpread";
-import { CardSkeleton, LoadingRegion, StatsSkeleton, TableSkeleton, TabsSkeleton } from "@/shared/ui/skeletons";
+import { CardSkeleton, LoadingRegion, TableSkeleton, TabsSkeleton } from "@/shared/ui/skeletons";
 
-const TABS = ["decisions", "managers", "everyone", "curve"] as const;
+const TABS = ["managers", "everyone", "curve"] as const;
 type Tab = (typeof TABS)[number];
 type Emp = FairnessBoard["employees"][number];
+type Mgr = FairnessBoard["managers"][number];
+type Labels = { accept: string; keep: string; override: string; overrideLabel: string; reason: string; reasonHint: string; save: string };
 
-// One load per request, shared by the summary and the tab content.
+// One load per request, shared by the tabs and the tab content.
 const getBoard = cache(async () => loadFairnessBoard(await createClient()));
 
+/**
+ * Fairness check (step 2). Manager first: pick a manager on the left, see how they rate
+ * against the company, whether their team delivered, how their own reports rate them,
+ * and decide once for their team. The people are the detail underneath.
+ */
 export default async function FairnessPage({ searchParams }: PageProps<"/hr/fairness">) {
   const user = await requireRole("hr");
   const sp = await searchParams;
-  const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "decisions";
+  const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "managers";
+  const m = typeof sp.m === "string" ? sp.m : null;
 
   return (
     <div className="space-y-6">
       <CycleHeader variant="hr" active="fairness" viewerId={user.employeeId} />
-      <Suspense fallback={<><StatsSkeleton /><TabsSkeleton /></>}>
-        <Summary tab={tab} />
+      <Suspense fallback={<TabsSkeleton />}>
+        <FairTabs tab={tab} />
       </Suspense>
-      {/* Keyed by tab: switching tabs shows this skeleton at once while the new tab loads. */}
-      <Suspense key={tab} fallback={<TabFallback tab={tab} />}>
-        <TabContent tab={tab} />
+      <Suspense key={`${tab}:${m ?? ""}`} fallback={<TabFallback tab={tab} />}>
+        <TabContent tab={tab} m={m} />
       </Suspense>
     </div>
   );
 }
 
-async function Summary({ tab }: { tab: Tab }) {
+async function FairTabs({ tab }: { tab: Tab }) {
   const t = await getTranslations("fair");
   const b = await getBoard();
   if (!b) return <EmptyState title={t("noCycle")} />;
-  const flagged = b.reviewers.filter((r) => r.flags.includes("lenient") || r.flags.includes("harsh"));
-  const ranked = b.employees.filter((e) => e.rank !== null).length;
   return (
-    <div className="fade-in space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("stat.orgMean")} value={b.orgMean?.toFixed(2) ?? "–"} detail={t("stat.orgMeanDetail")} />
-        <Stat label={t("stat.flagged")} value={flagged.length} detail={t("stat.flaggedDetail", { total: b.reviewers.length })} tone={flagged.length ? "warning" : undefined} />
-        <Stat label={t("stat.pending")} value={b.pending.length} detail={t("stat.pendingDetail", { decided: b.decided.length })} tone={b.pending.length ? "warning" : "success"} />
-        <Stat label={t("stat.ranked")} value={ranked} detail={t("stat.rankedDetail")} />
-      </div>
-
-      {(b.blockers.missingReviews > 0 || b.blockers.needsReviewer > 0) && (
-        <Notice tone="info" title={t("provisional.title")}>
-          {t("provisional.body", { missing: b.blockers.missingReviews, noReviewer: b.blockers.needsReviewer })}
-        </Notice>
-      )}
-
-      <Tabs
-        label={t("tabsLabel")}
-        current={tab}
-        items={[
-          { key: "decisions", label: t("tab.decisions"), href: "/hr/fairness?tab=decisions", count: b.pending.length },
-          { key: "managers", label: t("tab.managers"), href: "/hr/fairness?tab=managers", count: flagged.length },
-          { key: "everyone", label: t("tab.everyone"), href: "/hr/fairness?tab=everyone" },
-          { key: "curve", label: t("tab.curve"), href: "/hr/fairness?tab=curve" },
-        ]}
-      />
-    </div>
+    <Tabs
+      label={t("tabsLabel")}
+      current={tab}
+      items={[
+        { key: "managers", label: t("tab.managers"), href: "/hr/fairness", count: b.pending.length || undefined },
+        { key: "everyone", label: t("tab.everyone"), href: "/hr/fairness?tab=everyone" },
+        { key: "curve", label: t("tab.curve"), href: "/hr/fairness?tab=curve" },
+      ]}
+    />
   );
 }
 
-async function TabContent({ tab }: { tab: Tab }) {
+async function TabContent({ tab, m }: { tab: Tab; m: string | null }) {
   const b = await getBoard();
   if (!b) return null;
   return (
     <div className="tab-panel fade-in">
-      {tab === "decisions" && <Decisions b={b} />}
-      {tab === "managers" && <Managers b={b} />}
+      {tab === "managers" && <Managers b={b} m={m} />}
       {tab === "everyone" && <Everyone b={b} />}
       {tab === "curve" && <Curve b={b} />}
     </div>
@@ -93,24 +83,12 @@ async function TabFallback({ tab }: { tab: Tab }) {
       {tab === "everyone" ? (
         <TableSkeleton rows={10} />
       ) : tab === "curve" ? (
-        <>
-          <CardSkeleton bars={5} />
-          <div className="grid gap-6 md:grid-cols-2">
-            <CardSkeleton rows={4} />
-            <CardSkeleton rows={2} />
-          </div>
-        </>
-      ) : tab === "managers" ? (
-        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-          {Array.from({ length: 4 }, (_, i) => (
-            <CardSkeleton key={i} rows={1} />
-          ))}
-        </div>
+        <CardSkeleton bars={5} />
       ) : (
-        <>
-          <CardSkeleton rows={2} />
-          <CardSkeleton rows={2} />
-        </>
+        <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <CardSkeleton rows={5} />
+          <CardSkeleton rows={6} />
+        </div>
       )}
     </LoadingRegion>
   );
@@ -164,96 +142,22 @@ async function StatusBadges({ e }: { e: Emp }) {
   );
 }
 
-/* ---------- tabs ---------- */
-
-type Team = FairnessBoard["teams"][number];
-type Labels = { accept: string; keep: string; override: string; overrideLabel: string; reason: string; reasonHint: string; save: string };
-
-/** "Good → Great" when the decision changes the rating word; otherwise a quiet "same rating". */
-async function ChangeTag({ e }: { e: Emp }) {
-  const t = await getTranslations("fair.team");
+/** The rating word, and the change when the decision moves it (Great → Good). */
+async function RatingCell({ e }: { e: Emp }) {
   const tr = await getTranslations("rating");
-  return e.change ? <Badge tone="info">{t("ratingChange", { from: tr(String(e.change.from)), to: tr(String(e.change.to)) })}</Badge> : <span className="t-small whitespace-nowrap text-ink-3">{t("sameRating")}</span>;
+  if (e.rawScore === null) return <span className="text-ink-3">–</span>;
+  const from = ratingFor(e.rawScore);
+  const to = e.decision ? ratingFor(e.finalScore!) : e.needsDecision ? ratingFor(e.suggestedScore!) : from;
+  if (from === to) return <span className="text-ink-2">{tr(String(from))}</span>;
+  return <Badge tone="info">{tr(String(from))} → {tr(String(to))}</Badge>;
 }
 
-async function Decisions({ b }: { b: FairnessBoard }) {
-  const t = await getTranslations("fair");
-  const labels: Labels = {
-    accept: t("decide.accept", { score: "{score}" }),
-    keep: t("decide.keep", { score: "{score}" }),
-    override: t("decide.override"),
-    overrideLabel: t("decide.overrideLabel"),
-    reason: t("decide.reason"),
-    reasonHint: t("decide.reasonHint"),
-    save: t("decide.save"),
-  };
-  const othersPending = b.others.filter((e) => e.needsDecision);
-  const othersDecided = b.others.filter((e) => e.decision);
-  if (!b.teams.length && !b.others.length) return <EmptyState title={t("decisions.emptyTitle")}>{t("decisions.empty")}</EmptyState>;
-  return (
-    <div className="space-y-6">
-      {b.pending.length === 0 ? (
-        <Notice tone="success" title={t("decisions.emptyTitle")}>{t("decisions.empty")}</Notice>
-      ) : (
-        <p className="t-body max-w-[70ch] text-ink-2">{t("team.intro")}</p>
-      )}
-
-      {b.teams.map((team) => (
-        <TeamCard key={team.reviewer.reviewerId} team={team} b={b} labels={labels} />
-      ))}
-
-      {othersPending.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="t-h2">{t("team.othersTitle", { n: othersPending.length })}</h2>
-          {othersPending.map((e) => (
-            <Card key={e.employeeId} className="space-y-4 p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <Avatar name={e.person.name} size={44} />
-                <div className="min-w-0 flex-1">
-                  <p className="t-h3">{e.person.name}</p>
-                  <p className="t-small text-ink-3">{t("decisions.reviewedBy", { title: e.person.title, reviewer: e.reviewer?.name ?? "–" })}</p>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <Score from={e.rawScore} to={e.suggestedScore} />
-                  <ChangeTag e={e} />
-                </div>
-              </div>
-              <StatusBadges e={e} />
-              <Why lines={e.why} summary={t("decisions.why")} />
-              {!b.locked && <DecisionForm cycleId={b.cycle.id} employeeId={e.employeeId} raw={e.rawScore!.toFixed(2)} suggested={e.suggestedScore!.toFixed(2)} labels={labels} />}
-            </Card>
-          ))}
-        </section>
-      )}
-
-      {othersDecided.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="t-h2">{t("decisions.decidedTitle", { n: othersDecided.length })}</h2>
-          {othersDecided.map((e) => (
-            <Card key={e.employeeId} className="space-y-3 p-5">
-              <ListRow
-                className="p-0! shadow-none!"
-                leading={<Avatar name={e.person.name} size={40} />}
-                title={e.person.name}
-                subtitle={t("decisions.reviewedBy", { title: e.person.title, reviewer: e.reviewer?.name ?? "–" })}
-                trailing={<Score from={e.rawScore} to={e.finalScore} />}
-              />
-              <Why lines={e.why} summary={t("decisions.whyDecided")} />
-              {!b.locked && <ChangeOne e={e} b={b} labels={labels} />}
-            </Card>
-          ))}
-        </section>
-      )}
-    </div>
-  );
-}
-
-/** "Change decision" for one person: closed by default. */
+/** "Change" for one person: closed by default, opens the decision form under the row. */
 async function ChangeOne({ e, b, labels }: { e: Emp; b: FairnessBoard; labels: Labels }) {
   const t = await getTranslations("fair");
   return (
     <details className="group">
-      <summary className="t-small cursor-pointer list-none text-ink-3 hover:text-brand-ink group-open:text-brand-ink [&::-webkit-details-marker]:hidden">{e.decision ? t("decisions.edit") : t("team.changeOne")}</summary>
+      <summary className="t-small cursor-pointer list-none text-ink-3 hover:text-brand-ink group-open:text-brand-ink [&::-webkit-details-marker]:hidden">{t("detail.change")}</summary>
       <div className="mt-3">
         <DecisionForm
           cycleId={b.cycle.id}
@@ -268,111 +172,201 @@ async function ChangeOne({ e, b, labels }: { e: Emp; b: FairnessBoard; labels: L
   );
 }
 
-/**
- * One flagged manager: how far they rate from the company, whether their team delivered
- * (goals done, peers' view: neither scored by the manager), who it affects and whose
- * rating word changes. HR decides once for the team; people who moved teams one by one.
- */
-async function TeamCard({ team, b, labels }: { team: Team; b: FairnessBoard; labels: Labels }) {
+async function decisionLabels(): Promise<Labels> {
   const t = await getTranslations("fair");
-  const r = team.reviewer;
+  return {
+    accept: t("decide.accept", { score: "{score}" }),
+    keep: t("decide.keep", { score: "{score}" }),
+    override: t("decide.override"),
+    overrideLabel: t("decide.overrideLabel"),
+    reason: t("decide.reason"),
+    reasonHint: t("decide.reasonHint"),
+    save: t("decide.save"),
+  };
+}
+
+/* ---------- managers: list + detail ---------- */
+
+async function Managers({ b, m }: { b: FairnessBoard; m: string | null }) {
+  const t = await getTranslations("fair");
+  if (!b.managers.length && !b.others.length) return <EmptyState title={t("decisions.emptyTitle")}>{t("decisions.empty")}</EmptyState>;
+  const selected = m === "others" && b.others.length ? "others" : (b.managers.find((x) => x.reviewer.reviewerId === m) ?? b.managers[0]);
+  // Short on the right so names fit: a count to decide, a tick when decided, or a quiet word.
+  const pill = (n: number) => <span aria-label={t("list.toDecide", { n })} title={t("list.toDecide", { n })} className="num inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-warning-soft px-2 text-[13px] font-black text-warning">{n}</span>;
+  const tick = (
+    <span role="img" aria-label={t("list.decided")} title={t("list.decided")} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success-soft text-success">
+      <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </span>
+  );
+  const status = (x: Mgr) =>
+    x.pending > 0 ? pill(x.pending)
+    : x.state === "corrected" || x.state === "kept" || x.state === "mixed" ? tick
+    : x.reviewer.flags.includes("small_team") ? <span className="t-small text-ink-3">{t("list.tooFew")}</span>
+    : <span className="t-small text-ink-3">{t("list.inLine")}</span>;
+  const row = (href: string, active: boolean, avatar: React.ReactNode, name: string, sub: React.ReactNode, right: React.ReactNode) => (
+    <li key={href}>
+      <Link href={href} scroll={false} aria-current={active ? "true" : undefined} className={cx("flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors", active ? "bg-brand-soft" : "hover:bg-sunken")}>
+        {avatar}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-extrabold">{name}</span>
+          <span className="t-small block truncate text-ink-3">{sub}</span>
+        </span>
+        <span className="shrink-0">{right}</span>
+      </Link>
+    </li>
+  );
+  const gap = (x: Mgr) => `${x.reviewer.bias > 0 ? "+" : x.reviewer.bias < 0 ? "−" : ""}${Math.abs(x.reviewer.bias).toFixed(2)}`;
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <nav aria-label={t("list.title")} className="rounded-xl bg-surface p-2 shadow-card lg:sticky lg:top-4">
+        <p className="t-small flex items-center gap-1.5 px-3 pt-2 pb-1 font-bold text-ink-2">
+          {t("list.heading")}
+          <InfoTip label={t("list.heading")}>{t("list.tip", { org: b.orgMean?.toFixed(2) ?? "–" })}</InfoTip>
+        </p>
+        <ul className="space-y-0.5">
+          {b.managers.map((x) =>
+            row(`/hr/fairness?m=${x.reviewer.reviewerId}`, selected !== "others" && selected.reviewer.reviewerId === x.reviewer.reviewerId, <Avatar name={x.reviewer.person.name} size={34} />, x.reviewer.person.name, t("list.gap", { gap: gap(x) }), status(x)),
+          )}
+          {b.others.length > 0 &&
+            row("/hr/fairness?m=others", selected === "others", <span aria-hidden className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-sunken font-black text-ink-3">+</span>, t("list.others"), t("list.othersHint"),
+              b.others.some((e) => e.needsDecision) ? pill(b.others.filter((e) => e.needsDecision).length) : tick)}
+        </ul>
+      </nav>
+      <div className="min-w-0">{selected === "others" ? <Others b={b} /> : <ManagerDetail x={selected} b={b} />}</div>
+    </div>
+  );
+}
+
+/** Score ranges behind each rating word (same cut-offs as the engine's ratingFor). */
+const RANGES: [number, string][] = [[5, "4.5–5"], [4, "3.5–4.49"], [3, "2.5–3.49"], [2, "1.5–2.49"], [1, "1–1.49"]];
+
+async function ManagerDetail({ x, b }: { x: Mgr; b: FairnessBoard }) {
+  const t = await getTranslations("fair");
+  const tr = await getTranslations("rating");
+  const labels = await decisionLabels();
+  const r = x.reviewer;
   const first = r.person.name.split(" ")[0];
+  const up = await loadLeadership(await createClient(), b.cycle.id, r.reviewerId);
+  const upAvg = up?.enough && up.items.length ? up.items.reduce((a, i) => a + i.avg, 0) / up.items.length : null;
   const pct = (g: { done: number; total: number }) => (g.total ? `${Math.round((g.done / g.total) * 100)}%` : "–");
-  const stateBadge =
-    team.pending > 0 ? <Badge tone="warning" dot>{t("team.state.open", { n: team.pending })}</Badge>
-    : team.state === "corrected" ? <Badge tone="success" dot>{t("team.state.corrected")}</Badge>
-    : team.state === "kept" ? <Badge tone="success" dot>{t("team.state.kept")}</Badge>
-    : team.state === "mixed" ? <Badge dot>{t("team.state.mixed")}</Badge>
-    : team.pending ? <Badge tone="warning" dot>{t("team.state.open", { n: team.pending })}</Badge> : null;
+  const exceptionIds = new Set(x.exceptions.map((e) => e.employeeId));
+  const people = x.team.filter((e) => !exceptionIds.has(e.employeeId));
+  const dir = r.flags.includes("lenient") ? "high" : r.flags.includes("harsh") ? "low" : "inLine";
   const formLabels = {
-    legend: t("team.legend", { n: team.followers.length }),
+    legend: t("team.legend", { n: x.followers.size }),
     correct: t("team.correct"),
     keep: t("team.keep", { name: first }),
     reason: t("decide.reason"),
     reasonHint: t(`team.reasonHint.${r.bias < 0 ? "low" : "high"}`, { name: first }),
-    save: t("team.save", { n: team.followers.length }),
+    save: t("team.save", { n: x.followers.size }),
   };
-  const initial = team.state === "corrected" || team.state === "kept" ? { decision: team.state === "corrected" ? ("accept_suggested" as const) : ("keep_raw" as const), reason: team.reason ?? "" } : undefined;
+  const initial = x.state === "corrected" || x.state === "kept" ? { decision: x.state === "corrected" ? ("accept_suggested" as const) : ("keep_raw" as const), reason: x.reason ?? "" } : undefined;
+  const facts = [
+    { k: t("team.goalsDone"), v: pct(x.goals.team), sub: t("team.company", { v: pct(x.goals.company) }), tip: t("detail.goalsTip") },
+    { k: t("team.peers"), v: x.peers.team?.toFixed(1) ?? "–", sub: t("team.company", { v: x.peers.company?.toFixed(1) ?? "–" }), tip: t("detail.peersTip") },
+    {
+      k: t("detail.reports", { name: first }),
+      v: upAvg !== null ? upAvg.toFixed(1) : "–",
+      sub: !up || up.total === 0 ? t("detail.reportsNone") : up.enough ? t("detail.reportsAnswered", { n: up.answers, total: up.total }) : t("detail.reportsFew", { n: up.answers, total: up.total }),
+      tip: t("detail.reportsTip"),
+    },
+  ];
   return (
-    <Card id={`team-${r.reviewerId}`} className="scroll-mt-4 space-y-5 p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Avatar name={r.person.name} size={44} />
+    <Card className="space-y-6 p-5 sm:p-6">
+      <header className="flex flex-wrap items-center gap-4">
+        <Avatar name={r.person.name} size={52} />
         <div className="min-w-0 flex-1">
-          <p className="t-h3">{t("team.title", { name: r.person.name })}</p>
-          <p className="t-small text-ink-3">{t(r.bias < 0 ? "team.ratesLow" : "team.ratesHigh", { gap: Math.abs(r.bias).toFixed(2), org: b.orgMean?.toFixed(2) ?? "–" })}</p>
+          <h2 className="t-h2">{r.person.name}</h2>
+          <p className="t-body text-ink-2">{t(`detail.rates.${dir}`, { gap: Math.abs(r.bias).toFixed(2), org: b.orgMean?.toFixed(2) ?? "–", n: r.n })}</p>
         </div>
-        {stateBadge}
-      </div>
+        {x.pending > 0 && <Badge tone="warning" dot>{t("list.toDecide", { n: x.pending })}</Badge>}
+      </header>
 
-      {/* Is it the manager or the team? Two facts the manager didn't score. */}
-      <div className="space-y-2">
-        <dl className="grid gap-2 sm:grid-cols-2">
-          {[
-            { k: t("team.goalsDone"), team: pct(team.goals.team), company: pct(team.goals.company) },
-            { k: t("team.peers"), team: team.peers.team?.toFixed(1) ?? "–", company: team.peers.company?.toFixed(1) ?? "–" },
-          ].map((x) => (
-            <div key={x.k} className="rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
-              <dt className="t-small text-ink-3">{x.k}</dt>
-              <dd className="mt-0.5 flex items-baseline gap-3">
-                <span className="num text-[20px] font-black">{x.team}</span>
-                <span className="t-small text-ink-3">{t("team.company", { v: x.company })}</span>
-              </dd>
+      <div className="space-y-3">
+        <dl className="grid gap-2 sm:grid-cols-3">
+          {facts.map((f) => (
+            <div key={f.k} className="rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
+              <dt className="t-small flex items-center gap-1.5 text-ink-3">{f.k}<InfoTip label={f.k}>{f.tip}</InfoTip></dt>
+              <dd className="num mt-0.5 text-[22px] font-black">{f.v}</dd>
+              <dd className="t-small text-ink-3">{f.sub}</dd>
             </div>
           ))}
         </dl>
-        <p className="t-body text-ink-2">{team.read ? t(`team.read.${team.read.dir}.${team.read.goals}`) : t("team.read.unclear")}</p>
+        {x.flagged && <p className="t-body font-bold text-ink">{x.read ? t(`team.read.${x.read.dir}.${x.read.goals}`) : t("team.read.unclear")}</p>}
+        <Why lines={r.why} summary={t("managers.why")} />
       </div>
 
-      {team.followers.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="t-small font-bold text-ink-2">{t("team.peopleTitle", { n: team.followers.length })}</h3>
-          <ul className="divide-y-2 divide-line">
-            {team.followers.map((e) => (
-              <li key={e.employeeId} className="py-2.5 first:pt-0">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Avatar name={e.person.name} size={32} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-extrabold">{e.person.name}</span>
-                    <span className="t-small block text-ink-3">{e.person.title}</span>
-                  </span>
-                  {e.decision?.decision === "override" && <Badge>{t("team.ownScore")}</Badge>}
-                  <ChangeTag e={e} />
-                  <span className="min-w-[120px] text-right"><Score from={e.rawScore} to={e.decision ? e.finalScore : e.suggestedScore} /></span>
-                </div>
-                {!b.locked && (
-                  <div className="mt-1 pl-11">
-                    <ChangeOne e={e} b={b} labels={labels} />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {!b.locked &&
-            (initial ? (
-              <div className="space-y-2 rounded-lg bg-success-soft px-4 py-3">
-                <p className="t-body text-success">
-                  <b>{t(`team.decided.${team.state}`, { name: first })}</b> {team.reason}
-                </p>
-                <details>
-                  <summary className="t-small cursor-pointer list-none text-brand-ink [&::-webkit-details-marker]:hidden">{t("team.change")}</summary>
-                  <div className="mt-3">
-                    <TeamDecision cycleId={b.cycle.id} reviewerId={r.reviewerId} initial={initial} labels={formLabels} />
-                  </div>
-                </details>
-              </div>
-            ) : (
-              <TeamDecision cycleId={b.cycle.id} reviewerId={r.reviewerId} labels={formLabels} />
-            ))}
-        </div>
+      {x.flagged && x.followers.size > 0 && !b.locked && (
+        <section className="space-y-3 border-t-2 border-line pt-5">
+          {initial ? (
+            <div className="space-y-2 rounded-lg bg-success-soft px-4 py-3">
+              <p className="t-body text-success"><b>{t(`team.decided.${x.state}`, { name: first })}</b> {x.reason}{x.differ > 0 && <span className="text-ink-2"> {t("team.differ", { n: x.differ })}</span>}</p>
+              <details>
+                <summary className="t-small cursor-pointer list-none text-brand-ink [&::-webkit-details-marker]:hidden">{t("team.change")}</summary>
+                <div className="mt-3"><TeamDecision cycleId={b.cycle.id} reviewerId={r.reviewerId} initial={initial} labels={formLabels} /></div>
+              </details>
+            </div>
+          ) : x.state === "mixed" ? (
+            <div className="space-y-2 rounded-lg bg-sunken px-4 py-3 shadow-[inset_0_0_0_2px_var(--color-line)]">
+              <p className="t-body text-ink-2">{t("team.mixedNote")}</p>
+              <details>
+                <summary className="t-small cursor-pointer list-none text-brand-ink [&::-webkit-details-marker]:hidden">{t("team.change")}</summary>
+                <div className="mt-3"><TeamDecision cycleId={b.cycle.id} reviewerId={r.reviewerId} labels={formLabels} /></div>
+              </details>
+            </div>
+          ) : (
+            <TeamDecision cycleId={b.cycle.id} reviewerId={r.reviewerId} labels={formLabels} />
+          )}
+        </section>
       )}
 
-      {team.exceptions.length > 0 && (
-        <div className="space-y-3 border-t-2 border-line pt-4">
+      <section className="space-y-2 border-t-2 border-line pt-5">
+        <h3 className="t-h3">{t("detail.people", { n: people.length })}</h3>
+        {people.length === 0 ? (
+          <p className="t-body text-ink-3">{t("detail.noPeople")}</p>
+        ) : (
+          <div role="table" aria-label={t("detail.people", { n: people.length })}>
+            <div role="row" className="t-small hidden grid-cols-[minmax(0,1fr)_130px_150px] gap-3 border-b-2 border-line pb-2 font-bold text-ink-3 sm:grid">
+              <span role="columnheader">{t("detail.colPerson")}</span>
+              <span role="columnheader" className="flex items-center gap-1.5">{t("detail.colScore")}<InfoTip label={t("detail.colScore")}>{t("detail.scoreTip")}</InfoTip></span>
+              <span role="columnheader" className="flex items-center gap-1.5">{t("detail.colRating")}<InfoTip label={t("detail.colRating")}>
+                <span className="block">{t("detail.ratingTipIntro")}</span>
+                {RANGES.map(([n, range]) => (
+                  <span key={n} className="mt-1 block"><b>{tr(String(n))}</b>: {range}</span>
+                ))}
+                <span className="mt-1.5 block">{t("detail.ratingTipArrow")}</span>
+              </InfoTip></span>
+            </div>
+            {people.map((e) => (
+              <div key={e.employeeId} role="row" className="border-b-2 border-line py-2.5 last:border-0">
+                <div className="grid grid-cols-2 items-center gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_130px_150px]">
+                  <span role="cell" className="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+                    <Avatar name={e.person.name} size={30} />
+                    <span className="min-w-0">
+                      <Link href={`/hr/people/${e.employeeId}`} className="block truncate font-extrabold hover:underline">{e.person.name}</Link>
+                      <span className="t-small block truncate text-ink-3">
+                        {e.person.title}
+                        {e.decision?.decision === "override" ? ` (${t("team.ownScore")})` : ""}
+                      </span>
+                    </span>
+                  </span>
+                  <span role="cell"><Score from={e.rawScore} to={e.decision ? e.finalScore : e.needsDecision ? e.suggestedScore : e.rawScore} /></span>
+                  <span role="cell"><RatingCell e={e} /></span>
+                </div>
+                {x.followers.has(e.employeeId) && !b.locked && <div className="mt-1 pl-[42px]"><ChangeOne e={e} b={b} labels={labels} /></div>}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {x.exceptions.length > 0 && (
+        <section className="space-y-3 border-t-2 border-line pt-5">
           <div>
-            <h3 className="t-h3">{t("team.exceptionsTitle", { n: team.exceptions.length })}</h3>
+            <h3 className="t-h3">{t("team.exceptionsTitle", { n: x.exceptions.length })}</h3>
             <p className="t-small text-ink-3">{t("team.exceptionsHint")}</p>
           </div>
-          {team.exceptions.map((e) => (
+          {x.exceptions.map((e) => (
             <div key={e.employeeId} className="space-y-3 rounded-lg bg-sunken p-4 shadow-[inset_0_0_0_2px_var(--color-line)]">
               <div className="flex flex-wrap items-center gap-3">
                 <Avatar name={e.person.name} size={36} />
@@ -380,65 +374,43 @@ async function TeamCard({ team, b, labels }: { team: Team; b: FairnessBoard; lab
                   <p className="font-extrabold">{e.person.name}</p>
                   <p className="t-small text-ink-3">{t("team.moved", { now: e.reviewer?.name ?? "–", before: e.previousReviewer?.name ?? "–" })}</p>
                 </div>
-                <ChangeTag e={e} />
                 <Score from={e.rawScore} to={e.decision ? e.finalScore : e.suggestedScore} />
+                <RatingCell e={e} />
               </div>
-              <StatusBadges e={e} />
               <Why lines={e.why} summary={t("decisions.why")} />
               {!b.locked &&
-                (e.decision ? (
-                  <ChangeOne e={e} b={b} labels={labels} />
-                ) : (
-                  <DecisionForm cycleId={b.cycle.id} employeeId={e.employeeId} raw={e.rawScore!.toFixed(2)} suggested={e.suggestedScore!.toFixed(2)} labels={labels} />
-                ))}
+                (e.decision ? <ChangeOne e={e} b={b} labels={labels} /> : <DecisionForm cycleId={b.cycle.id} employeeId={e.employeeId} raw={e.rawScore!.toFixed(2)} suggested={e.suggestedScore!.toFixed(2)} labels={labels} />)}
             </div>
           ))}
-        </div>
+        </section>
       )}
     </Card>
   );
 }
 
-async function Managers({ b }: { b: FairnessBoard }) {
+/** Suggestions that don't belong to a flagged manager's team (rare). One by one. */
+async function Others({ b }: { b: FairnessBoard }) {
   const t = await getTranslations("fair");
+  const labels = await decisionLabels();
   return (
-    <div className="space-y-4">
-      <p className="t-body max-w-[70ch] text-ink-2">{t("managers.intro", { org: b.orgMean?.toFixed(2) ?? "–" })}</p>
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-        {b.reviewers.map((r) => {
-          const flag = r.flags.includes("lenient") ? "lenient" : r.flags.includes("harsh") ? "harsh" : r.flags.includes("small_team") ? "small_team" : r.flags.includes("low_spread") ? "low_spread" : null;
-          return (
-            <Card key={r.reviewerId} className="space-y-4 p-5">
-              <div className="flex items-center gap-3">
-                <Avatar name={r.person.name} size={44} />
-                <div className="min-w-0 flex-1">
-                  <p className="t-h3 truncate">{r.person.name}</p>
-                  <p className="t-small truncate text-ink-3">{r.person.department}</p>
-                </div>
-                {flag ? <Badge tone={flag === "lenient" || flag === "harsh" ? "warning" : "neutral"} dot>{t(`managers.flag.${flag}`)}</Badge> : <Badge tone="success" dot>{t("managers.flag.ok")}</Badge>}
-              </div>
-              <dl className="grid grid-cols-3 gap-2">
-                {[
-                  [t("managers.avg"), r.mean.toFixed(2)],
-                  [t("managers.vs"), `${r.bias > 0 ? "+" : ""}${r.bias.toFixed(2)}`],
-                  [t("managers.people"), r.n],
-                ].map(([k, v]) => (
-                  <div key={String(k)} className="rounded-lg bg-sunken px-3 py-2 shadow-[inset_0_0_0_2px_var(--color-line)]">
-                    <dt className="t-small text-ink-3">{k}</dt>
-                    <dd className="num text-[20px] font-black">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Why lines={r.why} summary={t("managers.why")} />
-              {r.pending > 0 && !b.locked && (
-                <Link href={`/hr/fairness?tab=decisions#team-${r.reviewerId}`} className={buttonClass({ variant: "soft", size: "sm" })}>
-                  {t("managers.decide", { n: r.pending })}
-                </Link>
-              )}
-            </Card>
-          );
-        })}
-      </div>
+    <div className="space-y-3">
+      {b.others.map((e) => (
+        <Card key={e.employeeId} className="space-y-4 p-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Avatar name={e.person.name} size={44} />
+            <div className="min-w-0 flex-1">
+              <p className="t-h3">{e.person.name}</p>
+              <p className="t-small text-ink-3">{t("decisions.reviewedBy", { title: e.person.title, reviewer: e.reviewer?.name ?? "–" })}</p>
+            </div>
+            <Score from={e.rawScore} to={e.decision ? e.finalScore : e.suggestedScore} />
+            <RatingCell e={e} />
+          </div>
+          <StatusBadges e={e} />
+          <Why lines={e.why} summary={t("decisions.why")} />
+          {!b.locked &&
+            (e.decision ? <ChangeOne e={e} b={b} labels={labels} /> : <DecisionForm cycleId={b.cycle.id} employeeId={e.employeeId} raw={e.rawScore!.toFixed(2)} suggested={e.suggestedScore!.toFixed(2)} labels={labels} />)}
+        </Card>
+      ))}
     </div>
   );
 }

@@ -388,7 +388,44 @@
       "othersTitle": "Other decisions ({n})",
       "needReason": "Write a short reason (at least 5 characters)",
       "doneCorrected": "{n, plural, one {Corrected # score.} other {Corrected # scores.}}",
-      "doneKept": "{n, plural, one {Kept # score.} other {Kept # scores.}}"
+      "doneKept": "{n, plural, one {Kept # score.} other {Kept # scores.}}",
+      "mixedNote": "Decided person by person. Each row shows the decision.",
+      "differ": "{n, plural, one {(# person decided separately)} other {(# people decided separately)}}"
+    },
+    "list": {
+      "title": "Managers",
+      "tip": "Each manager's average score compared with the company average ({org}). A gap over 0.5 with 4 or more people is flagged. Decide once per flagged manager.",
+      "gap": "{gap} vs company",
+      "toDecide": "{n} to decide",
+      "decided": "Decided",
+      "inLine": "In line",
+      "tooFew": "Too few",
+      "others": "Other changes",
+      "othersHint": "Not tied to one manager",
+      "heading": "Rating gap vs company"
+    },
+    "detail": {
+      "rates": {
+        "high": "Rates {gap} above the company average ({org}), across {n} people.",
+        "low": "Rates {gap} below the company average ({org}), across {n} people.",
+        "inLine": "Rates in line with the company average ({org}), across {n} people. No change suggested."
+      },
+      "goalsTip": "Share of the team's agreed goals marked done this year, against everyone's. The manager didn't score this, so it shows whether the team really delivered.",
+      "peersTip": "Average score teammates gave each other in peer reviews, against the company. Also not scored by the manager.",
+      "reports": "Rated by {name}'s reports",
+      "reportsTip": "Average of the 5 upward-review questions (clear goals, support, feedback, fairness, openness), 1 to 5. Shown only when 3 or more reports answered.",
+      "reportsAnswered": "{n} of {total} reports answered",
+      "reportsFew": "Not enough answers yet ({n} of {total})",
+      "reportsNone": "No reports asked",
+      "people": "{n, plural, one {# person} other {# people}}",
+      "noPeople": "No submitted reviews yet.",
+      "colPerson": "Person",
+      "colScore": "Score",
+      "scoreTip": "The manager's score, and the score after the decision (or the suggested one while it's waiting). Goals 70% + competencies 30%, 1 to 5.",
+      "colRating": "Rating",
+      "change": "Change for this person",
+      "ratingTipIntro": "The score becomes a word:",
+      "ratingTipArrow": "An arrow means the decision changes the word. That is what affects pay and promotion."
     }
   },
   "common": {

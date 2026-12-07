@@ -102,8 +102,9 @@ export async function CycleHeader(
           })}
         </ol>
       </nav>
-      {/* Always one clear next thing to do. On the page where it happens, no button needed. */}
-      <NextBar next={next} who={props.variant} here={next.href !== null && next.href === steps.find((s) => s.key === props.active)?.href} />
+      {/* The one next thing to do, when it happens on another page. On the page where it
+          happens, the step above is already marked "Next step", so the bar would repeat it. */}
+      {!(next.href !== null && next.href === steps.find((s) => s.key === props.active)?.href) && <NextBar next={next} who={props.variant} />}
     </header>
   );
 }

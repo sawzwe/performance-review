@@ -88,14 +88,14 @@ Written 6 Dec 2026, updated after the Next bar, statuses and potential changes.
 - **Say:** "It's a per-cycle setting HR owns, so every team is held to the same line. Default 3.5: Good is fine, but not a strength."
 
 ### H7. Make ratings fair across managers (step 2: Fairness check)
-- **Where:** *Open fairness board* (dashboard) or Review cycle → Fairness check.
+- **Where:** Review cycle → Fairness check.
 - **Show:**
-  - **Managers** tab: Anan rates high (+0.95), Krit rates low (−0.72); small teams are never corrected ("too few to judge").
-  - **Decisions** tab: one card per flagged manager. It shows the team's **goals done** and **peers' average** next to the company's (facts the manager didn't score), with one line reading them: Anan's team finished fewer goals (35% vs 53%) but got high scores, so they look generous.
-  - Each person shows whether their **rating word changes** (Great → Good) or stays the same.
-  - Decide once: *Correct the scores* or *Keep Anan's scores*, with one reason. Any one person can still be changed.
-  - **Moved teams** (Pimchanok: Krit, then Ploy) are listed under the team and decided one by one, because they had two managers.
-  - **Everyone** tab: raw → suggested → final for each person, and *How this was worked out*.
+  - **Managers** list on the left: rating gap vs the company (Anan +0.95, Krit −0.72), with how many decisions are waiting. Small teams say "Too few"; the rest "In line".
+  - Click a manager: three facts the manager didn't score themself: **goals done** (team vs company), **peers' average**, and **how their own reports rate them** (upward reviews). One line reads them: Anan's team finished fewer goals but got high scores, so they look generous.
+  - Decide once: *Correct the scores* or *Keep Anan's scores*, with one reason. Any one person can still be changed ("1 person decided separately").
+  - People table: score before → after, and the **rating word** (Great → Good when it changes). The (i) on Rating lists what each word means.
+  - **Moved teams** (Pimchanok: Krit, then Ploy) are decided one by one under Krit.
+  - **Everyone** tab: every person's score and rating; **Bell curve** tab: the spread.
 - **How the suggestion is worked out (Thanakorn example):**
   - Krit's score: goals 3.56 × 70% + competencies 4.00 × 30% = 3.69 (manager review only).
   - Krit's average 2.75 vs company 3.48 = −0.72 (flagged: gap over 0.5, 4+ reviews).

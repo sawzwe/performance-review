@@ -150,28 +150,40 @@ export async function loadFairnessBoard(db: DbClient) {
     return avgs.length ? Math.round((avgs.reduce((a, b) => a + b, 0) / avgs.length) * 100) / 100 : null;
   };
   const company = { goals: goalsOf(scored), peers: peersOf(scored) };
-  const teams = [...grouped.teams].map(([rid, g]) => {
-    const r = reviewers.find((x) => x.reviewerId === rid)!;
-    const team = scored.filter((e) => participantOf.get(e.employeeId)?.reviewer_id === rid);
+  // Every manager, flagged or not: their team, the facts that tell "strict manager" from
+  // "weaker team", and (when flagged) who follows the team decision and who is decided alone.
+  const managers = reviewers.map((r) => {
+    const g = grouped.teams.get(r.reviewerId) ?? { followers: [], exceptions: [] };
+    const flaggedHere = flagged.has(r.reviewerId);
+    const team = scored.filter((e) => participantOf.get(e.employeeId)?.reviewer_id === r.reviewerId);
     const followers = g.followers.map((id) => byId.get(id)!);
-    const kinds = new Set(followers.map((e) => e.decision?.decision ?? "none"));
-    const state = !followers.length ? "none" : kinds.size > 1 ? "mixed" : kinds.has("accept_suggested") ? "corrected" : kinds.has("keep_raw") ? "kept" : kinds.has("override") ? "mixed" : "open";
+    // Once everyone is decided, the team's decision is the one most people got; anyone
+    // decided differently is counted, not hidden.
+    const accepted = followers.filter((e) => e.decision?.decision === "accept_suggested");
+    const kept = followers.filter((e) => e.decision?.decision === "keep_raw");
+    const allDecided = followers.every((e) => e.decision);
+    const main = accepted.length >= kept.length ? accepted : kept;
+    const state = !flaggedHere ? "inLine" : !followers.length ? "none" : !allDecided ? "open" : !main.length ? "mixed" : main === accepted ? "corrected" : "kept";
     return {
       reviewer: r,
-      followers,
+      flagged: flaggedHere,
+      team,
+      followers: new Set(g.followers),
       exceptions: g.exceptions.map((id) => byId.get(id)!),
-      state: state as "none" | "open" | "corrected" | "kept" | "mixed",
-      reason: state === "corrected" || state === "kept" ? followers[0].decision!.reason : null,
+      state: state as "inLine" | "none" | "open" | "corrected" | "kept" | "mixed",
+      reason: state === "corrected" || state === "kept" ? main[0].decision!.reason : null,
+      /** People in the team decided differently from the team decision. */
+      differ: state === "corrected" || state === "kept" ? followers.length - main.length : 0,
       pending: followers.filter((e) => e.needsDecision).length + g.exceptions.filter((id) => byId.get(id)!.needsDecision).length,
       goals: { team: goalsOf(team), company: company.goals },
       peers: { team: peersOf(team), company: company.peers },
       read: teamRead(r.bias, goalsOf(team), company.goals),
     };
   });
-  teams.sort((a, b) => b.pending - a.pending || Math.abs(b.reviewer.bias) - Math.abs(a.reviewer.bias));
+  managers.sort((a, b) => Number(b.flagged) - Number(a.flagged) || b.pending - a.pending || Math.abs(b.reviewer.bias) - Math.abs(a.reviewer.bias));
 
   return {
-    teams,
+    managers,
     others: grouped.others.map((id) => byId.get(id)!),
     cycle,
     locked: cycle.status === "published",
