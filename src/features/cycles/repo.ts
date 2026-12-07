@@ -1,15 +1,21 @@
 import "server-only";
+import { cache } from "react";
 import type { DbClient } from "@/shared/supabase/server";
 import type { CycleStatus, Tables } from "@/types/database";
 
 export type Cycle = Tables<"cycles">;
 export type Participant = Tables<"participants">;
 
-export async function listCycles(db: DbClient): Promise<Cycle[]> {
+/**
+ * Read once per page render: the sidebar, the step bar and the page all ask for the
+ * cycle, and each extra round trip to the database is time the user waits.
+ * (React cache is per request; server actions always read fresh.)
+ */
+export const listCycles = cache(async (db: DbClient): Promise<Cycle[]> => {
   const { data, error } = await db.from("cycles").select("*").order("period_end", { ascending: false }).order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];
-}
+});
 
 export async function getCycle(db: DbClient, id: string): Promise<Cycle | null> {
   const { data } = await db.from("cycles").select("*").eq("id", id).maybeSingle();
@@ -28,11 +34,11 @@ export async function listTransitions(db: DbClient, from: CycleStatus) {
   return data ?? [];
 }
 
-export async function listParticipants(db: DbClient, cycleId: string): Promise<Participant[]> {
+export const listParticipants = cache(async (db: DbClient, cycleId: string): Promise<Participant[]> => {
   const { data, error } = await db.from("participants").select("*").eq("cycle_id", cycleId);
   if (error) throw new Error(error.message);
   return data ?? [];
-}
+});
 
 export async function updateParticipant(db: DbClient, id: string, patch: Partial<Participant>) {
   const { error, count } = await db.from("participants").update(patch, { count: "exact" }).eq("id", id);

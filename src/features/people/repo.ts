@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { DbClient } from "@/shared/supabase/server";
 
 export type Person = {
@@ -13,7 +14,8 @@ export type Person = {
   endDate: string | null;
 };
 
-export async function listPeople(db: DbClient): Promise<Map<string, Person>> {
+/** Once per page render (see listCycles). */
+export const listPeople = cache(async (db: DbClient): Promise<Map<string, Person>> => {
   const { data, error } = await db
     .from("employees")
     .select("id, code, full_name, title, email, manager_id, hire_date, end_date, departments(name)")
@@ -35,7 +37,7 @@ export async function listPeople(db: DbClient): Promise<Map<string, Person>> {
       },
     ]),
   );
-}
+});
 
 export function isActive(p: Pick<Person, "endDate">, today = new Date()) {
   return !p.endDate || new Date(p.endDate) > today;

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { priorityWeight } from "@/features/goals/priority";
 import type { DbClient } from "@/shared/supabase/server";
 import { computeFairness, type EngineOutput } from "./engine";
@@ -21,8 +22,11 @@ export type CycleFairness = {
   peerReviews: ReviewWithScores[];
 };
 
-/** Loads everything for one cycle (as the signed-in HR user) and runs the pure engine on it. */
-export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<CycleFairness> {
+/**
+ * Loads everything for one cycle (as the signed-in HR user) and runs the pure engine on it.
+ * Once per page render: the step bar and the page both need it.
+ */
+export const computeCycleFairness = cache(async (db: DbClient, cycle: Cycle): Promise<CycleFairness> => {
   const [people, participants, goals, reviews, adjustments] = await Promise.all([
     listPeople(db),
     listParticipants(db, cycle.id),
@@ -63,7 +67,7 @@ export async function computeCycleFairness(db: DbClient, cycle: Cycle): Promise<
     },
   );
   return { cycle, engine, people, participants, goals, managerReviews, selfReviews, peerReviews };
-}
+});
 
 /** Per-reviewer progress, used for the "who is late" list. */
 export function reviewerProgress(f: CycleFairness, today = new Date()) {

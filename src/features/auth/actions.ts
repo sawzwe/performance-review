@@ -11,6 +11,11 @@ import { LOCALE_COOKIE, LOCALES } from "@/shared/i18n/request";
 import { env } from "@/shared/config/env";
 import { DEMO_PASSWORD, PERSONAS } from "./demo";
 
+/** Where each role lands. Managers land on their team; "/" would work too, one redirect later. */
+function homeForRole(role: string | undefined) {
+  return role === "hr" ? "/hr" : role === "manager" ? "/team" : role === "employee" ? "/me" : "/";
+}
+
 export async function signInAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   const t = await getTranslations("login");
   const parsed = z
@@ -18,10 +23,12 @@ export async function signInAction(_: ActionResult, form: FormData): Promise<Act
     .safeParse({ email: String(form.get("email") ?? "").trim(), password: form.get("password") });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   // Same message for unknown email and wrong password, so the form doesn't reveal who has an account.
   if (error) return { ok: false, error: t("invalid") };
-  redirect("/");
+  // Straight to the right home, instead of "/" and a second redirect.
+  const { data: profile } = await supabase.from("profiles").select("role").eq("user_id", data.user.id).maybeSingle();
+  redirect(homeForRole(profile?.role));
 }
 
 export async function setLocaleAction(form: FormData) {
@@ -42,5 +49,5 @@ export async function switchPersonaAction(form: FormData) {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
   const { error } = await supabase.auth.signInWithPassword({ email: persona.email, password: DEMO_PASSWORD });
-  redirect(error ? "/login" : "/");
+  redirect(error ? "/login" : homeForRole(persona.role));
 }
